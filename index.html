@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Belajar angka</title>
+<meta name="description" content="Permainan belajar angka untuk anak dengan mode kartu, dengar & pilih, dan gambar. Versi mandiri dengan pengenalan suara lewat mikrofon untuk dihost sendiri.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ffd23f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg1:light-dark(#ffe17a,#141d44);
+  --bg2:light-dark(#ffd23f,#0e1533);
+  --card:light-dark(#ffffff,#243063);
+  --ink:light-dark(#1d2a5c,#f3f6ff);
+  --blue:light-dark(#2f6fed,#8fb6ff);
+  --acc:#ff5d73;
+  --ok:#1fb589;
+  --soft:light-dark(#fff3c4,#1c2752);
+  --line:light-dark(#e7ecff,#33407a);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(130% 90% at 50% -10%, var(--bg1), var(--bg2));
+  background-attachment:fixed;
+  color:var(--ink);
+  font:600 17px/1.4 Fredoka,"Comic Sans MS",system-ui,sans-serif;
+  overflow-x:clip;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
+  overscroll-behavior:none;
+}
+main{
+  max-width:820px;margin:0 auto;
+  min-height:100dvh;
+  padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  display:grid;gap:14px;align-content:start;
+}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:clamp(26px,7vw,40px);line-height:1;margin:0;letter-spacing:-.5px}
+h1 .dot{color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.center{justify-content:center}
+button,select{font:inherit;color:var(--ink);border:0;border-radius:18px;min-height:52px;padding:0 18px;cursor:pointer;background:var(--card);transition:transform .08s ease}
+button:active{transform:scale(.95)}
+select{font-size:16px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+button:focus-visible,select:focus-visible,[data-c]:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.tabs{background:var(--card);border-radius:22px;padding:6px;gap:6px;box-shadow:0 5px 0 rgba(0,0,0,.08)}
+.tabs button{flex:1;min-height:50px;border-radius:16px;background:transparent;font-size:17px;font-weight:600;padding:0 10px}
+.tabs button.on{background:var(--blue);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.stage{background:var(--card);border-radius:34px;padding:22px;display:grid;gap:18px;justify-items:center;box-shadow:0 10px 0 rgba(0,0,0,.12);position:relative;min-height:46dvh}
+.num{font-size:clamp(150px,44vw,320px);line-height:.9;font-weight:700;color:var(--blue);min-height:1em;display:grid;place-items:center}
+.num.pop{animation:pop .4s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{transform:scale(.4) rotate(-6deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.word{font-size:clamp(22px,6vw,32px);min-height:1.3em;color:var(--acc);font-weight:600;text-align:center}
+.big{font-size:21px;min-height:66px;padding:0 26px;border-radius:22px;background:var(--soft);box-shadow:0 5px 0 rgba(0,0,0,.1)}
+.big:active{transform:translateY(3px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.1)}
+.go{background:var(--blue);color:#fff}
+.yes{background:var(--ok);color:#fff}
+.no{background:var(--acc);color:#fff}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;width:100%}
+.picks button{font-size:68px;min-height:130px;background:var(--soft);border-radius:26px;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.picks button.right{background:var(--ok);color:#fff;animation:pop .35s}
+.picks button.wrong{background:var(--acc);color:#fff;opacity:.55}
+/* draw mode */
+.drawwrap{position:relative;width:100%;aspect-ratio:4/3;max-height:52dvh;border-radius:26px;background:
+  repeating-linear-gradient(0deg,transparent 0 46px,color-mix(in srgb,var(--line) 70%,transparent) 46px 47px),
+  var(--soft);
+  overflow:hidden;touch-action:none}
+#pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pens{gap:12px}
+.pen{width:50px;height:50px;min-height:50px;border-radius:50%;padding:0;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.pen.on{outline:4px solid var(--ink);outline-offset:3px;transform:scale(1.08)}
+.stars{font-size:19px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-weight:600}
+.stars b{color:var(--acc);font-size:26px}
+.hint{font-size:14.5px;font-weight:500;text-align:center;opacity:.75;margin:0;line-height:1.35}
+.miss{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.miss span{background:var(--soft);border-radius:12px;padding:3px 12px;font-size:20px}
+.conf{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:9;will-change:transform,opacity}
+@keyframes fall{to{transform:translateY(112dvh) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.num.pop,.picks button.right{animation:none}.conf{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Belajar angka<span class="dot">!</span></h1>
+  <div class="row">
+    <select id="range" aria-label="Rentang angka">
+      <option value="1-10">1 – 10</option>
+      <option value="11-20">11 – 20</option>
+      <option value="1-20">1 – 20</option>
+      <option value="1-30">1 – 30</option>
+      <option value="1-50">1 – 50</option>
+      <option value="1-100">1 – 100</option>
+      <option value="1-120">1 – 120</option>
+    </select>
+    <select id="lang" aria-label="Bahasa suara">
+      <option value="id">Suara: Indonesia</option>
+      <option value="en">Voice: English</option>
+    </select>
+  </div>
+</header>
+
+<div class="row tabs" id="modes" role="tablist">
+  <button data-m="card" class="on">🔢 Kartu</button>
+  <button data-m="quiz">👂 Dengar</button>
+  <button data-m="draw">✏️ Gambar</button>
+</div>
+
+<section class="stage" id="stage"></section>
+
+<div class="stars" id="score"></div>
+<div id="missWrap" hidden>
+  <p class="hint">Angka yang perlu dilatih lagi:</p>
+  <div class="miss" id="miss"></div>
+</div>
+<p class="hint" id="footHint"></p>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PENS=['#2f6fed','#ff5d73','#1fb589','#f5a623','#9b59f6'];
+let mode='card',min=1,max=30,lang='id',pen=PENS[0];
+let deck=[],cur=0,ok=0,bad=0,missed=new Set();
+
+/* ---- saved prefs ---- */
+try{const s=JSON.parse(localStorage.getItem('belajar-angka')||'{}');
+  if(s.range)$('range').value=s.range;
+  if(s.lang)lang=s.lang;
+  if(s.mode)mode=s.mode;
+  if(s.pen)pen=s.pen;
+}catch(e){}
+function save(){try{localStorage.setItem('belajar-angka',JSON.stringify({range:$('range').value,lang,mode,pen}))}catch(e){}}
+
+/* ---- number to words ---- */
+const ones=['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+function idWord(n){
+  if(n<12)return ones[n];
+  if(n<20)return ones[n-10]+' belas';
+  if(n<100)return ones[Math.floor(n/10)]+' puluh'+(n%10?' '+ones[n%10]:'');
+  if(n===100)return 'seratus';
+  return 'seratus '+idWord(n-100);
+}
+const eOnes=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const eTens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function enWord(n){
+  if(n<20)return eOnes[n];
+  if(n<100)return eTens[Math.floor(n/10)]+(n%10?'-'+eOnes[n%10]:'');
+  if(n===100)return 'one hundred';
+  return 'one hundred '+enWord(n-100);
+}
+const word=n=>lang==='id'?idWord(n):enWord(n);
+
+/* ---- voice out (text to speech) ---- */
+function say(text){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(String(text));
+    u.lang=lang==='id'?'id-ID':'en-US';u.rate=.82;u.pitch=1.1;
+    const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2)));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const PRAISE={id:['Hebat!','Pintar!','Bagus sekali!','Keren!','Mantap!'],en:['Great!','Well done!','Awesome!','Super!','Nice!']};
+const praise=()=>{const a=PRAISE[lang];say(a[Math.floor(Math.random()*a.length)])};
+
+/* ---- voice in: Web Speech API (self-hosted; Safari iOS/Chrome over HTTPS) ---- */
+let dictation=null,onHeard=null,onPartial=null,onMicState=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  let rec=null,manualStop=false;
+  dictation={
+    start(){
+      manualStop=false;
+      try{
+        rec=new SR();
+        rec.lang=lang==='id'?'id-ID':'en-US';
+        rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=4;
+        rec.onstart=()=>{onMicState&&onMicState('listening')};
+        rec.onend=()=>{onMicState&&onMicState('idle',manualStop?'stopped':'ended')};
+        rec.onerror=e=>{onMicState&&onMicState('idle',(e&&e.error)||'error')};
+        rec.onresult=e=>{
+          let interim='';const finals=[];
+          for(let i=e.resultIndex;i<e.results.length;i++){
+            const res=e.results[i];
+            if(res.isFinal){for(let j=0;j<res.length;j++)finals.push(res[j].transcript)}
+            else interim+=res[0].transcript;
+          }
+          if(interim&&onPartial)onPartial(interim);
+          if(finals.length&&onHeard)onHeard(finals);
+        };
+        rec.start();
+      }catch(err){try{rec&&rec.stop()}catch(_){}onMicState&&onMicState('idle','error')}
+      return Promise.resolve();
+    },
+    stop(){manualStop=true;try{rec&&rec.stop()}catch(e){}return Promise.resolve();}
+  };
+}
+function nrm(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+const firstOf=t=>Array.isArray(t)?(t[0]||''):t;
+function heardMatches(t,n){
+  const cands=Array.isArray(t)?t:[t];
+  return cands.some(c=>{
+    const toks=nrm(c).split(' ').filter(Boolean);
+    if(toks.includes(String(n)))return true;
+    const Tc=toks.join('');
+    const forms=[String(n),idWord(n),enWord(n)].map(f=>nrm(f).replace(/ /g,''));
+    return forms.some(f=>f&&(Tc===f||Tc.endsWith(f)));
+  });
+}
+function stopMic(){onHeard=onPartial=onMicState=null;try{dictation&&dictation.stop&&dictation.stop()}catch(e){}}
+
+/* ---- confetti ---- */
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const em=['⭐','🎉','✨','🌟','🎈'];
+  for(let i=0;i<16;i++){
+    const s=document.createElement('span');
+    s.className='conf';s.textContent=em[i%em.length];
+    s.style.left=Math.random()*100+'vw';
+    s.style.fontSize=24+Math.random()*26+'px';
+    s.style.animation=`fall ${1.1+Math.random()*1.1}s ${Math.random()*.3}s ease-in forwards`;
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),2600);
+  }
+}
+
+/* ---- deck ---- */
+function next(){
+  if(!deck.length){
+    deck=Array.from({length:max-min+1},(_,i)=>i+min);
+    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+    if(deck.length>1&&deck[0]===cur)deck.push(deck.shift());
+  }
+  cur=deck.shift();
+  mode==='card'?card():mode==='quiz'?quiz():draw();
+}
+
+/* ---- MODE: card ---- */
+function card(){
+  stopMic();
+  const mic=dictation?`<button class="big go" id="mic">🎤 Sebutkan</button>`:'';
+  $('stage').innerHTML=`
+    <div class="num pop">${cur}</div>
+    <div class="word" id="w"></div>
+    <div class="row center">
+      <button class="big go" id="hear">🔊 Dengar</button>
+      ${mic}
+      <button class="big yes" id="yes">👍 Bisa!</button>
+      <button class="big no" id="no">🔁 Belum</button>
+    </div>`;
+  $('footHint').textContent=dictation
+    ?'Tekan 🎤 Sebutkan lalu minta anak mengucapkan angkanya — dicek otomatis. Bisa juga pakai Bisa/Belum. Tekan Dengar untuk mendengar jawabannya.'
+    :'Minta anak menyebut angkanya, lalu tekan Bisa atau Belum. Tekan Dengar untuk mendengar jawabannya.';
+  $('hear').onclick=()=>{$('w').textContent=word(cur);say(cur)};
+  $('yes').onclick=()=>{ok++;missed.delete(cur);score();celebrate();next()};
+  $('no').onclick=()=>{bad++;missed.add(cur);$('w').textContent=word(cur);say(cur);score();setTimeout(next,1700)};
+  if(dictation&&$('mic')){
+    const btn=$('mic');let listening=false,done=false;
+    btn.onclick=()=>{
+      if(done)return;
+      if(listening){try{dictation.stop&&dictation.stop()}catch(e){}return}
+      try{const p=dictation.start();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+    };
+    onMicState=state=>{
+      listening=state==='listening';
+      btn.textContent=listening?'● Mendengarkan…':'🎤 Sebutkan';
+      btn.classList.toggle('no',listening);
+    };
+    onPartial=text=>{if(!done)$('w').textContent='… '+text};
+    onHeard=text=>{
+      if(done)return;
+      if(heardMatches(text,cur)){
+        done=true;$('w').textContent='✅ Benar! '+word(cur);
+        ok++;missed.delete(cur);score();praise();celebrate();
+        try{dictation.stop&&dictation.stop()}catch(e){}
+        setTimeout(next,1600);
+      }else{
+        $('w').textContent='Terdengar: “'+firstOf(text)+'” — coba lagi';
+      }
+    };
+  }
+}
+
+/* ---- MODE: quiz ---- */
+function quiz(){
+  stopMic();
+  const n=Math.min(4,max-min+1),opts=new Set([cur]);
+  while(opts.size<n){
+    const near=cur+Math.floor(Math.random()*11)-5;
+    const r=Math.random()<.6&&near>=min&&near<=max?near:min+Math.floor(Math.random()*(max-min+1));
+    opts.add(r);
+  }
+  const list=[...opts].sort(()=>Math.random()-.5);
+  let tried=false,solved=false;
+  const mic=dictation?`<button class="big go" id="mic">🎤 Jawab suara</button>`:'';
+  $('stage').innerHTML=`
+    <div class="row center">
+      <button class="big go" id="hear">🔊 Dengar lagi</button>
+      ${mic}
+    </div>
+    <div class="picks">${list.map(x=>`<button data-v="${x}">${x}</button>`).join('')}</div>
+    <div class="word" id="w"></div>`;
+  $('footHint').textContent=dictation
+    ?'Dengarkan angkanya, lalu anak boleh menekan angka yang benar atau menjawab dengan suara lewat 🎤 Jawab suara.'
+    :'Dengarkan angkanya, lalu minta anak menekan angka yang benar.';
+  $('hear').onclick=()=>say(cur);
+  const btnFor=v=>[...document.querySelectorAll('.picks button')].find(b=>+b.dataset.v===v);
+  function right(b){
+    solved=true;if(b)b.classList.add('right');
+    if(!tried){ok++;missed.delete(cur)}
+    $('w').textContent=word(cur);praise();celebrate();score();
+    try{dictation&&dictation.stop&&dictation.stop()}catch(e){}
+    setTimeout(next,1300);
+  }
+  function wrong(b){
+    if(b){b.classList.add('wrong');b.disabled=true}
+    if(!tried){bad++;missed.add(cur);tried=true;score()}
+    say(cur);
+  }
+  for(const b of document.querySelectorAll('.picks button'))b.onclick=()=>{
+    if(solved)return;
+    +b.dataset.v===cur?right(b):wrong(b);
+  };
+  if(dictation&&$('mic')){
+    const mb=$('mic');let listening=false;
+    mb.onclick=()=>{
+      if(solved)return;
+      if(listening){try{dictation.stop&&dictation.stop()}catch(e){}return}
+      try{const p=dictation.start();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+    };
+    onMicState=state=>{
+      listening=state==='listening';
+      mb.textContent=listening?'● Mendengarkan…':'🎤 Jawab suara';
+      mb.classList.toggle('no',listening);
+    };
+    onPartial=text=>{if(!solved)$('w').textContent='… '+text};
+    onHeard=text=>{
+      if(solved)return;
+      if(heardMatches(text,cur)){right(btnFor(cur));return}
+      let hit=null;for(const v of list){if(v!==cur&&heardMatches(text,v)){hit=v;break}}
+      hit!=null?wrong(btnFor(hit)):$('w').textContent='Terdengar: “'+firstOf(text)+'” — coba lagi';
+    };
+  }
+  setTimeout(()=>say(cur),300);
+}
+
+/* ---- MODE: draw ---- */
+function draw(){
+  stopMic();
+  $('stage').innerHTML=`
+    <div class="drawwrap">
+      <canvas id="pad"></canvas>
+    </div>
+    <div class="row center pens" id="pens">
+      ${PENS.map(c=>`<button class="pen" data-c="${c}" style="background:${c}" aria-label="Warna"></button>`).join('')}
+    </div>
+    <div class="row center">
+      <button class="big go" id="hear">🔊 Dengar</button>
+      <button class="big" id="clear">🧽 Hapus</button>
+      <button class="big yes" id="done">✅ Selesai</button>
+    </div>
+    <div class="word" id="w"></div>`;
+  $('footHint').textContent='Dengarkan angkanya, lalu minta anak menggambar sendiri. Tekan Dengar untuk mengulang suara, Hapus untuk mulai lagi, dan Selesai untuk melihat angkanya.';
+
+  const pad=$('pad'),wrap=pad.parentElement,ctx=pad.getContext('2d');
+  let dpr=1,drawing=false,last=null;
+  function fit(){
+    const r=wrap.getBoundingClientRect();
+    dpr=Math.min(window.devicePixelRatio||1,3);
+    pad.width=Math.round(r.width*dpr);pad.height=Math.round(r.height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.lineCap='round';ctx.lineJoin='round';
+  }
+  fit();
+  const pos=e=>{const r=pad.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  pad.addEventListener('pointerdown',e=>{
+    e.preventDefault();drawing=true;last=pos(e);
+    try{pad.setPointerCapture(e.pointerId)}catch(_){}
+    ctx.strokeStyle=pen;ctx.lineWidth=14;
+    ctx.beginPath();ctx.arc(last.x,last.y,7,0,7);ctx.fillStyle=pen;ctx.fill();
+  });
+  pad.addEventListener('pointermove',e=>{
+    if(!drawing)return;e.preventDefault();
+    const p=pos(e);
+    ctx.strokeStyle=pen;ctx.lineWidth=14;
+    ctx.beginPath();ctx.moveTo(last.x,last.y);
+    ctx.quadraticCurveTo(last.x,last.y,(last.x+p.x)/2,(last.y+p.y)/2);
+    ctx.lineTo(p.x,p.y);ctx.stroke();
+    last=p;
+  });
+  const end=()=>{drawing=false;last=null};
+  pad.addEventListener('pointerup',end);
+  pad.addEventListener('pointercancel',end);
+  pad.addEventListener('pointerleave',end);
+
+  const ro=new ResizeObserver(()=>fit());ro.observe(wrap);
+  pad._cleanup=()=>ro.disconnect();
+
+  document.querySelectorAll('#pens .pen').forEach(b=>{
+    b.classList.toggle('on',b.dataset.c===pen);
+    b.onclick=()=>{pen=b.dataset.c;save();document.querySelectorAll('#pens .pen').forEach(x=>x.classList.toggle('on',x===b))};
+  });
+  $('hear').onclick=()=>say(cur);
+  $('clear').onclick=()=>ctx.clearRect(0,0,pad.width,pad.height);
+  $('done').onclick=()=>{
+    ok++;missed.delete(cur);$('w').textContent=cur+' • '+word(cur);praise();celebrate();score();
+    setTimeout(next,1800);
+  };
+  setTimeout(()=>say(cur),300);
+}
+
+/* ---- score ---- */
+function score(){
+  $('score').innerHTML=`<span>Benar <b>${ok}</b></span><span>Belum <b>${bad}</b></span><span>Sisa <b>${deck.length}</b></span>`;
+  const m=[...missed].sort((a,b)=>a-b);
+  $('missWrap').hidden=!m.length;
+  $('miss').innerHTML=m.map(x=>`<span>${x}</span>`).join('');
+}
+
+function reset(){deck=[];ok=0;bad=0;missed.clear();next();score()}
+
+/* ---- controls ---- */
+for(const b of document.querySelectorAll('#modes button')){
+  b.classList.toggle('on',b.dataset.m===mode);
+  b.onclick=()=>{
+    mode=b.dataset.m;save();
+    document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b));
+    reset();
+  };
+}
+$('range').onchange=e=>{[min,max]=e.target.value.split('-').map(Number);save();reset()};
+$('lang').onchange=e=>{lang=e.target.value;save();const w=$('w');if(w)w.textContent=''};
+$('lang').value=lang;
+[min,max]=$('range').value.split('-').map(Number);
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+reset();
+}
+</script>
+</body>
+</html>
