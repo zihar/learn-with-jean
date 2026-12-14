@@ -70,6 +70,7 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--blue);outline-
 .actcard .ace{font-size:52px;line-height:1}
 .actcard .acl{font-size:19px;font-weight:700}
 .actcard .acs{font-size:13px;font-weight:500;opacity:.7;text-align:center}
+.actcard .starbadge{margin-top:4px;font-size:15px;font-weight:700;background:var(--soft);border-radius:999px;padding:3px 12px}
 .tag{font-size:14px;font-weight:600;text-align:center;opacity:.85;margin:0}
 /* stage */
 .stage{background:var(--card);border-radius:34px;padding:22px;display:grid;gap:18px;justify-items:center;box-shadow:0 10px 0 rgba(0,0,0,.12);position:relative;min-height:44dvh}
@@ -147,13 +148,24 @@ const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let lang='id',ok=0,bad=0,nextRound=null;
+let lang='id',ok=0,bad=0,nextRound=null,curAct=null,scoreRenderer=()=>{};
 
 /* ---------- prefs ---------- */
 let prefs={};
 try{prefs=JSON.parse(localStorage.getItem('lwj')||'{}')}catch(e){}
 if(prefs.lang)lang=prefs.lang;
 function save(){try{localStorage.setItem('lwj',JSON.stringify(prefs))}catch(e){}}
+
+/* ---------- star progress (saved per activity) ---------- */
+if(!prefs.stars||typeof prefs.stars!=='object')prefs.stars={};
+const starsOf=k=>(k&&prefs.stars[k])||0;
+function medal(k){const s=starsOf(k);return s>=100?' 🥇':s>=50?' 🥈':s>=20?' 🥉':''}
+function addStar(n){
+  n=n||1;if(!curAct)return;
+  const before=prefs.stars[curAct]||0;prefs.stars[curAct]=before+n;save();
+  try{scoreRenderer()}catch(e){}
+  if(Math.floor((before+n)/10)>Math.floor(before/10)){celebrate();setTimeout(praise,150)}
+}
 
 /* ---------- number words ---------- */
 const ones=['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
@@ -277,7 +289,7 @@ const colorName=c=>lang==='id'?c.id:c.en;
 const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="true">${s.svg(c)}</svg>`;
 
 /* ---------- shared UI ---------- */
-function drawScore(){const el=$('score');if(el)el.innerHTML=`<span>${T('benar')} <b>${ok}</b></span><span>${T('belum')} <b>${bad}</b></span>`}
+function drawScore(){const el=$('score');if(el)el.innerHTML=`<span>⭐ <b>${starsOf(curAct)}</b></span><span>${T('benar')} <b>${ok}</b></span><span>${T('belum')} <b>${bad}</b></span>`}
 function renderShell(o){
   ok=0;bad=0;
   $('screen').innerHTML=`
@@ -287,7 +299,7 @@ function renderShell(o){
     <div class="stars" id="score"></div>
     <p class="hint" id="footHint">${o.hint||''}</p>`;
   if(o.tabs)document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>o.onPick(b.dataset.k));
-  drawScore();
+  scoreRenderer=drawScore;drawScore();
 }
 
 /* generic quiz round: prompt + 4 picks */
@@ -311,7 +323,7 @@ function quizRound(cfg){
     solved=true;if(b)b.classList.add('right');
     if(!tried)ok++;
     if($('w'))$('w').textContent=cfg.rightText?cfg.rightText():T('correct');
-    cfg.speakRight?cfg.speakRight():praise();celebrate();drawScore();
+    cfg.speakRight?cfg.speakRight():praise();celebrate();addStar();drawScore();
     try{dictation&&dictation.stop&&dictation.stop()}catch(e){}
     setTimeout(()=>nextRound&&nextRound(),1300);
   }
@@ -365,7 +377,7 @@ function drawRound(target,speakFn,hintTxt){
   document.querySelectorAll('#pens .pen').forEach(b=>b.onclick=()=>{pen=b.dataset.c;prefs.pen=pen;save();document.querySelectorAll('#pens .pen').forEach(x=>x.classList.toggle('on',x===b))});
   $('hear').onclick=()=>speakFn();
   $('clear').onclick=()=>ctx.clearRect(0,0,pad.width,pad.height);
-  $('done').onclick=()=>{ok++;$('w').textContent=String(target);praise();celebrate();drawScore();setTimeout(()=>nextRound&&nextRound(),1500)};
+  $('done').onclick=()=>{ok++;addStar();$('w').textContent=String(target);praise();celebrate();drawScore();setTimeout(()=>nextRound&&nextRound(),1500)};
   setTimeout(speakFn,300);
 }
 
@@ -394,13 +406,13 @@ function runAngka(mode){
         </div>`;
       $('footHint').textContent=micOn?'Tekan 🎤 lalu ucapkan angkanya — dicek otomatis.':'Minta anak menyebut angkanya, lalu Bisa/Belum.';
       $('hear').onclick=()=>{$('w').textContent=word(cur);say(cur)};
-      $('yes').onclick=()=>{ok++;drawScore();celebrate();nextRound()};
+      $('yes').onclick=()=>{ok++;addStar();drawScore();celebrate();nextRound()};
       $('no').onclick=()=>{bad++;$('w').textContent=word(cur);say(cur);drawScore();setTimeout(nextRound,1600)};
       if(micOn&&$('mic')){const btn=$('mic');let listening=false,done=false;
         btn.onclick=()=>{if(done)return;if(listening){try{dictation.stop()}catch(e){}return}try{const p=dictation.start();p&&p.catch&&p.catch(()=>{})}catch(e){}};
         onMicState=s=>{listening=s==='listening';btn.textContent=listening?T('mic'):T('sebut');btn.classList.toggle('no',listening)};
         onPartial=t=>{if(!done)$('w').textContent='… '+t};
-        onHeard=t=>{if(done)return;if(heardMatches(t,cur)){done=true;$('w').textContent='✅ '+word(cur);ok++;drawScore();praise();celebrate();try{dictation.stop()}catch(e){}setTimeout(nextRound,1500)}else{$('w').textContent=T('heard')+': “'+firstOf(t)+'” — '+T('try')}};
+        onHeard=t=>{if(done)return;if(heardMatches(t,cur)){done=true;$('w').textContent='✅ '+word(cur);ok++;addStar();drawScore();praise();celebrate();try{dictation.stop()}catch(e){}setTimeout(nextRound,1500)}else{$('w').textContent=T('heard')+': “'+firstOf(t)+'” — '+T('try')}};
       }
     };
   }else if(mode==='quiz'){
@@ -436,7 +448,7 @@ function runHuruf(mode){
       $('footHint').textContent='Minta anak menyebut hurufnya, lalu Bisa/Belum. Dengar untuk mendengar huruf & contohnya.';
       const speak=()=>{say(cur);if(e)setTimeout(()=>say((lang==='id'?cur+' untuk ':cur+' for ')+e[0]),700)};
       $('hear').onclick=speak;
-      $('yes').onclick=()=>{ok++;drawScore();celebrate();nextRound()};
+      $('yes').onclick=()=>{ok++;addStar();drawScore();celebrate();nextRound()};
       $('no').onclick=()=>{bad++;speak();drawScore();setTimeout(nextRound,1700)};
       setTimeout(()=>say(cur),300);
     };
@@ -559,8 +571,8 @@ function runMemory(){
   let moves=0,found=0,first=null,lock=false;
   $('stage').innerHTML=`<div class="mem" id="mem" style="--cols:${cols}">${cards.map((s,i)=>`<button class="mcard" data-i="${i}"><span class="mface">${esc(s)}</span></button>`).join('')}</div>
     <div class="row center"><button class="big yes" id="again">${T('again')}</button></div>`;
-  const stat=()=>{const el=$('score');if(el)el.innerHTML=`<span>Langkah <b>${moves}</b></span><span>Pasangan <b>${found}/${pairs}</b></span>`};
-  stat();
+  const stat=()=>{const el=$('score');if(el)el.innerHTML=`<span>⭐ <b>${starsOf('memory')}</b></span><span>Langkah <b>${moves}</b></span><span>Pasangan <b>${found}/${pairs}</b></span>`};
+  scoreRenderer=stat;stat();
   $('again').onclick=runMemory;
   const btns=[...document.querySelectorAll('.mcard')];
   btns.forEach((b,i)=>b.onclick=()=>{
@@ -569,7 +581,7 @@ function runMemory(){
     if(first===null){first={b,sym,i};return}
     moves++;stat();
     if(first.sym===sym&&first.i!==i){
-      first.b.classList.add('done');b.classList.add('done');found++;stat();
+      first.b.classList.add('done');b.classList.add('done');found++;addStar();stat();
       if(/^[0-9A-Za-z]+$/.test(sym))say(sym);
       first=null;
       if(found===pairs){celebrate();setTimeout(()=>{say(PRAISE[lang][0]);},200);$('footHint').textContent='🎉 '+T('nice')+' Semua pasangan ketemu!';}
@@ -590,15 +602,16 @@ const ACTS={
   memory:{emoji:'🧠',label:'Memory',sub:'Cocokkan pasangan',color:'#e0518a',title:'🧠 Memory',run:runMemory}
 };
 function renderHome(){
-  stopMic();nextRound=null;
+  stopMic();nextRound=null;curAct=null;
   $('back').hidden=true;$('title').innerHTML='Learn With Jean<span class="dot">!</span>';
-  $('screen').innerHTML=`<p class="tag">Pilih permainan — belajar sambil bermain 🎈</p>
-    <div class="home">${Object.entries(ACTS).map(([k,a])=>`<button class="actcard" data-k="${k}" style="--cc:${a.color}"><span class="ace">${a.emoji}</span><span class="acl">${a.label}</span><span class="acs">${a.sub}</span></button>`).join('')}</div>`;
+  const total=Object.keys(ACTS).reduce((s,k)=>s+starsOf(k),0);
+  $('screen').innerHTML=`<p class="tag">${total?`⭐ ${total} bintang terkumpul — `:''}Pilih permainan 🎈</p>
+    <div class="home">${Object.entries(ACTS).map(([k,a])=>`<button class="actcard" data-k="${k}" style="--cc:${a.color}"><span class="ace">${a.emoji}</span><span class="acl">${a.label}</span><span class="acs">${a.sub}</span><span class="starbadge">⭐ ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
 }
 function go(view){
   if(view==='home'||!ACTS[view]){location.hash='home';renderHome();return}
-  location.hash=view;stopMic();nextRound=null;
+  location.hash=view;stopMic();nextRound=null;curAct=view;
   $('back').hidden=false;$('title').textContent=ACTS[view].title;
   ACTS[view].run();
 }
