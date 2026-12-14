@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Belajar angka</title>
-<meta name="description" content="Permainan belajar angka untuk anak dengan mode kartu, dengar & pilih, dan gambar. Versi mandiri dengan pengenalan suara lewat mikrofon untuk dihost sendiri.">
+<title>Learn With Jean</title>
+<meta name="description" content="Aplikasi belajar sambil bermain untuk anak TK sampai SD: angka, huruf, berhitung, bentuk & warna, penjumlahan, dan game memory. Layar sentuh, suara, dan menggambar. Versi mandiri untuk dihost sendiri.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Learn With Jean">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffd23f">
@@ -34,8 +35,7 @@
 html,body{height:100%}
 body{
   margin:0;
-  background:
-    radial-gradient(130% 90% at 50% -10%, var(--bg1), var(--bg2));
+  background:radial-gradient(130% 90% at 50% -10%, var(--bg1), var(--bg2));
   background-attachment:fixed;
   color:var(--ink);
   font:600 17px/1.4 Fredoka,"Comic Sans MS",system-ui,sans-serif;
@@ -45,51 +45,84 @@ body{
   overscroll-behavior:none;
 }
 main{
-  max-width:820px;margin:0 auto;
-  min-height:100dvh;
+  max-width:880px;margin:0 auto;min-height:100dvh;
   padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
   display:grid;gap:14px;align-content:start;
 }
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-h1{font-size:clamp(26px,7vw,40px);line-height:1;margin:0;letter-spacing:-.5px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+h1{font-size:clamp(23px,6vw,36px);line-height:1;margin:0;letter-spacing:-.5px;flex:1}
 h1 .dot{color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .center{justify-content:center}
 button,select{font:inherit;color:var(--ink);border:0;border-radius:18px;min-height:52px;padding:0 18px;cursor:pointer;background:var(--card);transition:transform .08s ease}
 button:active{transform:scale(.95)}
 select{font-size:16px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.08)}
-button:focus-visible,select:focus-visible,[data-c]:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+button:focus-visible,select:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.chip{min-height:46px;padding:0 16px;border-radius:16px;background:var(--card);font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
 .tabs{background:var(--card);border-radius:22px;padding:6px;gap:6px;box-shadow:0 5px 0 rgba(0,0,0,.08)}
-.tabs button{flex:1;min-height:50px;border-radius:16px;background:transparent;font-size:17px;font-weight:600;padding:0 10px}
+.tabs button{flex:1;min-height:50px;border-radius:16px;background:transparent;font-size:16px;font-weight:600;padding:0 8px}
 .tabs button.on{background:var(--blue);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.14)}
-.stage{background:var(--card);border-radius:34px;padding:22px;display:grid;gap:18px;justify-items:center;box-shadow:0 10px 0 rgba(0,0,0,.12);position:relative;min-height:46dvh}
-.num{font-size:clamp(150px,44vw,320px);line-height:.9;font-weight:700;color:var(--blue);min-height:1em;display:grid;place-items:center}
+#settings:empty{display:none}
+#settings{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+/* home */
+.home{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.actcard{display:grid;gap:4px;justify-items:center;align-content:center;min-height:148px;border-radius:28px;background:var(--card);box-shadow:0 8px 0 rgba(0,0,0,.12);border:4px solid color-mix(in srgb,var(--cc) 55%,transparent);padding:14px}
+.actcard .ace{font-size:52px;line-height:1}
+.actcard .acl{font-size:19px;font-weight:700}
+.actcard .acs{font-size:13px;font-weight:500;opacity:.7;text-align:center}
+.tag{font-size:14px;font-weight:600;text-align:center;opacity:.85;margin:0}
+/* stage */
+.stage{background:var(--card);border-radius:34px;padding:22px;display:grid;gap:18px;justify-items:center;box-shadow:0 10px 0 rgba(0,0,0,.12);position:relative;min-height:44dvh}
+.num{font-size:clamp(120px,38vw,260px);line-height:.9;font-weight:700;color:var(--blue);min-height:1em;display:grid;place-items:center}
 .num.pop{animation:pop .4s cubic-bezier(.2,1.3,.4,1)}
 @keyframes pop{from{transform:scale(.4) rotate(-6deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
-.word{font-size:clamp(22px,6vw,32px);min-height:1.3em;color:var(--acc);font-weight:600;text-align:center}
-.big{font-size:21px;min-height:66px;padding:0 26px;border-radius:22px;background:var(--soft);box-shadow:0 5px 0 rgba(0,0,0,.1)}
+.letter{font-size:clamp(110px,34vw,240px);line-height:.95;font-weight:700;color:var(--blue);text-align:center}
+.letter small{display:block;font-size:.42em;color:var(--acc);margin-top:6px}
+.exline{font-size:clamp(20px,5vw,28px);font-weight:600}
+.exline .em{font-size:1.5em;vertical-align:middle}
+.word{font-size:clamp(20px,5.5vw,30px);min-height:1.3em;color:var(--acc);font-weight:600;text-align:center}
+.big{font-size:20px;min-height:64px;padding:0 24px;border-radius:22px;background:var(--soft);box-shadow:0 5px 0 rgba(0,0,0,.1)}
 .big:active{transform:translateY(3px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.1)}
 .go{background:var(--blue);color:#fff}
 .yes{background:var(--ok);color:#fff}
 .no{background:var(--acc);color:#fff}
-.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;width:100%}
-.picks button{font-size:68px;min-height:130px;background:var(--soft);border-radius:26px;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.prompt{display:grid;gap:8px;justify-items:center}
+.objs{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;max-width:440px}
+.objs span{font-size:clamp(34px,9vw,52px);line-height:1}
+.eq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:40px;font-weight:700}
+.eq .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:180px}
+.eq .grp span{font-size:clamp(28px,7vw,40px)}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;width:100%}
+.picks button{font-size:56px;min-height:118px;background:var(--soft);border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.1);display:grid;place-items:center}
+.picks.two{grid-template-columns:1fr 1fr}
+.picks.two button{min-height:150px;padding:14px}
 .picks button.right{background:var(--ok);color:#fff;animation:pop .35s}
 .picks button.wrong{background:var(--acc);color:#fff;opacity:.55}
-/* draw mode */
-.drawwrap{position:relative;width:100%;aspect-ratio:4/3;max-height:52dvh;border-radius:26px;background:
-  repeating-linear-gradient(0deg,transparent 0 46px,color-mix(in srgb,var(--line) 70%,transparent) 46px 47px),
-  var(--soft);
-  overflow:hidden;touch-action:none}
+.picks .objs span{font-size:clamp(26px,6vw,40px)}
+svg.shape{width:84px;height:84px;display:block}
+.swatch{width:84px;height:84px;border-radius:20px;border:4px solid rgba(0,0,0,.08)}
+.seq{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.seq .cell{width:66px;height:66px;border-radius:16px;display:grid;place-items:center;background:var(--soft)}
+.seq .cell.q{font-size:38px;color:var(--blue);border:3px dashed var(--blue)}
+.seq .cell .shape{width:52px;height:52px}
+/* draw */
+.drawwrap{position:relative;width:100%;aspect-ratio:4/3;max-height:50dvh;border-radius:26px;background:repeating-linear-gradient(0deg,transparent 0 46px,color-mix(in srgb,var(--line) 70%,transparent) 46px 47px),var(--soft);overflow:hidden;touch-action:none}
 #pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .pens{gap:12px}
 .pen{width:50px;height:50px;min-height:50px;border-radius:50%;padding:0;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .pen.on{outline:4px solid var(--ink);outline-offset:3px;transform:scale(1.08)}
-.stars{font-size:19px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-weight:600}
-.stars b{color:var(--acc);font-size:26px}
-.hint{font-size:14.5px;font-weight:500;text-align:center;opacity:.75;margin:0;line-height:1.35}
-.miss{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.miss span{background:var(--soft);border-radius:12px;padding:3px 12px;font-size:20px}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:10px;width:100%;max-width:520px}
+.mcard{position:relative;aspect-ratio:1;min-height:0;border-radius:18px;background:var(--blue);box-shadow:0 5px 0 rgba(0,0,0,.14);display:grid;place-items:center;font-size:clamp(28px,8vw,46px)}
+.mcard .mface{opacity:0;transition:opacity .12s}
+.mcard::after{content:"?";position:absolute;color:#fff;font-size:clamp(26px,7vw,40px);font-weight:700}
+.mcard.up,.mcard.done{background:var(--soft)}
+.mcard.up .mface,.mcard.done .mface{opacity:1}
+.mcard.up::after,.mcard.done::after{display:none}
+.mcard.done{background:var(--ok)}
+.stars{font-size:18px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-weight:600}
+.stars b{color:var(--acc);font-size:24px}
+.hint{font-size:14px;font-weight:500;text-align:center;opacity:.72;margin:0;line-height:1.35}
 .conf{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:9;will-change:transform,opacity}
 @keyframes fall{to{transform:translateY(112dvh) rotate(540deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.num.pop,.picks button.right{animation:none}.conf{display:none}}
@@ -98,57 +131,31 @@ button:focus-visible,select:focus-visible,[data-c]:focus-visible{outline:4px sol
 <body>
 <main>
 <header>
-  <h1>Belajar angka<span class="dot">!</span></h1>
-  <div class="row">
-    <select id="range" aria-label="Rentang angka">
-      <option value="1-10">1 – 10</option>
-      <option value="11-20">11 – 20</option>
-      <option value="1-20">1 – 20</option>
-      <option value="1-30">1 – 30</option>
-      <option value="1-50">1 – 50</option>
-      <option value="1-100">1 – 100</option>
-      <option value="1-120">1 – 120</option>
-    </select>
-    <select id="lang" aria-label="Bahasa suara">
-      <option value="id">Suara: Indonesia</option>
-      <option value="en">Voice: English</option>
-    </select>
-  </div>
+  <button class="chip" id="back" hidden aria-label="Beranda">◀</button>
+  <h1 id="title">Learn With Jean</h1>
+  <select id="lang" aria-label="Bahasa suara">
+    <option value="id">Suara: Indonesia</option>
+    <option value="en">Voice: English</option>
+  </select>
 </header>
-
-<div class="row tabs" id="modes" role="tablist">
-  <button data-m="card" class="on">🔢 Kartu</button>
-  <button data-m="quiz">👂 Dengar</button>
-  <button data-m="draw">✏️ Gambar</button>
-</div>
-
-<section class="stage" id="stage"></section>
-
-<div class="stars" id="score"></div>
-<div id="missWrap" hidden>
-  <p class="hint">Angka yang perlu dilatih lagi:</p>
-  <div class="miss" id="miss"></div>
-</div>
-<p class="hint" id="footHint"></p>
+<div id="screen"></div>
 </main>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const PENS=['#2f6fed','#ff5d73','#1fb589','#f5a623','#9b59f6'];
-let mode='card',min=1,max=30,lang='id',pen=PENS[0];
-let deck=[],cur=0,ok=0,bad=0,missed=new Set();
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lang='id',ok=0,bad=0,nextRound=null;
 
-/* ---- saved prefs ---- */
-try{const s=JSON.parse(localStorage.getItem('belajar-angka')||'{}');
-  if(s.range)$('range').value=s.range;
-  if(s.lang)lang=s.lang;
-  if(s.mode)mode=s.mode;
-  if(s.pen)pen=s.pen;
-}catch(e){}
-function save(){try{localStorage.setItem('belajar-angka',JSON.stringify({range:$('range').value,lang,mode,pen}))}catch(e){}}
+/* ---------- prefs ---------- */
+let prefs={};
+try{prefs=JSON.parse(localStorage.getItem('lwj')||'{}')}catch(e){}
+if(prefs.lang)lang=prefs.lang;
+function save(){try{localStorage.setItem('lwj',JSON.stringify(prefs))}catch(e){}}
 
-/* ---- number to words ---- */
+/* ---------- number words ---------- */
 const ones=['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
 function idWord(n){
   if(n<12)return ones[n];
@@ -167,7 +174,7 @@ function enWord(n){
 }
 const word=n=>lang==='id'?idWord(n):enWord(n);
 
-/* ---- voice out (text to speech) ---- */
+/* ---------- speech out ---------- */
 function say(text){
   try{
     speechSynthesis.cancel();
@@ -179,38 +186,28 @@ function say(text){
   }catch(e){}
 }
 const PRAISE={id:['Hebat!','Pintar!','Bagus sekali!','Keren!','Mantap!'],en:['Great!','Well done!','Awesome!','Super!','Nice!']};
-const praise=()=>{const a=PRAISE[lang];say(a[Math.floor(Math.random()*a.length)])};
+const praise=()=>{const a=PRAISE[lang];say(a[rnd(a.length)])};
+const UILANG={
+  id:{correct:'✅ Benar!',try:'coba lagi',heard:'Terdengar',count:'Ada berapa?',more:'Mana yang lebih banyak?',plus:'tambah',again:'🔁 Main lagi',nice:'Bagus!',benar:'Benar',belum:'Belum',sisa:'Sisa',listen:'Dengar',hearmore:'Dengar lagi',sebut:'🎤 Sebutkan',jawab:'🎤 Jawab suara',mic:'● Mendengarkan…'},
+  en:{correct:'✅ Correct!',try:'try again',heard:'Heard',count:'How many?',more:'Which has more?',plus:'plus',again:'🔁 Play again',nice:'Nice!',benar:'Right',belum:'Not yet',sisa:'Left',listen:'Listen',hearmore:'Listen again',sebut:'🎤 Say it',jawab:'🎤 Answer by voice',mic:'● Listening…'}
+};
+const T=k=>UILANG[lang][k];
 
-/* ---- voice in: Web Speech API (self-hosted; Safari iOS/Chrome over HTTPS) ---- */
+/* ---------- speech in (Web Speech API; Safari iOS/Chrome over HTTPS) ---------- */
 let dictation=null,onHeard=null,onPartial=null,onMicState=null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
-  let rec=null,manualStop=false;
+  let rec=null,manual=false;
   dictation={
-    start(){
-      manualStop=false;
-      try{
-        rec=new SR();
-        rec.lang=lang==='id'?'id-ID':'en-US';
-        rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=4;
-        rec.onstart=()=>{onMicState&&onMicState('listening')};
-        rec.onend=()=>{onMicState&&onMicState('idle',manualStop?'stopped':'ended')};
-        rec.onerror=e=>{onMicState&&onMicState('idle',(e&&e.error)||'error')};
-        rec.onresult=e=>{
-          let interim='';const finals=[];
-          for(let i=e.resultIndex;i<e.results.length;i++){
-            const res=e.results[i];
-            if(res.isFinal){for(let j=0;j<res.length;j++)finals.push(res[j].transcript)}
-            else interim+=res[0].transcript;
-          }
-          if(interim&&onPartial)onPartial(interim);
-          if(finals.length&&onHeard)onHeard(finals);
-        };
-        rec.start();
-      }catch(err){try{rec&&rec.stop()}catch(_){}onMicState&&onMicState('idle','error')}
-      return Promise.resolve();
-    },
-    stop(){manualStop=true;try{rec&&rec.stop()}catch(e){}return Promise.resolve();}
+    start(){manual=false;try{
+      rec=new SR();rec.lang=lang==='id'?'id-ID':'en-US';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=4;
+      rec.onstart=()=>onMicState&&onMicState('listening');
+      rec.onend=()=>onMicState&&onMicState('idle',manual?'stopped':'ended');
+      rec.onerror=e=>onMicState&&onMicState('idle',(e&&e.error)||'error');
+      rec.onresult=e=>{let itm='';const fin=[];for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){for(let j=0;j<r.length;j++)fin.push(r[j].transcript)}else itm+=r[0].transcript}if(itm&&onPartial)onPartial(itm);if(fin.length&&onHeard)onHeard(fin)};
+      rec.start();
+    }catch(err){try{rec&&rec.stop()}catch(_){}onMicState&&onMicState('idle','error')}return Promise.resolve();},
+    stop(){manual=true;try{rec&&rec.stop()}catch(e){}return Promise.resolve();}
   };
 }
 function nrm(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
@@ -227,231 +224,391 @@ function heardMatches(t,n){
 }
 function stopMic(){onHeard=onPartial=onMicState=null;try{dictation&&dictation.stop&&dictation.stop()}catch(e){}}
 
-/* ---- confetti ---- */
+/* ---------- confetti ---------- */
 function celebrate(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const em=['⭐','🎉','✨','🌟','🎈'];
   for(let i=0;i<16;i++){
     const s=document.createElement('span');
     s.className='conf';s.textContent=em[i%em.length];
-    s.style.left=Math.random()*100+'vw';
-    s.style.fontSize=24+Math.random()*26+'px';
+    s.style.left=Math.random()*100+'vw';s.style.fontSize=24+Math.random()*26+'px';
     s.style.animation=`fall ${1.1+Math.random()*1.1}s ${Math.random()*.3}s ease-in forwards`;
-    document.body.appendChild(s);
-    setTimeout(()=>s.remove(),2600);
+    document.body.appendChild(s);setTimeout(()=>s.remove(),2600);
   }
 }
 
-/* ---- deck ---- */
-function next(){
-  if(!deck.length){
-    deck=Array.from({length:max-min+1},(_,i)=>i+min);
-    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
-    if(deck.length>1&&deck[0]===cur)deck.push(deck.shift());
-  }
-  cur=deck.shift();
-  mode==='card'?card():mode==='quiz'?quiz():draw();
+/* ---------- data ---------- */
+const OBJS=['🍎','⭐','🎈','🐥','🌸','🚗','🐟','🍓','🧸','🍀','🦆','🍌'];
+const LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const LW={
+A:{id:['Apel','🍎'],en:['Apple','🍎']},B:{id:['Bola','⚽'],en:['Ball','⚽']},C:{id:['Ceri','🍒'],en:['Cat','🐱']},
+D:{id:['Dadu','🎲'],en:['Dog','🐶']},E:{id:['Es krim','🍦'],en:['Elephant','🐘']},F:{id:['Foto','📷'],en:['Fish','🐟']},
+G:{id:['Gajah','🐘'],en:['Giraffe','🦒']},H:{id:['Hiu','🦈'],en:['Hat','🎩']},I:{id:['Ikan','🐟'],en:['Ice cream','🍦']},
+J:{id:['Jeruk','🍊'],en:['Juice','🧃']},K:{id:['Kucing','🐱'],en:['Kite','🪁']},L:{id:['Lebah','🐝'],en:['Lion','🦁']},
+M:{id:['Mobil','🚗'],en:['Moon','🌙']},N:{id:['Nanas','🍍'],en:['Nest','🪺']},O:{id:['Oranye','🟧'],en:['Orange','🍊']},
+P:{id:['Pisang','🍌'],en:['Pig','🐷']},Q:{id:['Queen','👑'],en:['Queen','👑']},R:{id:['Robot','🤖'],en:['Rabbit','🐰']},
+S:{id:['Semut','🐜'],en:['Sun','☀️']},T:{id:['Topi','🎩'],en:['Tiger','🐯']},U:{id:['Ular','🐍'],en:['Umbrella','☂️']},
+V:{id:['Van','🚐'],en:['Violin','🎻']},W:{id:['Wortel','🥕'],en:['Whale','🐳']},X:{id:['Xilofon','🎼'],en:['Xylophone','🎼']},
+Y:{id:['Yoyo','🪀'],en:['Yoyo','🪀']},Z:{id:['Zebra','🦓'],en:['Zebra','🦓']}
+};
+const SHAPES=[
+ {id:'lingkaran',en:'circle',svg:c=>`<circle cx="50" cy="50" r="38" fill="${c}"/>`},
+ {id:'persegi',en:'square',svg:c=>`<rect x="14" y="14" width="72" height="72" rx="8" fill="${c}"/>`},
+ {id:'segitiga',en:'triangle',svg:c=>`<polygon points="50,12 88,86 12,86" fill="${c}"/>`},
+ {id:'bintang',en:'star',svg:c=>`<polygon points="50,6 61,38 95,38 68,58 78,92 50,71 22,92 32,58 5,38 39,38" fill="${c}"/>`},
+ {id:'hati',en:'heart',svg:c=>`<path d="M50,84 C18,62 10,40 26,28 C40,18 50,30 50,40 C50,30 60,18 74,28 C90,40 82,62 50,84 Z" fill="${c}"/>`},
+ {id:'persegi panjang',en:'rectangle',svg:c=>`<rect x="8" y="28" width="84" height="44" rx="8" fill="${c}"/>`},
+ {id:'oval',en:'oval',svg:c=>`<ellipse cx="50" cy="50" rx="42" ry="28" fill="${c}"/>`},
+ {id:'belah ketupat',en:'diamond',svg:c=>`<polygon points="50,8 90,50 50,92 10,50" fill="${c}"/>`}
+];
+const COLORS=[
+ {id:'merah',en:'red',hex:'#ef4444'},{id:'biru',en:'blue',hex:'#3b82f6'},{id:'kuning',en:'yellow',hex:'#facc15'},
+ {id:'hijau',en:'green',hex:'#22c55e'},{id:'oranye',en:'orange',hex:'#f97316'},{id:'ungu',en:'purple',hex:'#a855f7'},
+ {id:'merah muda',en:'pink',hex:'#ec4899'},{id:'cokelat',en:'brown',hex:'#a16207'}
+];
+const MEM_THEMES={
+ hewan:['🐶','🐱','🦁','🐸','🐵','🐷','🐔','🦄','🐢','🐙'],
+ buah:['🍎','🍌','🍇','🍓','🍊','🍉','🍍','🥝','🍒','🥥'],
+ angka:['1','2','3','4','5','6','7','8','9','10'],
+ huruf:['A','B','C','D','E','F','G','H','I','J']
+};
+const shapeName=s=>lang==='id'?s.id:s.en;
+const colorName=c=>lang==='id'?c.id:c.en;
+const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="true">${s.svg(c)}</svg>`;
+
+/* ---------- shared UI ---------- */
+function drawScore(){const el=$('score');if(el)el.innerHTML=`<span>${T('benar')} <b>${ok}</b></span><span>${T('belum')} <b>${bad}</b></span>`}
+function renderShell(o){
+  ok=0;bad=0;
+  $('screen').innerHTML=`
+    ${o.tabs&&o.tabs.length?`<div class="row tabs" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
+    <div id="settings">${o.settings||''}</div>
+    <section class="stage" id="stage"></section>
+    <div class="stars" id="score"></div>
+    <p class="hint" id="footHint">${o.hint||''}</p>`;
+  if(o.tabs)document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>o.onPick(b.dataset.k));
+  drawScore();
 }
 
-/* ---- MODE: card ---- */
-function card(){
+/* generic quiz round: prompt + 4 picks */
+function quizRound(cfg){
   stopMic();
-  const mic=dictation?`<button class="big go" id="mic">🎤 Sebutkan</button>`:'';
-  $('stage').innerHTML=`
-    <div class="num pop">${cur}</div>
-    <div class="word" id="w"></div>
-    <div class="row center">
-      <button class="big go" id="hear">🔊 Dengar</button>
-      ${mic}
-      <button class="big yes" id="yes">👍 Bisa!</button>
-      <button class="big no" id="no">🔁 Belum</button>
-    </div>`;
-  $('footHint').textContent=dictation
-    ?'Tekan 🎤 Sebutkan lalu minta anak mengucapkan angkanya — dicek otomatis. Bisa juga pakai Bisa/Belum. Tekan Dengar untuk mendengar jawabannya.'
-    :'Minta anak menyebut angkanya, lalu tekan Bisa atau Belum. Tekan Dengar untuk mendengar jawabannya.';
-  $('hear').onclick=()=>{$('w').textContent=word(cur);say(cur)};
-  $('yes').onclick=()=>{ok++;missed.delete(cur);score();celebrate();next()};
-  $('no').onclick=()=>{bad++;missed.add(cur);$('w').textContent=word(cur);say(cur);score();setTimeout(next,1700)};
-  if(dictation&&$('mic')){
-    const btn=$('mic');let listening=false,done=false;
-    btn.onclick=()=>{
-      if(done)return;
-      if(listening){try{dictation.stop&&dictation.stop()}catch(e){}return}
-      try{const p=dictation.start();if(p&&p.catch)p.catch(()=>{})}catch(e){}
-    };
-    onMicState=state=>{
-      listening=state==='listening';
-      btn.textContent=listening?'● Mendengarkan…':'🎤 Sebutkan';
-      btn.classList.toggle('no',listening);
-    };
-    onPartial=text=>{if(!done)$('w').textContent='… '+text};
-    onHeard=text=>{
-      if(done)return;
-      if(heardMatches(text,cur)){
-        done=true;$('w').textContent='✅ Benar! '+word(cur);
-        ok++;missed.delete(cur);score();praise();celebrate();
-        try{dictation.stop&&dictation.stop()}catch(e){}
-        setTimeout(next,1600);
-      }else{
-        $('w').textContent='Terdengar: “'+firstOf(text)+'” — coba lagi';
-      }
-    };
-  }
-}
-
-/* ---- MODE: quiz ---- */
-function quiz(){
-  stopMic();
-  const n=Math.min(4,max-min+1),opts=new Set([cur]);
-  while(opts.size<n){
-    const near=cur+Math.floor(Math.random()*11)-5;
-    const r=Math.random()<.6&&near>=min&&near<=max?near:min+Math.floor(Math.random()*(max-min+1));
-    opts.add(r);
-  }
-  const list=[...opts].sort(()=>Math.random()-.5);
-  let tried=false,solved=false;
-  const mic=dictation?`<button class="big go" id="mic">🎤 Jawab suara</button>`:'';
+  const micOn=cfg.micValue!=null&&dictation;
   $('stage').innerHTML=`
     <div class="row center">
-      <button class="big go" id="hear">🔊 Dengar lagi</button>
-      ${mic}
+      <button class="big go" id="hear">🔊 ${cfg.hearLabel||T('listen')}</button>
+      ${micOn?`<button class="big go" id="mic">${T('jawab')}</button>`:''}
     </div>
-    <div class="picks">${list.map(x=>`<button data-v="${x}">${x}</button>`).join('')}</div>
+    ${cfg.promptHTML?`<div class="prompt">${cfg.promptHTML}</div>`:''}
+    <div class="picks ${cfg.pickClass||''}">${cfg.options.map((o,i)=>`<button data-i="${i}">${o.html}</button>`).join('')}</div>
     <div class="word" id="w"></div>`;
-  $('footHint').textContent=dictation
-    ?'Dengarkan angkanya, lalu anak boleh menekan angka yang benar atau menjawab dengan suara lewat 🎤 Jawab suara.'
-    :'Dengarkan angkanya, lalu minta anak menekan angka yang benar.';
-  $('hear').onclick=()=>say(cur);
-  const btnFor=v=>[...document.querySelectorAll('.picks button')].find(b=>+b.dataset.v===v);
+  if(cfg.hint!=null)$('footHint').textContent=cfg.hint;
+  let tried=false,solved=false;
+  const btns=[...document.querySelectorAll('.picks button')];
+  const hear=()=>cfg.hearFn&&cfg.hearFn();
+  $('hear').onclick=hear;
   function right(b){
     solved=true;if(b)b.classList.add('right');
-    if(!tried){ok++;missed.delete(cur)}
-    $('w').textContent=word(cur);praise();celebrate();score();
+    if(!tried)ok++;
+    if($('w'))$('w').textContent=cfg.rightText?cfg.rightText():T('correct');
+    cfg.speakRight?cfg.speakRight():praise();celebrate();drawScore();
     try{dictation&&dictation.stop&&dictation.stop()}catch(e){}
-    setTimeout(next,1300);
+    setTimeout(()=>nextRound&&nextRound(),1300);
   }
   function wrong(b){
     if(b){b.classList.add('wrong');b.disabled=true}
-    if(!tried){bad++;missed.add(cur);tried=true;score()}
-    say(cur);
+    if(!tried){bad++;tried=true;drawScore()}
+    cfg.speakWrong?cfg.speakWrong():hear();
   }
-  for(const b of document.querySelectorAll('.picks button'))b.onclick=()=>{
-    if(solved)return;
-    +b.dataset.v===cur?right(b):wrong(b);
-  };
-  if(dictation&&$('mic')){
+  btns.forEach((b,i)=>b.onclick=()=>{if(solved)return;cfg.options[i].val===cfg.correct?right(b):wrong(b)});
+  if(micOn){
     const mb=$('mic');let listening=false;
-    mb.onclick=()=>{
-      if(solved)return;
-      if(listening){try{dictation.stop&&dictation.stop()}catch(e){}return}
-      try{const p=dictation.start();if(p&&p.catch)p.catch(()=>{})}catch(e){}
-    };
-    onMicState=state=>{
-      listening=state==='listening';
-      mb.textContent=listening?'● Mendengarkan…':'🎤 Jawab suara';
-      mb.classList.toggle('no',listening);
-    };
-    onPartial=text=>{if(!solved)$('w').textContent='… '+text};
-    onHeard=text=>{
-      if(solved)return;
-      if(heardMatches(text,cur)){right(btnFor(cur));return}
-      let hit=null;for(const v of list){if(v!==cur&&heardMatches(text,v)){hit=v;break}}
-      hit!=null?wrong(btnFor(hit)):$('w').textContent='Terdengar: “'+firstOf(text)+'” — coba lagi';
+    mb.onclick=()=>{if(solved)return;if(listening){try{dictation.stop()}catch(e){}return}try{const p=dictation.start();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+    onMicState=s=>{listening=s==='listening';mb.textContent=listening?T('mic'):T('jawab');mb.classList.toggle('no',listening)};
+    onPartial=t=>{if(!solved&&$('w'))$('w').textContent='… '+t};
+    onHeard=t=>{if(solved)return;
+      if(heardMatches(t,cfg.micValue)){right(btns[cfg.options.findIndex(o=>o.val===cfg.correct)]);return}
+      let hb=null;cfg.options.forEach((o,i)=>{if(o.val!==cfg.correct&&typeof o.val==='number'&&heardMatches(t,o.val))hb=hb||btns[i]});
+      hb?wrong(hb):($('w')&&($('w').textContent=T('heard')+': “'+firstOf(t)+'” — '+T('try')));
     };
   }
-  setTimeout(()=>say(cur),300);
+  if(cfg.autoHear)setTimeout(hear,300);
 }
+const nearNums=(c,lo,hi,count)=>{const s=new Set([c]);let g=0;while(s.size<count&&g<200){g++;const near=c+rnd(11)-5;const v=Math.random()<.6&&near>=lo&&near<=hi?near:lo+rnd(hi-lo+1);s.add(v)}return shuffle([...s])};
 
-/* ---- MODE: draw ---- */
-function draw(){
+/* ---------- draw pad (angka & huruf) ---------- */
+function drawRound(target,speakFn,hintTxt){
   stopMic();
+  const pen0=prefs.pen||'#2f6fed';
+  const PENS=['#2f6fed','#ff5d73','#1fb589','#f5a623','#9b59f6'];
+  let pen=PENS.includes(pen0)?pen0:PENS[0];
   $('stage').innerHTML=`
-    <div class="drawwrap">
-      <canvas id="pad"></canvas>
-    </div>
-    <div class="row center pens" id="pens">
-      ${PENS.map(c=>`<button class="pen" data-c="${c}" style="background:${c}" aria-label="Warna"></button>`).join('')}
-    </div>
+    <div class="drawwrap"><canvas id="pad"></canvas></div>
+    <div class="row center pens" id="pens">${PENS.map(c=>`<button class="pen${c===pen?' on':''}" data-c="${c}" style="background:${c}" aria-label="Warna"></button>`).join('')}</div>
     <div class="row center">
-      <button class="big go" id="hear">🔊 Dengar</button>
+      <button class="big go" id="hear">🔊 ${T('listen')}</button>
       <button class="big" id="clear">🧽 Hapus</button>
       <button class="big yes" id="done">✅ Selesai</button>
     </div>
     <div class="word" id="w"></div>`;
-  $('footHint').textContent='Dengarkan angkanya, lalu minta anak menggambar sendiri. Tekan Dengar untuk mengulang suara, Hapus untuk mulai lagi, dan Selesai untuk melihat angkanya.';
-
+  if(hintTxt!=null)$('footHint').textContent=hintTxt;
   const pad=$('pad'),wrap=pad.parentElement,ctx=pad.getContext('2d');
   let dpr=1,drawing=false,last=null;
-  function fit(){
-    const r=wrap.getBoundingClientRect();
-    dpr=Math.min(window.devicePixelRatio||1,3);
-    pad.width=Math.round(r.width*dpr);pad.height=Math.round(r.height*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.lineCap='round';ctx.lineJoin='round';
-  }
+  function fit(){const r=wrap.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,3);pad.width=Math.round(r.width*dpr);pad.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round'}
   fit();
   const pos=e=>{const r=pad.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-  pad.addEventListener('pointerdown',e=>{
-    e.preventDefault();drawing=true;last=pos(e);
-    try{pad.setPointerCapture(e.pointerId)}catch(_){}
-    ctx.strokeStyle=pen;ctx.lineWidth=14;
-    ctx.beginPath();ctx.arc(last.x,last.y,7,0,7);ctx.fillStyle=pen;ctx.fill();
-  });
-  pad.addEventListener('pointermove',e=>{
-    if(!drawing)return;e.preventDefault();
-    const p=pos(e);
-    ctx.strokeStyle=pen;ctx.lineWidth=14;
-    ctx.beginPath();ctx.moveTo(last.x,last.y);
-    ctx.quadraticCurveTo(last.x,last.y,(last.x+p.x)/2,(last.y+p.y)/2);
-    ctx.lineTo(p.x,p.y);ctx.stroke();
-    last=p;
-  });
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();drawing=true;last=pos(e);try{pad.setPointerCapture(e.pointerId)}catch(_){}ctx.fillStyle=pen;ctx.beginPath();ctx.arc(last.x,last.y,7,0,7);ctx.fill()});
+  pad.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=pos(e);ctx.strokeStyle=pen;ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.quadraticCurveTo(last.x,last.y,(last.x+p.x)/2,(last.y+p.y)/2);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
   const end=()=>{drawing=false;last=null};
-  pad.addEventListener('pointerup',end);
-  pad.addEventListener('pointercancel',end);
-  pad.addEventListener('pointerleave',end);
-
-  const ro=new ResizeObserver(()=>fit());ro.observe(wrap);
-  pad._cleanup=()=>ro.disconnect();
-
-  document.querySelectorAll('#pens .pen').forEach(b=>{
-    b.classList.toggle('on',b.dataset.c===pen);
-    b.onclick=()=>{pen=b.dataset.c;save();document.querySelectorAll('#pens .pen').forEach(x=>x.classList.toggle('on',x===b))};
-  });
-  $('hear').onclick=()=>say(cur);
+  pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);pad.addEventListener('pointerleave',end);
+  new ResizeObserver(()=>fit()).observe(wrap);
+  document.querySelectorAll('#pens .pen').forEach(b=>b.onclick=()=>{pen=b.dataset.c;prefs.pen=pen;save();document.querySelectorAll('#pens .pen').forEach(x=>x.classList.toggle('on',x===b))});
+  $('hear').onclick=()=>speakFn();
   $('clear').onclick=()=>ctx.clearRect(0,0,pad.width,pad.height);
-  $('done').onclick=()=>{
-    ok++;missed.delete(cur);$('w').textContent=cur+' • '+word(cur);praise();celebrate();score();
-    setTimeout(next,1800);
+  $('done').onclick=()=>{ok++;$('w').textContent=String(target);praise();celebrate();drawScore();setTimeout(()=>nextRound&&nextRound(),1500)};
+  setTimeout(speakFn,300);
+}
+
+/* ---------- ACTIVITY: Angka ---------- */
+function runAngka(mode){
+  mode=mode||prefs.angkaMode||'card';prefs.angkaMode=mode;save();
+  const rangeV=prefs.range||'1-20';
+  const [min,max]=rangeV.split('-').map(Number);
+  let deck=[],cur=0;
+  const draw=()=>{if(!deck.length){deck=shuffle(Array.from({length:max-min+1},(_,i)=>i+min));if(deck.length>1&&deck[0]===cur)deck.push(deck.shift())}cur=deck.shift()};
+  renderShell({
+    tabs:[{k:'card',label:'🔢 Kartu'},{k:'quiz',label:'👂 Dengar'},{k:'draw',label:'✏️ Gambar'}],
+    active:mode,onPick:runAngka,
+    settings:`<select id="range" aria-label="Rentang">${['1-10','11-20','1-20','1-30','1-50','1-100','1-120'].map(r=>`<option value="${r}" ${r===rangeV?'selected':''}>${r.replace('-',' – ')}</option>`).join('')}</select>`
+  });
+  $('range').onchange=e=>{prefs.range=e.target.value;save();runAngka(mode)};
+  if(mode==='card'){
+    nextRound=()=>{draw();const micOn=!!dictation;
+      $('stage').innerHTML=`
+        <div class="num pop">${cur}</div><div class="word" id="w"></div>
+        <div class="row center">
+          <button class="big go" id="hear">🔊 ${T('listen')}</button>
+          ${micOn?`<button class="big go" id="mic">${T('sebut')}</button>`:''}
+          <button class="big yes" id="yes">👍 Bisa!</button>
+          <button class="big no" id="no">🔁 Belum</button>
+        </div>`;
+      $('footHint').textContent=micOn?'Tekan 🎤 lalu ucapkan angkanya — dicek otomatis.':'Minta anak menyebut angkanya, lalu Bisa/Belum.';
+      $('hear').onclick=()=>{$('w').textContent=word(cur);say(cur)};
+      $('yes').onclick=()=>{ok++;drawScore();celebrate();nextRound()};
+      $('no').onclick=()=>{bad++;$('w').textContent=word(cur);say(cur);drawScore();setTimeout(nextRound,1600)};
+      if(micOn&&$('mic')){const btn=$('mic');let listening=false,done=false;
+        btn.onclick=()=>{if(done)return;if(listening){try{dictation.stop()}catch(e){}return}try{const p=dictation.start();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+        onMicState=s=>{listening=s==='listening';btn.textContent=listening?T('mic'):T('sebut');btn.classList.toggle('no',listening)};
+        onPartial=t=>{if(!done)$('w').textContent='… '+t};
+        onHeard=t=>{if(done)return;if(heardMatches(t,cur)){done=true;$('w').textContent='✅ '+word(cur);ok++;drawScore();praise();celebrate();try{dictation.stop()}catch(e){}setTimeout(nextRound,1500)}else{$('w').textContent=T('heard')+': “'+firstOf(t)+'” — '+T('try')}};
+      }
+    };
+  }else if(mode==='quiz'){
+    nextRound=()=>{draw();const n=Math.min(4,max-min+1);const opts=nearNums(cur,min,max,n);
+      quizRound({hearLabel:T('hearmore'),hearFn:()=>say(cur),autoHear:true,micValue:cur,
+        options:opts.map(v=>({val:v,html:v})),correct:cur,
+        speakRight:()=>{praise()},rightText:()=>word(cur),
+        hint:dictation?'Dengarkan, lalu ketuk atau jawab dengan suara.':'Dengarkan angkanya lalu ketuk yang benar.'});
+    };
+  }else{
+    nextRound=()=>{draw();drawRound(cur,()=>say(cur),'Dengar angkanya, lalu gambar sendiri. Selesai untuk melihat.')};
+  }
+  nextRound();
+}
+
+/* ---------- ACTIVITY: Huruf ---------- */
+function runHuruf(mode){
+  mode=mode||prefs.hurufMode||'card';prefs.hurufMode=mode;save();
+  let deck=[],cur='A';
+  const draw=()=>{if(!deck.length){deck=shuffle(LETTERS.slice());if(deck[0]===cur)deck.push(deck.shift())}cur=deck.shift()};
+  const ex=L=>{const e=LW[L]?LW[L][lang]:null;return e?`${e[0]} <span class="em">${e[1]}</span>`:''};
+  renderShell({tabs:[{k:'card',label:'🔤 Kartu'},{k:'quiz',label:'👂 Dengar'},{k:'draw',label:'✏️ Gambar'}],active:mode,onPick:runHuruf});
+  if(mode==='card'){
+    nextRound=()=>{draw();const e=LW[cur]?LW[cur][lang]:null;
+      $('stage').innerHTML=`
+        <div class="letter">${cur}<small>${cur.toLowerCase()}</small></div>
+        <div class="exline" id="w">${cur} ${lang==='id'?'untuk':'for'} ${ex(cur)}</div>
+        <div class="row center">
+          <button class="big go" id="hear">🔊 ${T('listen')}</button>
+          <button class="big yes" id="yes">👍 Bisa!</button>
+          <button class="big no" id="no">🔁 Belum</button>
+        </div>`;
+      $('footHint').textContent='Minta anak menyebut hurufnya, lalu Bisa/Belum. Dengar untuk mendengar huruf & contohnya.';
+      const speak=()=>{say(cur);if(e)setTimeout(()=>say((lang==='id'?cur+' untuk ':cur+' for ')+e[0]),700)};
+      $('hear').onclick=speak;
+      $('yes').onclick=()=>{ok++;drawScore();celebrate();nextRound()};
+      $('no').onclick=()=>{bad++;speak();drawScore();setTimeout(nextRound,1700)};
+      setTimeout(()=>say(cur),300);
+    };
+  }else if(mode==='quiz'){
+    nextRound=()=>{draw();const set=new Set([cur]);while(set.size<4)set.add(LETTERS[rnd(26)]);const opts=shuffle([...set]);
+      quizRound({hearLabel:T('hearmore'),hearFn:()=>say(cur),autoHear:true,
+        options:opts.map(v=>({val:v,html:v})),correct:cur,
+        rightText:()=>cur,hint:'Dengar hurufnya, lalu ketuk yang benar.'});
+    };
+  }else{
+    nextRound=()=>{draw();drawRound(cur,()=>say(cur),'Dengar hurufnya, lalu tulis sendiri. Selesai untuk melihat.')};
+  }
+  nextRound();
+}
+
+/* ---------- ACTIVITY: Berhitung ---------- */
+function runHitung(mode){
+  mode=mode||prefs.hitungMode||'count';prefs.hitungMode=mode;save();
+  const maxV=prefs.hitungMax||10;
+  renderShell({
+    tabs:[{k:'count',label:'🍎 Hitung'},{k:'more',label:'⚖️ Lebih banyak'}],active:mode,onPick:runHitung,
+    settings:mode==='count'?`<select id="hmax" aria-label="Sampai">${[5,10,15,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>sampai ${v}</option>`).join('')}</select>`:''
+  });
+  if($('hmax'))$('hmax').onchange=e=>{prefs.hitungMax=+e.target.value;save();runHitung(mode)};
+  if(mode==='count'){
+    nextRound=()=>{const obj=OBJS[rnd(OBJS.length)];const target=1+rnd(maxV);
+      const opts=nearNums(target,1,maxV,Math.min(4,maxV));
+      quizRound({hearLabel:'🔊 '+T('count'),hearFn:()=>say(T('count')),micValue:target,
+        promptHTML:`<div class="objs">${Array.from({length:target},()=>`<span>${obj}</span>`).join('')}</div>`,
+        options:opts.map(v=>({val:v,html:v})),correct:target,rightText:()=>word(target),
+        hint:'Hitung bendanya, lalu ketuk/ucapkan jumlahnya.'});
+    };
+  }else{
+    nextRound=()=>{const obj=OBJS[rnd(OBJS.length)];let a=1+rnd(9),b=1+rnd(9);if(a===b)b=b<9?b+1:b-1;
+      const panel=n=>`<div class="objs">${Array.from({length:n},()=>`<span>${obj}</span>`).join('')}</div>`;
+      const left={val:0,html:panel(a)},right={val:1,html:panel(b)};
+      quizRound({hearLabel:'🔊 '+T('more'),hearFn:()=>say(T('more')),autoHear:true,pickClass:'two',
+        options:[left,right],correct:a>b?0:1,rightText:()=>T('nice'),
+        hint:'Ketuk kelompok yang jumlahnya lebih banyak.'});
+    };
+  }
+  nextRound();
+}
+
+/* ---------- ACTIVITY: Bentuk & Warna ---------- */
+function runBentuk(mode){
+  mode=mode||prefs.bentukMode||'shape';prefs.bentukMode=mode;save();
+  renderShell({tabs:[{k:'shape',label:'🔺 Bentuk'},{k:'color',label:'🎨 Warna'},{k:'pattern',label:'🧩 Pola'}],active:mode,onPick:runBentuk});
+  if(mode==='shape'){
+    nextRound=()=>{const target=SHAPES[rnd(SHAPES.length)];const set=new Set([target]);while(set.size<4)set.add(SHAPES[rnd(SHAPES.length)]);
+      const opts=shuffle([...set]);const col='#2f6fed';
+      quizRound({hearLabel:T('hearmore'),hearFn:()=>say(shapeName(target)),autoHear:true,
+        options:opts.map(s=>({val:s.id,html:shapeSVG(s,col)})),correct:target.id,
+        rightText:()=>shapeName(target),hint:'Dengar nama bentuknya, lalu ketuk yang cocok.'});
+    };
+  }else if(mode==='color'){
+    nextRound=()=>{const target=COLORS[rnd(COLORS.length)];const set=new Set([target]);while(set.size<4)set.add(COLORS[rnd(COLORS.length)]);
+      const opts=shuffle([...set]);
+      quizRound({hearLabel:T('hearmore'),hearFn:()=>say(colorName(target)),autoHear:true,
+        options:opts.map(c=>({val:c.id,html:`<span class="swatch" style="background:${c.hex}"></span>`})),correct:target.id,
+        rightText:()=>colorName(target),hint:'Dengar nama warnanya, lalu ketuk yang cocok.'});
+    };
+  }else{
+    nextRound=()=>{
+      const useShape=Math.random()<.5;
+      const pal=useShape?shuffle(SHAPES).slice(0,3):shuffle(COLORS).slice(0,3);
+      const period=2+rnd(2); // 2 or 3
+      const base=pal.slice(0,period);
+      const len=period*2; // show len items, ask next
+      const seq=Array.from({length:len+1},(_,i)=>base[i%period]);
+      const answer=seq[len];
+      const shown=seq.slice(0,len);
+      const cell=x=>useShape?shapeSVG(x,'#2f6fed'):`<span class="swatch" style="background:${x.hex};width:52px;height:52px;border-radius:12px"></span>`;
+      const prompt=`<div class="seq">${shown.map(x=>`<span class="cell">${cell(x)}</span>`).join('')}<span class="cell q">?</span></div>`;
+      const set=new Set([answer]);while(set.size<Math.min(3,pal.length))set.add(pal[rnd(pal.length)]);
+      const opts=shuffle([...set]);
+      quizRound({hearLabel:'🔊 '+(lang==='id'?'Lanjutkan':'What is next'),hearFn:()=>say(lang==='id'?'Apa berikutnya?':'What comes next?'),
+        promptHTML:prompt,options:opts.map(x=>({val:useShape?x.id:x.id,html:cell(x)})),correct:useShape?answer.id:answer.id,
+        rightText:()=>T('nice'),hint:'Lihat polanya, lalu ketuk yang berikutnya.'});
+    };
+  }
+  nextRound();
+}
+
+/* ---------- ACTIVITY: Tambah ---------- */
+function runTambah(){
+  const maxV=prefs.tambahMax||10;
+  renderShell({active:'',onPick:()=>{},
+    settings:`<select id="tmax" aria-label="Sampai">${[5,10,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>sampai ${v}</option>`).join('')}</select>`});
+  $('tmax').onchange=e=>{prefs.tambahMax=+e.target.value;save();runTambah()};
+  const obj=()=>OBJS[rnd(OBJS.length)];
+  nextRound=()=>{
+    let a=1+rnd(Math.min(9,maxV-1));let b=1+rnd(Math.min(9,maxV-a));if(b<1)b=1;const sum=a+b;const o=obj();
+    const grp=n=>`<span class="grp">${Array.from({length:n},()=>`<span>${o}</span>`).join('')}</span>`;
+    const prompt=`<div class="eq">${grp(a)} <span>+</span> ${grp(b)} <span>=</span> <span>?</span></div>`;
+    const opts=nearNums(sum,1,maxV,Math.min(4,maxV));
+    quizRound({hearLabel:'🔊 '+T('listen'),hearFn:()=>say(`${word(a)} ${T('plus')} ${word(b)}`),autoHear:true,micValue:sum,
+      promptHTML:prompt,options:opts.map(v=>({val:v,html:v})),correct:sum,
+      rightText:()=>`${a} + ${b} = ${sum}`,hint:'Hitung semuanya, lalu ketuk/ucapkan jumlahnya.'});
   };
-  setTimeout(()=>say(cur),300);
+  nextRound();
 }
 
-/* ---- score ---- */
-function score(){
-  $('score').innerHTML=`<span>Benar <b>${ok}</b></span><span>Belum <b>${bad}</b></span><span>Sisa <b>${deck.length}</b></span>`;
-  const m=[...missed].sort((a,b)=>a-b);
-  $('missWrap').hidden=!m.length;
-  $('miss').innerHTML=m.map(x=>`<span>${x}</span>`).join('');
+/* ---------- ACTIVITY: Memory ---------- */
+function runMemory(){
+  const pairs=prefs.memPairs||6;const theme=prefs.memTheme||'hewan';
+  $('screen').innerHTML=`
+    <div id="settings" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <select id="mpairs" aria-label="Pasangan">${[3,6,8].map(v=>`<option value="${v}" ${v===pairs?'selected':''}>${v} pasang</option>`).join('')}</select>
+      <select id="mtheme" aria-label="Tema">${Object.keys(MEM_THEMES).map(k=>`<option value="${k}" ${k===theme?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select>
+    </div>
+    <section class="stage" id="stage"></section>
+    <div class="stars" id="score"></div>
+    <p class="hint" id="footHint">Buka dua kartu yang sama. Temukan semua pasangannya!</p>`;
+  $('mpairs').onchange=e=>{prefs.memPairs=+e.target.value;save();runMemory()};
+  $('mtheme').onchange=e=>{prefs.memTheme=e.target.value;save();runMemory()};
+  const syms=shuffle(MEM_THEMES[theme]).slice(0,pairs);
+  const cards=shuffle(syms.concat(syms));
+  const cols=pairs<=3?3:4;
+  let moves=0,found=0,first=null,lock=false;
+  $('stage').innerHTML=`<div class="mem" id="mem" style="--cols:${cols}">${cards.map((s,i)=>`<button class="mcard" data-i="${i}"><span class="mface">${esc(s)}</span></button>`).join('')}</div>
+    <div class="row center"><button class="big yes" id="again">${T('again')}</button></div>`;
+  const stat=()=>{const el=$('score');if(el)el.innerHTML=`<span>Langkah <b>${moves}</b></span><span>Pasangan <b>${found}/${pairs}</b></span>`};
+  stat();
+  $('again').onclick=runMemory;
+  const btns=[...document.querySelectorAll('.mcard')];
+  btns.forEach((b,i)=>b.onclick=()=>{
+    if(lock||b.classList.contains('up')||b.classList.contains('done'))return;
+    b.classList.add('up');const sym=cards[i];
+    if(first===null){first={b,sym,i};return}
+    moves++;stat();
+    if(first.sym===sym&&first.i!==i){
+      first.b.classList.add('done');b.classList.add('done');found++;stat();
+      if(/^[0-9A-Za-z]+$/.test(sym))say(sym);
+      first=null;
+      if(found===pairs){celebrate();setTimeout(()=>{say(PRAISE[lang][0]);},200);$('footHint').textContent='🎉 '+T('nice')+' Semua pasangan ketemu!';}
+    }else{
+      lock=true;const a=first;first=null;
+      setTimeout(()=>{a.b.classList.remove('up');b.classList.remove('up');lock=false},850);
+    }
+  });
 }
 
-function reset(){deck=[];ok=0;bad=0;missed.clear();next();score()}
-
-/* ---- controls ---- */
-for(const b of document.querySelectorAll('#modes button')){
-  b.classList.toggle('on',b.dataset.m===mode);
-  b.onclick=()=>{
-    mode=b.dataset.m;save();
-    document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b));
-    reset();
-  };
+/* ---------- registry + router ---------- */
+const ACTS={
+  angka:{emoji:'🔢',label:'Angka',sub:'Kartu · Dengar · Gambar',color:'#2f6fed',title:'🔢 Angka',run:runAngka},
+  huruf:{emoji:'🔤',label:'Huruf',sub:'A–Z & bunyi',color:'#ff5d73',title:'🔤 Huruf',run:runHuruf},
+  hitung:{emoji:'🍎',label:'Berhitung',sub:'Hitung & bandingkan',color:'#1fb589',title:'🍎 Berhitung',run:runHitung},
+  bentuk:{emoji:'🔺',label:'Bentuk & Warna',sub:'Bentuk · Warna · Pola',color:'#f5a623',title:'🔺 Bentuk & Warna',run:runBentuk},
+  tambah:{emoji:'➕',label:'Tambah',sub:'Penjumlahan bergambar',color:'#9b59f6',title:'➕ Tambah',run:runTambah},
+  memory:{emoji:'🧠',label:'Memory',sub:'Cocokkan pasangan',color:'#e0518a',title:'🧠 Memory',run:runMemory}
+};
+function renderHome(){
+  stopMic();nextRound=null;
+  $('back').hidden=true;$('title').innerHTML='Learn With Jean<span class="dot">!</span>';
+  $('screen').innerHTML=`<p class="tag">Pilih permainan — belajar sambil bermain 🎈</p>
+    <div class="home">${Object.entries(ACTS).map(([k,a])=>`<button class="actcard" data-k="${k}" style="--cc:${a.color}"><span class="ace">${a.emoji}</span><span class="acl">${a.label}</span><span class="acs">${a.sub}</span></button>`).join('')}</div>`;
+  document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
 }
-$('range').onchange=e=>{[min,max]=e.target.value.split('-').map(Number);save();reset()};
-$('lang').onchange=e=>{lang=e.target.value;save();const w=$('w');if(w)w.textContent=''};
+function go(view){
+  if(view==='home'||!ACTS[view]){location.hash='home';renderHome();return}
+  location.hash=view;stopMic();nextRound=null;
+  $('back').hidden=false;$('title').textContent=ACTS[view].title;
+  ACTS[view].run();
+}
+$('back').onclick=()=>go('home');
 $('lang').value=lang;
-[min,max]=$('range').value.split('-').map(Number);
+$('lang').onchange=e=>{lang=e.target.value;prefs.lang=lang;save();const h=(location.hash||'').replace('#','');go(ACTS[h]?h:'home')};
+window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(h&&ACTS[h]){if($('title').textContent!==ACTS[h].title)go(h)}else if(h==='home'||!h){if(!$('back').hidden)renderHome()}});
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
-reset();
+const start=(location.hash||'').replace('#','');
+ACTS[start]?go(start):renderHome();
 }
 </script>
 </body>

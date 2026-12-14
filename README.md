@@ -1,29 +1,30 @@
-# Belajar Angka
+# Learn With Jean
 
-Permainan web belajar angka untuk anak usia dini, dibuat untuk layar sentuh (iPad & tablet).
+Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar sentuh (iPad & tablet). Beranda berisi beberapa permainan; semua berbagi mesin yang sama (suara, animasi, skor, mode terang/gelap, dan pengenalan suara bila didukung).
 
 **Mainkan:** https://zihar.github.io/belajar-angka/
 
-## Mode
+## Permainan
 
-- 🔢 **Kartu** — angka besar untuk disebutkan anak. Bisa dicek otomatis lewat mikrofon (lihat catatan di bawah), atau pakai tombol Bisa/Belum.
-- 👂 **Dengar** — dengar angkanya lalu pilih jawaban yang benar, dengan ketukan atau suara.
-- ✏️ **Gambar** — anak menggambar angkanya sendiri pakai jari atau pensil, pilih warna krayon, lalu periksa.
+- 🔢 **Angka** — Kartu angka (sebut, cek suara opsional), Dengar & pilih, Gambar angka. Rentang 1–120.
+- 🔤 **Huruf** — Kartu huruf A–Z dengan contoh kata & gambar, Dengar & pilih, Telusuri huruf.
+- 🍎 **Berhitung** — hitung benda lalu pilih jumlahnya; mode "lebih banyak" untuk membandingkan.
+- 🔺 **Bentuk & Warna** — kenali bentuk, kenali warna, dan "lanjutkan pola".
+- ➕ **Tambah** — penjumlahan bergambar untuk anak SD awal (sampai 20).
+- 🧠 **Memory** — cocokkan pasangan kartu; tema hewan/buah/angka/huruf, 3–8 pasang.
 
-Plus: rentang angka 1–120, suara Indonesia/Inggris, skor, daftar angka yang perlu dilatih, dan mode terang/gelap.
+Pilihan bahasa suara **Indonesia/Inggris**, skor, dan preferensi tersimpan otomatis.
 
 ## Fitur suara (mikrofon)
 
-Pengenalan suara memakai Web Speech API bawaan browser.
+Beberapa permainan angka bisa dijawab dengan suara (Web Speech API bawaan browser).
 
-- Berfungsi di **Safari (iOS/iPadOS 14.5+)** dan **Chrome/Edge** di komputer.
-- Harus diakses lewat **HTTPS** (GitHub Pages sudah otomatis HTTPS).
-- Buka di **Safari sebagai tab biasa** di iPad agar izin mikrofon paling mulus; saat pertama menekan 🎤, pilih **Allow**.
-- Butuh koneksi internet (iOS mengirim suara ke server Apple untuk dikenali).
-- Jika browser tidak mendukung, tombol mikrofon otomatis disembunyikan dan tombol manual tetap berfungsi.
+- Berfungsi di **Safari (iOS/iPadOS 14.5+)** dan **Chrome/Edge** di komputer, lewat **HTTPS**.
+- Buka di **Safari sebagai tab biasa** di iPad; saat pertama menekan 🎤, pilih **Allow**. Butuh internet.
+- Jika browser tidak mendukung, tombol mikrofon otomatis disembunyikan.
 
-## Menjalankan secara lokal
+## Teknis
 
-Cukup buka `index.html` di browser. Untuk menguji mikrofon secara lokal, jalankan server HTTPS atau gunakan `http://localhost` (sebagian browser mengizinkan mikrofon di localhost).
-
-Satu berkas HTML tanpa dependensi build.
+- Satu berkas `index.html`, tanpa dependensi build (hanya font Google).
+- Ikon layar depan: `apple-touch-icon.png` (bintang tersenyum) — mendukung "Add to Home Screen".
+- Di-host gratis lewat GitHub Pages (otomatis HTTPS).
