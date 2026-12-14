@@ -2,7 +2,7 @@
 
 Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar sentuh (iPad & tablet). Beranda berisi beberapa permainan; semua berbagi mesin yang sama (suara, animasi, skor, mode terang/gelap, dan pengenalan suara bila didukung).
 
-**Mainkan:** https://zihar.github.io/belajar-angka/
+**Mainkan:** https://zihar.github.io/learn-with-jean/
 
 ## Permainan
 
