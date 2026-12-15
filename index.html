@@ -448,10 +448,12 @@ function runAngka(mode){
         <div class="row center">
           <button class="big go" id="hear">🔊 ${T('listen')}</button>
           ${micOn?`<button class="big go" id="mic">${T('sebut')}</button>`:''}
+        </div>
+        <div class="row center">
           <button class="big yes" id="yes">👍 Bisa!</button>
           <button class="big no" id="no">🔁 Belum</button>
         </div>`;
-      $('footHint').textContent=micOn?'Tekan 🎤 lalu ucapkan angkanya — dicek otomatis.':'Minta anak menyebut angkanya, lalu Bisa/Belum.';
+      $('footHint').textContent=micOn?'Lihat angkanya, tekan 🎤 lalu sebutkan — dicek otomatis. (👍/🔁 untuk tandai manual.)':'Minta anak menyebut angkanya, lalu 👍 Bisa / 🔁 Belum.';
       $('hear').onclick=()=>{$('w').textContent=word(cur);say(cur)};
       $('yes').onclick=()=>{ok++;addStar();drawScore();celebrate();nextRound()};
       $('no').onclick=()=>{bad++;$('w').textContent=word(cur);say(cur);drawScore();setTimeout(nextRound,1600)};
@@ -464,10 +466,10 @@ function runAngka(mode){
     };
   }else if(mode==='quiz'){
     nextRound=()=>{draw();const n=Math.min(4,max-min+1);const opts=nearNums(cur,min,max,n);
-      quizRound({hearLabel:T('hearmore'),hearFn:()=>say(cur),autoHear:true,micValue:cur,
+      quizRound({hearLabel:T('hearmore'),hearFn:()=>say(cur),autoHear:true,
         options:opts.map(v=>({val:v,html:v})),correct:cur,
         speakRight:()=>{praise()},rightText:()=>word(cur),
-        hint:dictation?'Dengarkan, lalu ketuk atau jawab dengan suara.':'Dengarkan angkanya lalu ketuk yang benar.'});
+        hint:'Dengarkan angkanya, lalu ketuk yang benar.'});
     };
   }else{
     nextRound=()=>{draw();drawRound(cur,()=>say(cur),'Dengar angkanya, lalu gambar sendiri. Selesai untuk melihat.')};
@@ -670,7 +672,7 @@ function renderHome(){
     </div>
     <p class="tag">Mau belajar apa hari ini, Jean? 🎈</p>
     <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><span class="sticker">${a.emoji}</span><span class="acl">${a.label}</span><span class="acs">${a.sub}</span><span class="starbadge">⭐ ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
-    <p class="ver">Learn With Jean · v5</p>`;
+    <p class="ver">Learn With Jean · v6</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
 }
 function go(view){
