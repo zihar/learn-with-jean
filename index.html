@@ -51,6 +51,7 @@ main{
   display:grid;gap:16px;align-content:start;
 }
 main::-webkit-scrollbar{display:none}
+#screen{display:grid;gap:16px;align-content:start}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 h1{font-family:var(--disp);font-weight:800;font-size:clamp(22px,6vw,34px);line-height:1;margin:0;flex:1;color:var(--ink)}
 h1 .dot{color:var(--coral)}
@@ -149,8 +150,9 @@ svg.shape{width:84px;height:84px;display:block}
 .stars .pill b{font-family:var(--disp);font-weight:800;font-size:20px;color:var(--ink)}
 .stars .pill.star b{color:var(--amber)}
 .stars .pill.ok b{color:var(--green)}
-.stars .pill.no b{color:var(--coral)}
+.stars .pill.bad b{color:var(--coral)}
 .hint{font-size:14px;font-weight:500;text-align:center;opacity:.72;margin:0;line-height:1.35}
+.ver{text-align:center;font-size:11px;font-weight:600;opacity:.4;margin:2px 0 0}
 .conf{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:9;will-change:transform,opacity}
 @keyframes fall{to{transform:translateY(112dvh) rotate(540deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.num.pop,.picks button.right,.actcard,.mascot{animation:none}.conf{display:none}.bar i{transition:none}}
@@ -333,7 +335,7 @@ const colorName=c=>lang==='id'?c.id:c.en;
 const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="true">${s.svg(c)}</svg>`;
 
 /* ---------- shared UI ---------- */
-function drawScore(){const el=$('score');if(el)el.innerHTML=`<span class="pill star">⭐ <b>${starsOf(curAct)}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill no">${T('belum')} <b>${bad}</b></span>`}
+function drawScore(){const el=$('score');if(el)el.innerHTML=`<span class="pill star">⭐ <b>${starsOf(curAct)}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill bad">${T('belum')} <b>${bad}</b></span>`}
 function renderShell(o){
   ok=0;bad=0;
   $('screen').innerHTML=`
@@ -667,7 +669,8 @@ function renderHome(){
       </div>
     </div>
     <p class="tag">Mau belajar apa hari ini, Jean? 🎈</p>
-    <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><span class="sticker">${a.emoji}</span><span class="acl">${a.label}</span><span class="acs">${a.sub}</span><span class="starbadge">⭐ ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`;
+    <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><span class="sticker">${a.emoji}</span><span class="acl">${a.label}</span><span class="acs">${a.sub}</span><span class="starbadge">⭐ ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
+    <p class="ver">Learn With Jean · v5</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
 }
 function go(view){
