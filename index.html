@@ -144,8 +144,12 @@ svg.shape{width:84px;height:84px;display:block}
 .mcard.up .mface,.mcard.done .mface{opacity:1}
 .mcard.up::after,.mcard.done::after{display:none}
 .mcard.done{background:var(--green);box-shadow:0 5px 0 #149a7a}
-.stars{font-size:18px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-weight:600}
-.stars b{color:var(--coral);font-size:24px}
+.stars{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.stars .pill{display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:999px;padding:7px 16px;font-size:15px;font-weight:600;box-shadow:0 3px 0 #e4d8ff}
+.stars .pill b{font-family:var(--disp);font-weight:800;font-size:20px;color:var(--ink)}
+.stars .pill.star b{color:var(--amber)}
+.stars .pill.ok b{color:var(--green)}
+.stars .pill.no b{color:var(--coral)}
 .hint{font-size:14px;font-weight:500;text-align:center;opacity:.72;margin:0;line-height:1.35}
 .conf{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:9;will-change:transform,opacity}
 @keyframes fall{to{transform:translateY(112dvh) rotate(540deg);opacity:0}}
@@ -329,7 +333,7 @@ const colorName=c=>lang==='id'?c.id:c.en;
 const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="true">${s.svg(c)}</svg>`;
 
 /* ---------- shared UI ---------- */
-function drawScore(){const el=$('score');if(el)el.innerHTML=`<span>⭐ <b>${starsOf(curAct)}</b></span><span>${T('benar')} <b>${ok}</b></span><span>${T('belum')} <b>${bad}</b></span>`}
+function drawScore(){const el=$('score');if(el)el.innerHTML=`<span class="pill star">⭐ <b>${starsOf(curAct)}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill no">${T('belum')} <b>${bad}</b></span>`}
 function renderShell(o){
   ok=0;bad=0;
   $('screen').innerHTML=`
@@ -612,7 +616,7 @@ function runMemory(){
   let moves=0,found=0,first=null,lock=false;
   $('stage').innerHTML=`<div class="mem" id="mem" style="--cols:${cols}">${cards.map((s,i)=>`<button class="mcard" data-i="${i}"><span class="mface">${esc(s)}</span></button>`).join('')}</div>
     <div class="row center"><button class="big yes" id="again">${T('again')}</button></div>`;
-  const stat=()=>{const el=$('score');if(el)el.innerHTML=`<span>⭐ <b>${starsOf('memory')}</b></span><span>Langkah <b>${moves}</b></span><span>Pasangan <b>${found}/${pairs}</b></span>`};
+  const stat=()=>{const el=$('score');if(el)el.innerHTML=`<span class="pill star">⭐ <b>${starsOf('memory')}</b></span><span class="pill">Langkah <b>${moves}</b></span><span class="pill ok">Pasangan <b>${found}/${pairs}</b></span>`};
   scoreRenderer=stat;stat();
   $('again').onclick=runMemory;
   const btns=[...document.querySelectorAll('.mcard')];
