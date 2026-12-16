@@ -18,6 +18,12 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 
 Aplikasi **dwibahasa (Inggris/Indonesia)**: pilihan bahasa di pojok kanan atas mengganti seluruh teks dan suara. Bawaannya **Inggris**. Bahasa, skor, dan preferensi tersimpan otomatis.
 
+## Karakter
+
+Empat teman memandu anak: **Kiko** (anjing shiba), **Mochi** (lobak detektif), **Sora**, dan **Taro**. Setiap aktivitas punya satu karakter pemandu yang memberi instruksi lewat balon kata dan bereaksi atas jawaban: merayakan saat benar, sedih saat salah. Setiap 10 bintang, karakter itu muncul membawa hadiah (kado, peti harta, medali, atau piala). Di beranda, ketuk karakternya untuk ganti teman.
+
+Aset ada di `assets/`: `char/` (4 ekspresi per karakter: senang, berpikir, sedih, merayakan), `ui/` (ikon), dan `bg.jpg` (latar sekolah sakura).
+
 ## Fitur suara (mikrofon)
 
 Beberapa permainan angka bisa dijawab dengan suara (Web Speech API bawaan browser).
@@ -28,6 +34,6 @@ Beberapa permainan angka bisa dijawab dengan suara (Web Speech API bawaan browse
 
 ## Teknis
 
-- Satu berkas `index.html`, tanpa dependensi build (hanya font Google).
+- Satu berkas `index.html` plus gambar di `assets/` (WebP), tanpa dependensi build (hanya font Google).
 - Ikon layar depan: `apple-touch-icon.png` (bintang tersenyum) — mendukung "Add to Home Screen".
 - Di-host gratis lewat GitHub Pages (otomatis HTTPS).

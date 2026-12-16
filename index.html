@@ -32,17 +32,10 @@ html{height:100%;overscroll-behavior:none}
 body{
   height:100%;margin:0;color:var(--ink);
   font:600 17px/1.4 Fredoka,"Comic Sans MS",system-ui,sans-serif;
-  background:linear-gradient(180deg,var(--sky1),#c9effb 34%,var(--sky2));
-  background-attachment:fixed;
+  background:#8fd0fb url(assets/bg.jpg) center bottom/cover no-repeat;
   overflow:hidden;overscroll-behavior:none;touch-action:manipulation;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 }
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7;
-  background:
-    radial-gradient(70px 70px at 10% 20%,#fff 0 58%,#fff0 60%),
-    radial-gradient(110px 110px at 88% 12%,#ffffff88 0 58%,#fff0 60%),
-    radial-gradient(80px 80px at 82% 66%,#ffffff66 0 58%,#fff0 60%),
-    radial-gradient(54px 54px at 22% 84%,#ffffff88 0 58%,#fff0 60%);}
 main{
   height:100%;max-width:900px;margin:0 auto;
   overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
@@ -69,8 +62,9 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--purple);outlin
 #settings{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 /* ---- home hero ---- */
 .hero{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap;background:#ffffffcc;border-radius:30px;padding:16px 20px;box-shadow:0 8px 0 #e4d8ff}
-.mascot{width:84px;height:84px;flex:none;animation:bob 2.8s ease-in-out infinite}
-.mascot svg{width:100%;height:100%;display:block;filter:drop-shadow(0 5px 0 #00000022)}
+.mascot{height:clamp(120px,26vw,150px);flex:none;cursor:pointer;animation:bob 2.8s ease-in-out infinite;transform-origin:50% 100%}
+.mascot img{height:100%;width:auto;display:block;filter:drop-shadow(0 5px 0 #00000022)}
+.hello{font-family:var(--disp);font-weight:800;font-size:clamp(18px,4.6vw,22px);line-height:1.2}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 .meter{flex:1;min-width:190px;display:grid;gap:7px}
 .meter .mtop{display:flex;align-items:baseline;gap:8px}
@@ -87,7 +81,9 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--purple);outlin
 .actcard:nth-child(even){--rot:1.6deg}
 .actcard:active{transform:translateY(6px);box-shadow:0 4px 0 var(--cc2)}
 @keyframes tilein{from{opacity:0;transform:translateY(16px) scale(.82)}to{opacity:1;transform:none}}
-.actcard .sticker{width:78px;height:78px;border-radius:50%;background:var(--cc);color:#fff;border:4px solid #fff;display:grid;place-items:center;font-size:40px;box-shadow:0 4px 0 color-mix(in srgb,var(--cc) 55%,#20103a);margin-bottom:6px}
+.actcard .sticker{position:relative;width:96px;height:96px;border-radius:50%;background:color-mix(in srgb,var(--cc) 30%,#fff);border:4px solid #fff;box-shadow:0 4px 0 color-mix(in srgb,var(--cc) 55%,#20103a);margin-bottom:6px}
+.actcard .sticker img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 6%}
+.actcard .sticker i{position:absolute;right:-10px;bottom:-6px;width:40px;height:40px;border-radius:50%;background:var(--cc);border:3px solid #fff;display:grid;place-items:center;font-style:normal;font-size:20px;box-shadow:0 2px 0 #0002}
 .actcard .acl{font-family:var(--disp);font-weight:800;font-size:19px}
 .actcard .acs{font-size:12.5px;font-weight:500;opacity:.72;text-align:center;line-height:1.2}
 .actcard .starbadge{margin-top:6px;font-size:15px;font-weight:700;color:var(--ink);background:#fff;border-radius:999px;padding:3px 12px;box-shadow:0 2px 0 #0000001f}
@@ -176,6 +172,25 @@ svg.shape{width:84px;height:84px;display:block}
 .keypad button{font-family:var(--disp);font-weight:800;font-size:34px;min-height:72px;border-radius:20px;background:#fff;border:4px solid var(--line);box-shadow:0 6px 0 #e4d8ff}
 .keypad button:active{transform:translateY(4px);box-shadow:0 2px 0 #e4d8ff}
 .keypad .kok{background:var(--green);color:#fff;border-color:#149a7a;box-shadow:0 6px 0 #149a7a}
+/* characters */
+.buddy{display:flex;align-items:flex-end;gap:12px}
+.buddy img{height:clamp(96px,22vw,128px);width:auto;flex:none;cursor:pointer;filter:drop-shadow(0 5px 0 #0000001f);transform-origin:50% 100%}
+.hop{animation:hop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes hop{0%{transform:scale(1.06,.9)}45%{transform:translateY(-16px)}100%{transform:none}}
+.bubble{position:relative;flex:1;margin:0 0 24px;background:#fff;border-radius:22px;padding:12px 16px;font-size:16px;font-weight:600;line-height:1.35;box-shadow:0 5px 0 #e4d8ff;min-height:52px}
+.bubble::before{content:"";position:absolute;left:-15px;bottom:14px;border-style:solid;border-width:9px 16px 9px 0;border-color:transparent #fff transparent transparent}
+.verdict{position:absolute;top:12px;right:14px;width:clamp(56px,14vw,80px);height:auto;pointer-events:none;z-index:3;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.ico{width:1.25em;height:1.25em;vertical-align:-.28em;object-fit:contain}
+.reward{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#2c245866;animation:fadein .2s}
+.rcard{position:relative;display:grid;justify-items:center;gap:6px;background:#fff;border-radius:34px;padding:22px 34px 18px;box-shadow:0 12px 0 #e4d8ff;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.rcard .rchar{height:clamp(160px,40vw,220px);width:auto}
+.rcard .rprize{position:absolute;right:-22px;top:-26px;width:clamp(80px,20vw,110px);animation:bob 2s ease-in-out infinite}
+.rcard b{font-family:var(--disp);font-weight:800;font-size:30px}
+.rcard span{font-size:14px;opacity:.6}
+@keyframes fadein{from{opacity:0}}
+.playbtn{background:none;box-shadow:none;padding:0;min-height:0;width:132px;height:132px;border-radius:50%;animation:bob 2.4s ease-in-out infinite}
+.playbtn img{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 0 #0000002a)}
+.playbtn:active{transform:scale(.94)}
 /* draw */
 .drawwrap{position:relative;width:100%;aspect-ratio:4/3;max-height:50dvh;border-radius:26px;background:repeating-linear-gradient(0deg,transparent 0 46px,#e9ddff 46px 47px),var(--soft);overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 4px #fff}
 #pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
@@ -202,7 +217,7 @@ svg.shape{width:84px;height:84px;display:block}
 .ver{text-align:center;font-size:11px;font-weight:600;opacity:.4;margin:2px 0 0}
 .conf{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:9;will-change:transform,opacity}
 @keyframes fall{to{transform:translateY(112dvh) rotate(540deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.num.pop,.picks button.right,.actcard,.mascot{animation:none}.conf{display:none}.bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){.hop,.playbtn,.rcard .rprize,.reward,.rcard{animation:none}.num.pop,.picks button.right,.actcard,.mascot{animation:none}.conf{display:none}.bar i{transition:none}}
 </style>
 </head>
 <body>
@@ -241,7 +256,7 @@ function addStar(n){
   n=n||1;if(!curAct)return;
   const before=prefs.stars[curAct]||0;prefs.stars[curAct]=before+n;save();
   try{scoreRenderer()}catch(e){}
-  if(Math.floor((before+n)/10)>Math.floor(before/10)){celebrate();setTimeout(praise,150);sfx('win')}
+  if(Math.floor((before+n)/10)>Math.floor(before/10)){reward(before,before+n);sfx('win')}
   else sfx('star');
 }
 
@@ -334,6 +349,7 @@ let actx=null,muted=!!prefs.muted;
 function AC(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume().catch(()=>{})}catch(e){actx=null}return actx}
 function tone(f,s,d,type,g){const c=actx;if(!c)return;const t=c.currentTime+s,o=c.createOscillator(),ga=c.createGain();o.type=type||'triangle';o.frequency.value=f;o.connect(ga);ga.connect(c.destination);ga.gain.setValueAtTime(0,t);ga.gain.linearRampToValueAtTime(g||.2,t+.012);ga.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.03)}
 function sfx(name){
+  if(name==='wrong')react('bad');else if(name==='star'||name==='win')react('good');
   if(muted||!AC())return;
   try{
     if(name==='star')[[880,0,.12],[1174,.08,.13],[1568,.17,.22]].forEach(a=>tone(a[0],a[1],a[2],'triangle',.2));
@@ -342,6 +358,48 @@ function sfx(name){
     else if(name==='flip')tone(720,0,.07,'sine',.1);
     else if(name==='win')[[523,0,.14],[659,.12,.14],[784,.24,.16],[1046,.38,.34]].forEach(a=>tone(a[0],a[1],a[2],'triangle',.22));
   }catch(e){}
+}
+
+/* ---------- characters: Kiko, Mochi, Sora, Taro ---------- */
+const CAST=['kiko','mochi','sora','taro'];
+const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro'};
+/* which friend hosts each activity */
+const HOST={angka:'kiko',huruf:'sora',hitung:'taro',bentuk:'sora',tambah:'kiko',sepuluh:'taro',cepat:'kiko',soal:'mochi',memory:'mochi'};
+const POSES=['senang','berpikir','sedih','merayakan'];
+const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
+const uiSrc=n=>`assets/ui/${n}.webp`;
+const STAR=`<img class="ico" src="assets/ui/bintang.webp" alt="⭐">`;
+const buddyOf=()=>CAST.includes(prefs.buddy)?prefs.buddy:'kiko';
+const hostOf=k=>HOST[k]||buddyOf();
+function preloadChar(c){POSES.forEach(p=>{const i=new Image();i.src=charSrc(c,p)})}
+let poseTimer=null;
+function hop(el){if(!el)return;el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}
+/* change the host's expression; after ms go back to the idle pose */
+function pose(p,ms){
+  const im=$('buddyImg');if(!im)return;const c=im.dataset.c;
+  im.src=charSrc(c,p);hop(im);clearTimeout(poseTimer);
+  if(ms)poseTimer=setTimeout(()=>{const j=$('buddyImg');if(j&&j.dataset.c===c)j.src=charSrc(c,j.dataset.idle)},ms);
+}
+function verdict(good){
+  const st=$('stage');if(!st)return;
+  const old=st.querySelector('.verdict');if(old)old.remove();
+  const im=document.createElement('img');im.className='verdict';im.alt='';im.src=uiSrc(good?'benar':'salah');
+  st.appendChild(im);setTimeout(()=>im.remove(),750);
+}
+function react(kind){if(kind==='good'){pose('merayakan',1500);verdict(true)}else if(kind==='bad'){pose('sedih',1500);verdict(false)}}
+const buddyHTML=(c,hint)=>`<div class="buddy"><img id="buddyImg" data-c="${c}" data-idle="senang" src="${charSrc(c,'senang')}" alt="${CNAME[c]}"><p class="bubble" id="footHint">${hint||''}</p></div>`;
+/* tapping the host repeats the question (or reads the bubble) */
+function wireBuddy(){const im=$('buddyImg');if(im)im.onclick=()=>{pose('senang');const h=$('hear');if(h)h.click();else say($('footHint').textContent)}}
+/* every 10 stars: the host celebrates with a prize */
+function reward(before,after){
+  celebrate();setTimeout(praise,150);
+  const c=hostOf(curAct);
+  const crossed=t=>before<t&&after>=t;
+  const prize=crossed(100)?'piala':(crossed(20)||crossed(50))?'medali':(Math.random()<.5?'hadiah':'peti_harta');
+  const ov=document.createElement('div');ov.className='reward';
+  ov.innerHTML=`<div class="rcard"><img class="rprize" src="${uiSrc(prize)}" alt=""><img class="rchar" src="${charSrc(c,'merayakan')}" alt="${CNAME[c]}"><b>${L('Hebat!','Amazing!')} ${STAR} ${after}</b><span>${L('Ketuk untuk lanjut','Tap to continue')}</span></div>`;
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();ov.onclick=close;setTimeout(close,2600);
 }
 
 /* ---------- data ---------- */
@@ -385,15 +443,16 @@ const colorName=c=>lang==='id'?c.id:c.en;
 const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="true">${s.svg(c)}</svg>`;
 
 /* ---------- shared UI ---------- */
-function drawScore(){const el=$('score');if(el)el.innerHTML=`<span class="pill star">⭐ <b>${starsOf(curAct)}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill bad">${T('belum')} <b>${bad}</b></span>`}
+function drawScore(){const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf(curAct)}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill bad">${T('belum')} <b>${bad}</b></span>`}
 function renderShell(o){
   ok=0;bad=0;
   $('screen').innerHTML=`
     ${o.tabs&&o.tabs.length?`<div class="row tabs" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
     <div id="settings">${o.settings||''}</div>
+    ${buddyHTML(hostOf(curAct),o.hint)}
     <section class="stage" id="stage"></section>
-    <div class="stars" id="score"></div>
-    <p class="hint" id="footHint">${o.hint||''}</p>`;
+    <div class="stars" id="score"></div>`;
+  wireBuddy();
   if(o.tabs)document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>o.onPick(b.dataset.k));
   scoreRenderer=drawScore;drawScore();
 }
@@ -726,7 +785,7 @@ function runCepat(op){
   const intro=()=>{
     $('stage').innerHTML=`<div class="drill" style="font-size:clamp(40px,11vw,64px)">⏱️ ${ID?'Siap?':'Ready?'}</div>
       <div class="word">${bestLine()}</div>
-      <button class="big go" id="cgo" style="min-width:220px">▶ ${ID?'Mulai':'Start'}</button>`;
+      <button class="playbtn" id="cgo" aria-label="${ID?'Mulai':'Start'}"><img src="${uiSrc('tombol_play')}" alt=""></button>`;
     $('cgo').onclick=play;
   };
   function play(){
@@ -842,9 +901,10 @@ function runMemory(){
       <select id="mpairs" aria-label="Pasangan">${[3,6,8].map(v=>`<option value="${v}" ${v===pairs?'selected':''}>${v} ${L('pasang','pairs')}</option>`).join('')}</select>
       <select id="mtheme" aria-label="Tema">${Object.keys(MEM_THEMES).map(k=>`<option value="${k}" ${k===theme?'selected':''}>${tx(MEM_NAMES[k])}</option>`).join('')}</select>
     </div>
+    ${buddyHTML(hostOf('memory'),L('Buka dua kartu yang sama. Temukan semua pasangannya!','Turn over two matching cards. Find all the pairs!'))}
     <section class="stage" id="stage"></section>
-    <div class="stars" id="score"></div>
-    <p class="hint" id="footHint">${L('Buka dua kartu yang sama. Temukan semua pasangannya!','Turn over two matching cards. Find all the pairs!')}</p>`;
+    <div class="stars" id="score"></div>`;
+  wireBuddy();
   $('mpairs').onchange=e=>{prefs.memPairs=+e.target.value;save();runMemory()};
   $('mtheme').onchange=e=>{prefs.memTheme=e.target.value;save();runMemory()};
   const syms=shuffle(MEM_THEMES[theme]).slice(0,pairs);
@@ -853,7 +913,7 @@ function runMemory(){
   let moves=0,found=0,first=null,lock=false;
   $('stage').innerHTML=`<div class="mem" id="mem" style="--cols:${cols}">${cards.map((s,i)=>`<button class="mcard" data-i="${i}"><span class="mface">${esc(s)}</span></button>`).join('')}</div>
     <div class="row center"><button class="big yes" id="again">${T('again')}</button></div>`;
-  const stat=()=>{const el=$('score');if(el)el.innerHTML=`<span class="pill star">⭐ <b>${starsOf('memory')}</b></span><span class="pill">${L('Langkah','Moves')} <b>${moves}</b></span><span class="pill ok">${L('Pasangan','Pairs')} <b>${found}/${pairs}</b></span>`};
+  const stat=()=>{const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf('memory')}</b></span><span class="pill">${L('Langkah','Moves')} <b>${moves}</b></span><span class="pill ok">${L('Pasangan','Pairs')} <b>${found}/${pairs}</b></span>`};
   scoreRenderer=stat;stat();
   $('again').onclick=runMemory;
   const btns=[...document.querySelectorAll('.mcard')];
@@ -888,11 +948,10 @@ const ACTS={
   memory:{emoji:'🧠',label:['Memory','Memory'],sub:['Cocokkan pasangan','Match the pairs'],color:'#e0518a',run:runMemory}
 };
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
-const MASCOT='<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 61,38 95,38 68,58 78,92 50,71 22,92 32,58 5,38 39,38" fill="#3b82f6"/><circle cx="41" cy="47" r="6.5" fill="#fff"/><circle cx="59" cy="47" r="6.5" fill="#fff"/><circle cx="42.5" cy="48.5" r="3" fill="#2c2458"/><circle cx="60.5" cy="48.5" r="3" fill="#2c2458"/><path d="M40 59 Q50 69 60 59" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
 function renderHome(){
   stopMic();nextRound=null;curAct=null;
   $('back').hidden=true;$('title').innerHTML='Learn With Jean<span class="dot">!</span>';
-  const total=Object.keys(ACTS).reduce((s,k)=>s+starsOf(k),0);
+  const total=Object.keys(ACTS).reduce((s,k)=>s+starsOf(k),0),buddy=buddyOf();
   const tiers=[0,20,50,100],ico=['','🥉','🥈','🥇'];
   let ti=0;while(ti<tiers.length-1&&total>=tiers[ti+1])ti++;
   const top=ti===tiers.length-1,prev=tiers[ti],nx=top?tiers[ti]:tiers[ti+1];
@@ -900,22 +959,28 @@ function renderHome(){
   const goal=top?L('🏆 Juara! Semua medali terkumpul','🏆 Champion! Every medal collected'):L(`${nx-total} bintang lagi menuju ${ico[ti+1]}`,`${nx-total} more stars to ${ico[ti+1]}`);
   $('screen').innerHTML=`
     <div class="hero">
-      <div class="mascot">${MASCOT}</div>
+      <div class="mascot" id="mascot" role="button" aria-label="${L('Ganti teman','Switch friend')}"><img src="${charSrc(buddy,'senang')}" alt="${CNAME[buddy]}"></div>
       <div class="meter">
-        <div class="mtop"><b>⭐ ${total}</b><span class="msub">${L('bintang terkumpul','stars collected')}</span></div>
+        <div class="hello">${L('Halo Jean! Aku','Hi Jean! I’m')} ${CNAME[buddy]} 👋</div>
+        <div class="mtop"><b>${STAR} ${total}</b><span class="msub">${L('bintang terkumpul','stars collected')}</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="goal">${goal}</div>
       </div>
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
-    <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><span class="sticker">${a.emoji}</span><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">⭐ ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
-    <p class="ver">Learn With Jean · v9</p>`;
+    <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><span class="sticker"><img src="${charSrc(hostOf(k),'senang')}" alt="${CNAME[hostOf(k)]}"><i>${a.emoji}</i></span><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
+    <p class="ver">Learn With Jean · v10</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
+  $('mascot').onclick=()=>{
+    prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
+    say(L('Halo Jean! Aku ','Hi Jean! I am ')+CNAME[prefs.buddy]);
+  };
 }
 function go(view){
   if(view==='home'||!ACTS[view]){location.hash='home';renderHome();return}
   location.hash=view;stopMic();nextRound=null;curAct=view;sfx('tap');
   $('back').hidden=false;$('title').textContent=actTitle(view);
+  preloadChar(hostOf(view));
   ACTS[view].run();
 }
 $('back').onclick=()=>go('home');
