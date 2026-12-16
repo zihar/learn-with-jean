@@ -115,6 +115,15 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--purple);outlin
 .eq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-family:var(--disp);font-size:40px;font-weight:800}
 .eq .grp{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:180px}
 .eq .grp span{font-size:clamp(28px,7vw,40px)}
+.story{font-family:var(--disp);font-weight:700;font-size:clamp(18px,4.6vw,24px);text-align:center;line-height:1.3;max-width:460px}
+.barmodel{display:grid;gap:12px;justify-items:center;width:100%}
+.bartitle{font-family:var(--disp);font-weight:800;font-size:clamp(20px,5vw,26px);color:var(--blue)}
+.bar{display:flex;justify-content:center;max-width:100%}
+.cells{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:460px}
+.cell{width:clamp(22px,7vw,38px);height:clamp(22px,7vw,38px);border-radius:10px;display:grid;place-items:center;font-size:clamp(13px,4vw,22px);box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.cell.a{background:#bcd4ff}.cell.b{background:#bff0d8}
+.cell.gone{background:#eee;opacity:.45;text-decoration:line-through}
+.seglabels{display:flex;gap:22px;align-items:center;font-family:var(--disp);font-weight:800;font-size:clamp(20px,5vw,26px)}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;width:100%}
 .picks button{font-family:var(--disp);font-weight:800;font-size:56px;min-height:120px;background:#fff;color:var(--ink);border:4px solid var(--line);border-radius:24px;box-shadow:0 7px 0 #e4d8ff;display:grid;place-items:center}
 .picks button:active{transform:translateY(4px);box-shadow:0 3px 0 #e4d8ff}
@@ -601,6 +610,43 @@ function runTambah(){
   nextRound();
 }
 
+/* ---------- ACTIVITY: Soal Cerita (bar-model ala Sakamoto) ---------- */
+function runSoal(mode){
+  mode=mode||prefs.soalMode||'add';prefs.soalMode=mode;save();
+  const maxV=prefs.soalMax||10;
+  renderShell({tabs:[{k:'add',label:'➕ Digabung'},{k:'sub',label:'➖ Diambil'}],active:mode,onPick:runSoal,
+    settings:`<select id="smax" aria-label="Sampai">${[10,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>sampai ${v}</option>`).join('')}</select>`});
+  $('smax').onchange=e=>{prefs.soalMax=+e.target.value;save();runSoal(mode)};
+  const obj=()=>OBJS[rnd(OBJS.length)];
+  const cells=(n,cls,em)=>Array.from({length:n},()=>`<span class="cell ${cls}">${em}</span>`).join('');
+  nextRound=()=>{
+    const o=obj();let a,b,ans,story,bar;
+    if(mode==='add'){
+      a=1+rnd(Math.min(9,maxV-1));b=1+rnd(Math.min(9,maxV-a));if(b<1)b=1;ans=a+b;
+      story=lang==='id'?`Jean punya ${a} ${o}, lalu diberi ${b} ${o} lagi. Berapa semuanya?`
+                       :`Jean has ${a} ${o}, then gets ${b} more. How many in all?`;
+      bar=`<div class="barmodel"><div class="bartitle">${lang==='id'?'semua = ?':'all = ?'}</div>`
+        +`<div class="bar"><div class="cells">${cells(a,'a',o)}${cells(b,'b',o)}</div></div>`
+        +`<div class="seglabels"><span style="color:#2f6fed">${a}</span><span>+</span><span style="color:#1fb589">${b}</span></div></div>`;
+    }else{
+      a=2+rnd(Math.min(8,maxV-1));b=1+rnd(a-1);ans=a-b;
+      story=lang==='id'?`Jean punya ${a} ${o}, lalu ${b} diberikan. Berapa sisanya?`
+                       :`Jean has ${a} ${o}, then gives away ${b}. How many left?`;
+      bar=`<div class="barmodel"><div class="bartitle">${(lang==='id'?'semua = ':'all = ')+a}</div>`
+        +`<div class="bar"><div class="cells">${cells(a-b,'a',o)}${cells(b,'gone',o)}</div></div>`
+        +`<div class="seglabels"><span style="color:#1fb589">${lang==='id'?'sisa = ?':'left = ?'}</span><span style="color:#b7b0c9">− ${b}</span></div></div>`;
+    }
+    const prompt=`<div class="story">${story}</div>${bar}`;
+    const opts=nearNums(ans,0,maxV,Math.min(4,maxV));
+    quizRound({hearLabel:'🔊 '+(lang==='id'?'Baca soal':'Read it'),hearFn:()=>say(story),autoHear:true,micValue:ans,
+      promptHTML:prompt,options:opts.map(v=>({val:v,html:v})),correct:ans,
+      rightText:()=>mode==='add'?`${a} + ${b} = ${ans}`:`${a} − ${b} = ${ans}`,
+      hint:lang==='id'?'Lihat batangnya: soal jadi gambar. Ketuk atau ucapkan jawabannya.'
+                      :'See the bar: the story becomes a picture. Tap or say the answer.'});
+  };
+  nextRound();
+}
+
 /* ---------- ACTIVITY: Memory ---------- */
 function runMemory(){
   const pairs=prefs.memPairs||6;const theme=prefs.memTheme||'hewan';
@@ -649,6 +695,7 @@ const ACTS={
   hitung:{emoji:'🍎',label:'Berhitung',sub:'Hitung & bandingkan',color:'#1fb589',title:'🍎 Berhitung',run:runHitung},
   bentuk:{emoji:'🔺',label:'Bentuk & Warna',sub:'Bentuk · Warna · Pola',color:'#f5a623',title:'🔺 Bentuk & Warna',run:runBentuk},
   tambah:{emoji:'➕',label:'Tambah',sub:'Penjumlahan bergambar',color:'#9b59f6',title:'➕ Tambah',run:runTambah},
+  soal:{emoji:'🧩',label:'Soal Cerita',sub:'Batang ala Sakamoto',color:'#ef7d3a',title:'🧩 Soal Cerita',run:runSoal},
   memory:{emoji:'🧠',label:'Memory',sub:'Cocokkan pasangan',color:'#e0518a',title:'🧠 Memory',run:runMemory}
 };
 const MASCOT='<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 61,38 95,38 68,58 78,92 50,71 22,92 32,58 5,38 39,38" fill="#3b82f6"/><circle cx="41" cy="47" r="6.5" fill="#fff"/><circle cx="59" cy="47" r="6.5" fill="#fff"/><circle cx="42.5" cy="48.5" r="3" fill="#2c2458"/><circle cx="60.5" cy="48.5" r="3" fill="#2c2458"/><path d="M40 59 Q50 69 60 59" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
@@ -672,7 +719,7 @@ function renderHome(){
     </div>
     <p class="tag">Mau belajar apa hari ini, Jean? 🎈</p>
     <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><span class="sticker">${a.emoji}</span><span class="acl">${a.label}</span><span class="acs">${a.sub}</span><span class="starbadge">⭐ ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
-    <p class="ver">Learn With Jean · v6</p>`;
+    <p class="ver">Learn With Jean · v7</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
 }
 function go(view){
