@@ -11,6 +11,9 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 - 🍎 **Berhitung** — hitung benda lalu pilih jumlahnya; mode "lebih banyak" untuk membandingkan.
 - 🔺 **Bentuk & Warna** — kenali bentuk, kenali warna, dan "lanjutkan pola".
 - ➕ **Tambah** — penjumlahan bergambar untuk anak SD awal (sampai 20).
+- 🍒 **Pasangan 10** — *number bond* (memecah angka, kotak sepuluh) dan **Buat 10** langkah demi langkah (cara ceri: 8 + 5 → 8 + 2 + 3).
+- ⏱️ **Latihan Cepat** — 10 soal tambah/kurang dengan papan angka, timer, dan rekor pribadi.
+- 🧩 **Soal Cerita** — model batang: digabung, diambil, bandingkan (selisih), dan kelompok sama besar (awal perkalian).
 - 🧠 **Memory** — cocokkan pasangan kartu; tema hewan/buah/angka/huruf, 3–8 pasang.
 
 Pilihan bahasa suara **Indonesia/Inggris**, skor, dan preferensi tersimpan otomatis.
