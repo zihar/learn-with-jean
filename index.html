@@ -396,6 +396,19 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .phres{display:grid;gap:8px;width:100%;font-size:17px;line-height:1.45}
 .phres:empty{display:none}
 .phres span{font-size:15px;background:#fff8dc;border-radius:16px;padding:10px 14px;text-align:left}
+.kode .agrid{max-width:340px}
+.kode .acell{font-size:clamp(24px,6vw,34px)}
+.kode .aprog{margin:0}
+.kode .aprog button{position:relative}
+.kode .aprog button small{position:absolute;right:-6px;bottom:-6px;background:#fff;color:#2c2458;border-radius:999px;font-size:12px;padding:1px 5px;box-shadow:0 2px 0 #0002}
+.kode .aact{margin-top:0}
+.kdir{position:absolute;inset:-7px;z-index:3;font-style:normal;font-size:17px;line-height:1;color:#e5486a;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.kmax{font-size:13px;font-weight:600;opacity:.6}
+.knav{display:flex;gap:12px;align-items:center;font-weight:600}
+.knav button{width:48px;height:48px;border-radius:50%;background:#eef3ff;box-shadow:0 4px 0 #cfdcfa;font-size:18px}
+.kmul{display:flex;gap:8px}
+.kmul button{min-width:58px;min-height:48px;border-radius:16px;background:#fff;border:3px solid #cfdcfa;font-size:19px;font-weight:700}
+.kmul button.on{background:#fff3c4;border-color:#f5a623}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -570,7 +583,7 @@ function sfx(name){
 const CAST=['kiko','mochi','sora','taro'];
 const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro'};
 /* which friend hosts each activity */
-const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora'};
+const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -2058,6 +2071,96 @@ function runLafal(mode){
   draw();
 }
 
+/* ---------- ACTIVITY: Coding ---------- */
+/* g: S start, G goal, # rock, * star. dir: 0 up 1 right 2 down 3 left. max: most blocks allowed. sol: a working program */
+const CLV=[
+ {name:['1 · Pemula: susun panah','1 · Beginner: arrows'],hint:['Susun panah sampai ke bendera, lalu tekan Jalankan.','Line up arrows to the flag, then press Run.'],rel:false,loop:false,p:[
+  {g:['.....','.....','S..G.','.....','.....'],sol:'R R R'},
+  {g:['S....','.....','.....','.....','..G..'],sol:'R R D D D D'},
+  {g:['....G','.###.','.....','S....','.....'],sol:'U U U R R R R'},
+  {g:['.....','.###.','.#G#.','.#.#.','S....'],sol:'R R U U'},
+  {g:['S#...','.#...','.....','...#.','...#G'],sol:'D D R R R R D D'}]},
+ {name:['2 · Dasar: maju & belok','2 · Basic: move & turn'],hint:['Lihat panah kecil di dekat robot: itu arah hadapnya. Maju, atau belok dulu.','The little arrow shows which way the robot faces. Move, or turn first.'],rel:true,loop:false,p:[
+  {g:['.....','.....','S..G.','.....','.....'],dir:1,sol:'F F F'},
+  {g:['S..#.','...#.','..G..','.....','.....'],dir:1,sol:'F F R F F'},
+  {g:['.....','.....','..#..','.....','S...G'],dir:0,sol:'R F F F F'},
+  {g:['S.#..','#.#..','#...#','###.#','###G#'],dir:1,sol:'F R F F L F F R F F'},
+  {g:['G....','####.','.....','.####','S....'],dir:0,sol:'F F R F F F F L F F L F F F F'}]},
+ {name:['3 · Pintar: pengulangan','3 · Clever: loops'],hint:['Kotaknya terbatas! Pilih ×4 dulu, lalu panah: satu kotak bisa jalan 4 kali.','Blocks are limited! Pick ×4, then an arrow: one block moves 4 times.'],rel:false,loop:true,p:[
+  {g:['.....','.....','S...G','.....','.....'],max:1,sol:'R4'},
+  {g:['S....','.###.','.###.','.###.','....G'],max:2,sol:'D4 R4'},
+  {g:['....G','.....','.....','.....','S####'],max:2,sol:'U4 R4'},
+  {g:['S....','####.','G....','.####','.....'],max:3,sol:'R4 D2 L4'},
+  {g:['S.###','#.###','#...#','###.#','###.G'],max:5,sol:'R D2 R2 D2 R'}]},
+ {name:['4 · Jago: kumpulkan bintang','4 · Expert: collect stars'],hint:['Ambil semua ⭐ dulu, dan berhenti tepat di bendera. Pakai belok dan pengulangan.','Grab every ⭐ and finish on the flag. Use turns and loops.'],rel:true,loop:true,p:[
+  {g:['.....','.....','S.*.G','.....','.....'],dir:1,max:1,sol:'F4'},
+  {g:['S...*','####.','####.','####.','####G'],dir:1,max:3,sol:'F4 R F4'},
+  {g:['*...*','.###.','.###.','.###.','S###G'],dir:0,max:5,sol:'F4 R F4 R F4'},
+  {g:['S...*','####.','*....','.####','*...G'],dir:1,max:9,sol:'F4 R F2 R F4 L F2 L F4'},
+  {g:['#*###','#.###','S...*','###.#','###G#'],dir:1,max:14,sol:'F L F2 R R F2 L F3 R R F L F2'}]}
+];
+const CCMD={U:['⬆️',['atas','up']],D:['⬇️',['bawah','down']],L:['⬅️',['kiri','left']],R:['➡️',['kanan','right']]};
+const CREL={L:['↩️',['belok kiri','turn left']],F:['⬆️',['maju','forward']],R:['↪️',['belok kanan','turn right']]};
+function runKode(){
+  nextRound=null;renderShell({});
+  let lv=Math.min(CLV.length-1,Math.max(0,prefs.kodeLv|0)),pi=0,gen=0;
+  const load=()=>{
+    const V=CLV[lv],P=V.p[pi],N=5,cells=P.g.join(''),start=cells.indexOf('S'),set=V.rel?CREL:CCMD;
+    let prog=[],mul=1,running=false,pos,dir,stars,tried=false,won=false;
+    gen++;
+    const reset=()=>{pos=start;dir=P.dir||0;stars=new Set([...cells].map((c,i)=>c==='*'?i:-1).filter(i=>i>=0))};
+    reset();
+    $('stage').innerHTML=`<div class="alesson kode">
+      <select class="slang" id="klv" aria-label="${L('Pilih level','Choose level')}">${CLV.map((x,i)=>`<option value="${i}" ${i===lv?'selected':''}>${tx(x.name)}</option>`).join('')}</select>
+      <div class="knav"><button id="kpv" aria-label="${L('Soal sebelumnya','Previous puzzle')}">◀</button><span>${L('Soal','Puzzle')} ${pi+1} / ${V.p.length}</span><button id="knx" aria-label="${L('Soal berikutnya','Next puzzle')}">▶</button></div>
+      <div class="agrid" id="kgrid"></div>
+      <div class="aprog" id="kprog"></div>
+      ${V.loop?`<div class="kmul" id="kmul">${[1,2,3,4].map(n=>`<button data-n="${n}">×${n}</button>`).join('')}</div>`:''}
+      <div class="apad" id="kpad">${Object.entries(set).map(([k,v])=>`<button data-c="${k}" aria-label="${tx(v[1])}">${v[0]}</button>`).join('')}</div>
+      <div class="aact"><button class="big" id="kclr">↺ ${L('Hapus','Clear')}</button><button class="big yes" id="krun">▶ ${L('Jalankan','Run')}</button></div>
+      <p class="ask" id="kmsg" aria-live="polite"></p></div>`;
+    $('footHint').textContent=tx(V.hint);
+    const msg=t=>{$('kmsg').textContent=t};
+    const grid=()=>{$('kgrid').innerHTML=[...cells].map((c,i)=>`<div class="acell">${c==='#'?'🪨':c==='G'?'🚩':''}${stars.has(i)?'⭐':''}${i===pos?`<img class="me" src="${charSrc('kiko','senang')}" alt="Kiko">${V.rel?`<i class="kdir" style="rotate:${dir*90}deg">▲</i>`:''}`:''}</div>`).join('')};
+    const bar=(now,err)=>{$('kprog').innerHTML=(prog.length?prog.map((b,i)=>`<button data-i="${i}" class="${i===now?(err?'err':'now'):''}" ${running?'disabled':''}>${set[b.c][0]}${b.n>1?`<small>×${b.n}</small>`:''}</button>`).join(''):`<span class="ph">${L('Perintahmu muncul di sini','Your code appears here')}</span>`)+(P.max?`<span class="kmax">${prog.length} / ${P.max}</span>`:'');
+      document.querySelectorAll('#kprog button').forEach(b=>b.onclick=()=>{if(running||won)return;prog.splice(+b.dataset.i,1);bar();msg('')})};
+    const muls=()=>document.querySelectorAll('#kmul button').forEach(b=>b.classList.toggle('on',+b.dataset.n===mul));
+    grid();bar();muls();
+    $('klv').onchange=e=>{lv=prefs.kodeLv=+e.target.value;save();pi=0;load()};
+    $('kpv').onclick=()=>{pi=(pi+V.p.length-1)%V.p.length;load()};
+    $('knx').onclick=()=>{pi=(pi+1)%V.p.length;load()};
+    document.querySelectorAll('#kmul button').forEach(b=>b.onclick=()=>{mul=+b.dataset.n;muls();sfx('tap')});
+    document.querySelectorAll('#kpad button').forEach(b=>b.onclick=()=>{
+      if(running||won)return;
+      if(prog.length>=(P.max||30)){msg(L('Kotaknya sudah penuh. Bisa dibuat lebih singkat?','That’s all the blocks. Can you make it shorter?'));return}
+      const c=b.dataset.c,turn=V.rel&&c!=='F';
+      prog.push({c,n:turn?1:mul});mul=1;muls();sfx('tap');reset();grid();bar();msg('')});
+    $('kclr').onclick=()=>{gen++;running=false;prog=[];reset();grid();bar();msg('')};
+    const fail=(i,t)=>{running=false;sfx('wrong');if(!tried){tried=true;bad++;drawScore()}bar(i,true);msg(t)};
+    $('krun').onclick=()=>{
+      if(running||won)return;
+      if(!prog.length){msg(L('Susun perintahnya dulu ya.','Add some code first.'));return}
+      running=true;const g=++gen;reset();grid();msg('');
+      const steps=prog.flatMap((b,i)=>Array(b.n).fill({c:b.c,i}));let k=0;
+      const tick=()=>{
+        if(g!==gen||curAct!=='kode'||!$('kgrid'))return;
+        if(k===steps.length){
+          running=false;
+          if(cells[pos]==='G'&&!stars.size){won=true;bar();if(!tried)ok++;celebrate();addStar();drawScore();msg(L('🎉 Berhasil! Tekan ▶ untuk soal berikutnya.','🎉 You did it! Press ▶ for the next puzzle.'))}
+          else fail(-1,stars.size?L('Masih ada ⭐ yang belum diambil. Coba lagi ya.','There’s still a ⭐ to collect. Try again.'):L('Belum sampai di bendera. Coba lagi ya.','Not at the flag yet. Try again.'));
+          return}
+        const {c,i}=steps[k++];bar(i);
+        if(V.rel&&c!=='F')dir=(dir+(c==='R'?1:3))%4;
+        else{const d=V.rel?dir:{U:0,R:1,D:2,L:3}[c],x=pos%N+[0,1,0,-1][d],y=(pos/N|0)+[-1,0,1,0][d],n=y*N+x;
+          if(x<0||y<0||x>=N||y>=N||cells[n]==='#'){fail(i,L('Ups, Kiko tidak bisa lewat situ. Lihat kotak merah, lalu perbaiki.','Oops, Kiko can’t go that way. Check the red block and fix it.'));return}
+          pos=n;stars.delete(n)}
+        sfx('tap');grid();setTimeout(tick,380)};
+      tick();
+    };
+  };
+  load();
+}
+
 /* ---------- registry + router ---------- */
 const ACTS={
   angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
@@ -2078,6 +2181,7 @@ const ACTS={
   baca:{grp:'r',emoji:'📖',label:['Suku Kata','Phonics'],sub:['Suku kata · Rangkai · Baca','Sounds · Build · Read'],color:'#ff5d73',run:runBaca,art:'assets/char/sora_berpikir.webp'},
   kata:{grp:'r',emoji:'🗣️',label:['Kosakata Inggris','English Words'],sub:['Dengar · Baca · Kartu','Listen · Read · Cards'],color:'#9b59f6',run:runKata,art:'assets/char/sora_merayakan.webp'},
   rasa:{grp:'l',emoji:'😊',label:['Perasaan','Feelings'],sub:['Tebak wajah · Cerita','Faces · Stories'],color:'#f5a623',run:runRasa,art:'assets/char/kiko_sedih.webp'},
+  kode:{grp:'l',emoji:'💻',label:['Coding Anak','Coding for Kids'],sub:['4 level · Belok · Pengulangan','4 levels · Turns · Loops'],color:'#4b63d8',run:runKode,art:'assets/char/taro_senang.webp'},
   otak:{grp:'l',emoji:'💡',label:['Asah Otak','Brain Games'],sub:['Pola · Logika · Memori','Patterns · Logic · Memory'],color:'#7b4fb3',run:runOtak,art:PIC.logika},
   lafal:{grp:'r',emoji:'🔊',label:['Phonics & Pelafalan','Phonics & Pronunciation'],sub:['Indonesia · English · Pinyin','Indonesia · English · Pinyin'],color:'#14a3b8',run:runLafal,art:'assets/char/sora_merayakan.webp'},
   putri:{grp:'r',emoji:'👑',label:['Cerita Princess','Princess Stories'],sub:['Indonesia · English · 中文','Indonesia · English · 中文'],color:'#d65a9a',run:runPutri,art:PIC.sakura},
@@ -2106,7 +2210,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v22</p>`;
+    <p class="ver">Learn With Jean · v23</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
