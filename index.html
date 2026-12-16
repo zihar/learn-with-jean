@@ -375,6 +375,17 @@ svg.shape{width:84px;height:84px;display:block}
 .ktile span{font-size:14px;font-weight:600}
 .kw{display:grid;justify-items:center;font-size:clamp(48px,14vw,76px);font-weight:700;line-height:1.2}
 .kw small{font-size:18px;color:#c2385a}
+.kgrid.ph{grid-template-columns:repeat(3,1fr);gap:8px}
+.phrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:100%;padding:10px;border-radius:22px;background:#eef9fb}
+.phs{min-width:72px;padding:10px 14px;border-radius:18px;background:#14a3b8;color:#fff;font-size:30px;font-weight:800;box-shadow:0 5px 0 #0b7686}
+.phw{display:flex;gap:6px;align-items:center;padding:10px 12px;border-radius:16px;background:#fff;font-size:18px;font-weight:600;box-shadow:0 4px 0 #cfeaee}
+.phw b{font-size:24px}
+.phw u{color:#e5486a;text-underline-offset:3px}
+.phparts{display:flex;gap:8px;align-items:center;justify-content:center}
+.phparts em{font-style:normal;font-size:22px;opacity:.5}
+.phparts button{min-width:72px;padding:12px;border-radius:20px;background:#fff;border:4px solid #cfeaee;font-size:36px;font-weight:800;transition:transform .15s}
+.phparts button.on{background:#fff3c4;border-color:#f5a623;transform:scale(1.1)}
+.phfull{font-size:clamp(42px,12vw,64px);font-weight:800;line-height:1.1;color:var(--blue)}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -514,7 +525,7 @@ function heardMatches(t,n){
     return forms.some(f=>f&&(Tc===f||Tc.endsWith(f)));
   });
 }
-function stopMic(){onHeard=onPartial=onMicState=null;try{dictation&&dictation.stop&&dictation.stop()}catch(e){}}
+function stopMic(){stopLafalMic();onHeard=onPartial=onMicState=null;try{dictation&&dictation.stop&&dictation.stop()}catch(e){}}
 
 /* ---------- confetti ---------- */
 function celebrate(){
@@ -549,7 +560,7 @@ function sfx(name){
 const CAST=['kiko','mochi','sora','taro'];
 const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro'};
 /* which friend hosts each activity */
-const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora'};
+const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -1870,6 +1881,93 @@ function runKorea(mode){
   document.querySelectorAll('.ktile').forEach(b=>b.onclick=()=>{sfx('tap');hop(b);sayKo(b.dataset.s)});
 }
 
+/* ---------- ACTIVITY: Phonics & Pelafalan ---------- */
+/* sounds: [shown, spoken approximation, emoji, example word] */
+const PH={
+ id:{
+  huruf:[['a','a','🐔','ayam'],['b','beh','⚽','bola'],['c','ceh','🦎','cicak'],['d','deh','🎲','dadu'],['e','e','🍦','es'],['f','ef','📷','foto'],['g','geh','🐘','gajah'],['h','heh','🐯','harimau'],['i','i','🐟','ikan'],['j','jeh','🍊','jeruk'],['k','keh','🐱','kucing'],['l','el','🐝','lebah'],['m','em','👁️','mata'],['n','en','🍍','nanas'],['o','o','💊','obat'],['p','peh','🍌','pisang'],['r','er','🍞','roti'],['s','es','🐄','sapi'],['t','teh','🧢','topi'],['u','u','🦐','udang'],['w','weh','🥕','wortel'],['y','yeh','🪀','yoyo'],['z','zet','🦓','zebra']],
+  khusus:[['ng','nga',[['👐','ngantuk'],['🌺','bunga'],['🐦','burung']]],['ny','nya',[['🦟','nyamuk'],['🎤','nyanyi'],['🐒','monyet']]],['ai','ai',[['🏖️','pantai'],['🐿️','tupai']]],['au','au',[['🏝️','pulau'],['🐃','kerbau'],['🐯','harimau']]],['oi','oi',[['🚨','amboi'],['🏄','sepoi']]],['é','é',[['🦆','bebek'],['🍦','es'],['🛵','sate']]],['e','e',[['🥇','emas'],['🦅','elang'],['6️⃣','enam']]]],
+  gabung:[['⚽',['bo','la']],['📖',['bu','ku']],['🍞',['ro','ti']],['🐄',['sa','pi']],['👕',['ba','ju']],['🥛',['su','su']],['👟',['se','pa','tu']],['🚲',['se','pe','da']],['🧸',['bo','ne','ka']],['🥥',['ke','la','pa']],['🌺',['bu','nga']],['🦟',['nya','muk']]]
+ },
+ en:{
+  huruf:[['a','ah','🍎','apple'],['b','buh','⚽','ball'],['c','kuh','🐱','cat'],['d','duh','🐶','dog'],['e','eh','🥚','egg'],['f','fff','🐟','fish'],['g','guh','🐐','goat'],['h','huh','🎩','hat'],['i','ih','🐛','insect'],['j','juh','🧃','juice'],['k','kuh','🪁','kite'],['l','lll','🦁','lion'],['m','mmm','🌙','moon'],['n','nnn','🪺','nest'],['o','o','🐙','octopus'],['p','puh','🐷','pig'],['q','kwuh','👑','queen'],['r','rrr','🐰','rabbit'],['s','sss','☀️','sun'],['t','tuh','🐯','tiger'],['u','uh','☂️','umbrella'],['v','vvv','🚐','van'],['w','wuh','🐳','whale'],['x','ks','📦','box'],['y','yuh','🪀','yoyo'],['z','zzz','🦓','zebra']],
+  khusus:[['sh','shh',[['🚢','ship'],['🦈','shark'],['🐟','fish']]],['ch','chuh',[['🐥','chick'],['🧀','cheese'],['🪑','chair']]],['th','thh',[['👍','thumb'],['🛁','bath'],['🦷','tooth']]],['ee','ee',[['🐝','bee'],['🌳','tree'],['🐑','sheep']]],['oo','oo',[['🌙','moon'],['🥄','spoon'],['🦘','kangaroo']]],['ai','ay',[['🌧️','rain'],['🚆','train'],['🐌','snail']]],['ng','ng',[['💍','ring'],['👑','king'],['🎵','song']]]],
+  gabung:[['🐱',['c','a','t']],['🐶',['d','o','g']],['☀️',['s','u','n']],['🎩',['h','a','t']],['🐷',['p','i','g']],['🚌',['b','u','s']],['🛏️',['b','e','d']],['🦊',['f','o','x']],['🥤',['c','u','p']],['🐔',['h','e','n']],['🚢',['sh','i','p']],['🐟',['f','i','sh']]]
+ }
+};
+let lafalRec=null;
+function stopLafalMic(){const r=lafalRec;lafalRec=null;if(r)try{r.onresult=r.onerror=r.onend=null;r.abort()}catch(e){}}
+function runLafal(mode){
+  mode=mode||prefs.lafalMode||'huruf';prefs.lafalMode=mode;save();
+  stopMic();nextRound=null;
+  renderShell({tabs:[['huruf','🔤','Bunyi','Sounds'],['gabung','🧩','Gabung','Blend'],['khusus','✨','Khusus','Special'],['ucap','🎤','Ucapkan','Say it']].map(x=>({k:x[0],label:x[1]+' '+L(x[2],x[3])})),active:mode,onPick:runLafal});
+  let lg=PH[prefs.lafalLang]?prefs.lafalLang:lang,gen=0;
+  const D=()=>PH[lg];
+  const speak=t=>say(t,lg);
+  const soundOf=p=>{if(lg==='id')return p;const h=D().huruf.concat(D().khusus).find(x=>x[0]===p);return h?h[1]:p};
+  const sw=`<div class="slang">${[['id','🇮🇩 Indonesia'],['en','🇬🇧 English']].map(x=>`<button data-l="${x[0]}" class="${x[0]===lg?'on':''}">${x[1]}</button>`).join('')}</div>`;
+  const paint=(html,hint)=>{
+    gen++;stopLafalMic();
+    $('stage').innerHTML=`<div class="alesson">${sw}${html}</div>`;
+    $('footHint').textContent=hint;
+    document.querySelectorAll('.slang button').forEach(b=>b.onclick=()=>{lg=prefs.lafalLang=b.dataset.l;save();stopVoice();try{speechSynthesis.cancel()}catch(e){}sfx('tap');draw()});
+  };
+  let gi=0,ui=0;
+  const words=()=>D().huruf.map(x=>[x[2],x[3]]);
+  const draw=()=>{
+    if(mode==='huruf'){
+      paint(`<div class="kgrid ph">${D().huruf.map((x,i)=>`<button class="ktile" data-i="${i}"><b>${x[0].toUpperCase()}${x[0]}</b><i>/${x[1]}/</i><span>${x[2]} ${x[3]}</span></button>`).join('')}</div>`,
+        L('Ketuk hurufnya: dengar bunyinya, lalu contoh katanya.','Tap a letter: hear its sound, then a word.'));
+      document.querySelectorAll('.ktile').forEach(b=>b.onclick=()=>{const x=D().huruf[b.dataset.i],g=++gen;sfx('tap');hop(b);speak(x[1]);
+        setTimeout(()=>{if(g===gen&&curAct==='lafal'&&b.isConnected)speak(x[3])},1100)});
+    }else if(mode==='khusus'){
+      paint(D().khusus.map(x=>`<div class="phrow"><button class="phs" data-s="${x[1]}">${x[0]}</button>${x[2].map(w=>`<button class="phw" data-s="${w[1]}"><b>${w[0]}</b><span>${w[1].replace(x[0]==='é'?'e':x[0],m=>`<u>${m}</u>`)}</span></button>`).join('')}</div>`).join(''),
+        lg==='id'?L('Dua huruf bisa jadi satu bunyi. “é” seperti bebek, “e” seperti emas.','Two letters can make one sound. “é” as in bebek, “e” as in emas.'):L('Dua huruf bisa jadi satu bunyi. Ketuk dan tirukan.','Two letters can make one sound. Tap and copy.'));
+      document.querySelectorAll('.phs,.phw').forEach(b=>b.onclick=()=>{gen++;sfx('tap');hop(b);speak(b.dataset.s)});
+    }else if(mode==='gabung'){
+      const w=D().gabung[gi%D().gabung.length],full=w[1].join('');
+      paint(`<span class="dots">${gi%D().gabung.length+1} / ${D().gabung.length}</span><div class="wem big2">${w[0]}</div>
+        <div class="phparts">${w[1].map((p,i)=>`<button data-i="${i}">${p}</button>`).join('<em>+</em>')}</div>
+        <div class="phfull">${full}</div>
+        <button class="big go" id="blend">▶ ${L('Gabungkan','Blend it')}</button>
+        <button class="big yes" id="nx">${L('Kata berikutnya ▶','Next word ▶')}</button>`,
+        L('Ketuk tiap potongan, lalu tekan Gabungkan.','Tap each part, then press Blend it.'));
+      const ps=[...document.querySelectorAll('.phparts button')];
+      ps.forEach(b=>b.onclick=()=>{gen++;ps.forEach(x=>x.classList.remove('on'));b.classList.add('on');speak(soundOf(w[1][b.dataset.i]))});
+      $('blend').onclick=()=>{const g=++gen;let i=0;
+        const step=()=>{if(g!==gen||curAct!=='lafal')return;ps.forEach((x,j)=>x.classList.toggle('on',j===i||i===ps.length));
+          if(i<ps.length){speak(soundOf(w[1][i]));i++;setTimeout(step,1100)}else speak(full)};
+        step()};
+      $('nx').onclick=()=>{gi++;sfx('tap');draw()};
+    }else{
+      const W=words(),w=W[ui%W.length];let done=false,tried=false;
+      paint(`<div class="wem big2">${w[0]}</div><div class="phfull">${w[1]}</div>
+        <button class="big go" id="hear">🔊 ${L('Contoh','Listen')}</button>
+        ${SR?`<button class="big go" id="talk">🎤 ${L('Aku coba ucapkan','Let me say it')}</button>`:`<p class="why">${L('Mikrofon belum didukung di browser ini. Dengar, lalu tirukan bareng ya.','The microphone isn’t supported in this browser. Listen, then copy it.')}</p>`}
+        <p class="ask" id="res"></p>
+        <button class="big yes" id="nx">${L('Kata berikutnya ▶','Next word ▶')}</button>`,
+        L('Dengar dulu, lalu ucapkan pelan-pelan. Belum pas juga tidak apa-apa.','Listen first, then say it slowly. It’s okay if it takes a few tries.'));
+      $('hear').onclick=()=>{stopLafalMic();speak(w[1])};
+      $('nx').onclick=()=>{ui++;sfx('tap');draw()};
+      if(SR)$('talk').onclick=()=>{
+        if(done||lafalRec)return;
+        stopVoice();try{speechSynthesis.cancel()}catch(e){}
+        const r=new SR(),out=t=>{const e=$('res');if(e)e.textContent=t};
+        lafalRec=r;r.lang=lg==='id'?'id-ID':'en-US';r.interimResults=false;r.maxAlternatives=5;
+        out(L('● Aku mendengarkan…','● I’m listening…'));
+        r.onresult=ev=>{lafalRec=null;
+          const alts=[...ev.results[0]].map(a=>a.transcript.toLowerCase().replace(/[^\p{L}\s]/gu,'').trim());
+          if(alts.some(a=>a.split(/\s+/).includes(w[1]))){done=true;if(!tried)ok++;out(L('✅ Pas sekali!','✅ Spot on!'));celebrate();addStar();drawScore()}
+          else{sfx('wrong');if(!tried){tried=true;bad++;drawScore()}out(L(`Aku dengar “${alts[0]}”. Coba sekali lagi ya`,`I heard “${alts[0]}”. Try once more`))}};
+        r.onerror=ev=>{lafalRec=null;out(ev.error==='not-allowed'||ev.error==='service-not-allowed'?L('Izinkan mikrofon dulu ya.','Please allow the microphone first.'):L('Belum kedengaran. Coba lagi ya.','I didn’t catch that. Try again.'))};
+        r.onend=()=>{if(lafalRec===r){lafalRec=null;out(L('Belum kedengaran. Coba lagi ya.','I didn’t catch that. Try again.'))}};
+        try{r.start()}catch(e){lafalRec=null;out(L('Mikrofon belum bisa dipakai.','The microphone isn’t available.'))}
+      };
+    }
+  };
+  draw();
+}
+
 /* ---------- registry + router ---------- */
 const ACTS={
   angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
@@ -1891,6 +1989,7 @@ const ACTS={
   kata:{grp:'r',emoji:'🗣️',label:['Kosakata Inggris','English Words'],sub:['Dengar · Baca · Kartu','Listen · Read · Cards'],color:'#9b59f6',run:runKata,art:'assets/char/sora_merayakan.webp'},
   rasa:{grp:'l',emoji:'😊',label:['Perasaan','Feelings'],sub:['Tebak wajah · Cerita','Faces · Stories'],color:'#f5a623',run:runRasa,art:'assets/char/kiko_sedih.webp'},
   otak:{grp:'l',emoji:'💡',label:['Asah Otak','Brain Games'],sub:['Pola · Logika · Memori','Patterns · Logic · Memory'],color:'#7b4fb3',run:runOtak,art:PIC.logika},
+  lafal:{grp:'r',emoji:'🔊',label:['Phonics & Pelafalan','Phonics & Pronunciation'],sub:['Indonesia · English','Indonesia · English'],color:'#14a3b8',run:runLafal,art:'assets/char/sora_merayakan.webp'},
   putri:{grp:'r',emoji:'👑',label:['Cerita Princess','Princess Stories'],sub:['Indonesia · English · 中文','Indonesia · English · 中文'],color:'#d65a9a',run:runPutri,art:PIC.sakura},
   korea:{grp:'r',emoji:'🇰🇷',label:['Bahasa Korea','Korean'],sub:['Hangul · Kata · Salam','Hangul · Words · Greetings'],color:'#e5486a',run:runKorea,art:'assets/char/sora_senang.webp'}
 };
@@ -1917,7 +2016,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v18</p>`;
+    <p class="ver">Learn With Jean · v19</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
