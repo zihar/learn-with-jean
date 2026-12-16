@@ -360,9 +360,7 @@ svg.shape{width:84px;height:84px;display:block}
 .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%}
 .pgrid button{display:grid;gap:6px;justify-items:center;padding:12px 8px;border-radius:24px;background:#fff0f6;box-shadow:0 5px 0 #f3c6da;font-weight:700;font-size:16px}
 .pgrid img{width:100%;max-width:170px;aspect-ratio:1;object-fit:contain}
-.slang{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-.slang button{padding:9px 12px;border-radius:999px;background:#fff0f6;font-size:14px;font-weight:600}
-.slang button.on{background:#d65a9a;color:#fff}
+select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;padding:10px 16px;border-radius:999px;border:3px solid #f3c6da;background:#fff0f6;color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-align:center;text-align-last:center;box-shadow:0 4px 0 #f3c6da;cursor:pointer}
 .alesson .zh{line-height:2.25}
 .alesson .zh rt{font-size:.52em;font-weight:500;opacity:.7}
 .kgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%}
@@ -805,7 +803,7 @@ function runHuruf(mode){
       $('stage').innerHTML=`
         <div class="letter">${cur}<small>${cur.toLowerCase()}</small></div>
         <div class="wcard" id="w"></div>
-        <div class="wsw" id="wsw">${Object.entries(WL).map(([k,v])=>`<button data-l="${k}">${v[0]}</button>`).join('')}</div>
+        <select class="slang" id="wsw" aria-label="${L('Bahasa kata','Word language')}">${Object.entries(WL).map(([k,v])=>`<option value="${k}">${{id:'🇮🇩',en:'🇬🇧',zh:'🇨🇳'}[k]} ${v[0]}</option>`).join('')}</select>
         <div class="row center">
           <button class="big go" id="hear">🔊 ${T('listen')}</button>
           <button class="big yes" id="yes">👍 ${L('Bisa!','Got it!')}</button>
@@ -815,9 +813,9 @@ function runHuruf(mode){
       const tr=e&&WTR[e[1]];
       const wl=()=>WL[prefs.wordLang]?prefs.wordLang:lang;
       const paint=()=>{const k=wl();$('w').innerHTML=`<span class="we">${e[1]}</span><span class="ww" lang="${WL[k][2]}">${tr[WL[k][1]]}</span>${k==='zh'?`<span class="wp">${tr[3]}</span>`:''}`;
-        document.querySelectorAll('#wsw button').forEach(b=>b.classList.toggle('on',b.dataset.l===k))};
+        $('wsw').value=k};
       const speak=()=>{const k=wl();if(k===lang){say(cur);setTimeout(()=>{if($('wsw')&&wl()===k)say((k==='id'?cur+' untuk ':cur+' for ')+e[0])},700)}else sayIn(k,tr[WL[k][1]])};
-      document.querySelectorAll('#wsw button').forEach(b=>b.onclick=()=>{prefs.wordLang=b.dataset.l;save();paint();speak()});
+      $('wsw').onchange=e=>{prefs.wordLang=e.target.value;save();paint();speak()};
       paint();
       $('hear').onclick=speak;
       $('yes').onclick=()=>{ok++;addStar();drawScore();celebrate();nextRound()};
@@ -1807,8 +1805,8 @@ function runPutri(){
   const txt=(v,z)=>sl==='zh'?z[1]:v[sl==='en'?1:0];
   const plain=(v,z)=>sl==='zh'?z[0]:v[sl==='en'?1:0];
   const speak=t=>{if(sl==='zh'){sayIn('zh',t);return}try{stopVoice();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=sl==='id'?'id-ID':'en-US';u.rate=.82;u.pitch=1.1;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(sl));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
-  const sw=()=>`<div class="slang">${LG.map(x=>`<button data-l="${x[0]}" class="${x[0]===sl?'on':''}">${x[1]}</button>`).join('')}</div>`;
-  const wire=again=>document.querySelectorAll('.slang button').forEach(b=>b.onclick=()=>{speechSynthesis.cancel();sfx('tap');sl=prefs.storyLang=b.dataset.l;save();again()});
+  const sw=()=>`<select class="slang" aria-label="${L('Bahasa cerita','Story language')}">${LG.map(x=>`<option value="${x[0]}" ${x[0]===sl?'selected':''}>${x[1]}</option>`).join('')}</select>`;
+  const wire=again=>{document.querySelector('.slang').onchange=e=>{speechSynthesis.cancel();sfx('tap');sl=prefs.storyLang=e.target.value;save();again()}};
   const list=()=>{
     speechSynthesis.cancel();
     $('footHint').textContent=L('Pilih satu putri, lalu kita baca ceritanya bareng ya.','Pick a princess and we’ll read her story together.');
@@ -1917,12 +1915,12 @@ function runLafal(mode){
   const D=()=>PH[lg];
   const speak=t=>{if(lg==='zh'){sayIn('zh',t)}else say(t,lg)};
   const soundOf=p=>{if(lg==='id')return p;const h=D().huruf.concat(D().khusus).find(x=>x[0]===p);return h?h[1]:p};
-  const sw=`<div class="slang">${[['id','🇮🇩 Indonesia'],['en','🇬🇧 English'],['zh','🇨🇳 Pinyin']].map(x=>`<button data-l="${x[0]}" class="${x[0]===lg?'on':''}">${x[1]}</button>`).join('')}</div>`;
+  const sw=()=>`<select class="slang" aria-label="${L('Pilih bahasa','Choose language')}">${[['id','🇮🇩 Indonesia'],['en','🇬🇧 English'],['zh','🇨🇳 Pinyin']].map(x=>`<option value="${x[0]}" ${x[0]===lg?'selected':''}>${x[1]}</option>`).join('')}</select>`;
   const paint=(html,hint)=>{
     gen++;stopLafalMic();
-    $('stage').innerHTML=`<div class="alesson">${sw}${html}</div>`;
+    $('stage').innerHTML=`<div class="alesson">${sw()}${html}</div>`;
     $('footHint').textContent=hint;
-    document.querySelectorAll('.slang button').forEach(b=>b.onclick=()=>{lg=prefs.lafalLang=b.dataset.l;save();stopVoice();try{speechSynthesis.cancel()}catch(e){}sfx('tap');draw()});
+    document.querySelector('.slang').onchange=e=>{lg=prefs.lafalLang=e.target.value;save();stopVoice();try{speechSynthesis.cancel()}catch(x){}sfx('tap');draw()};
   };
   let gi=0,ui=0;
   const words=()=>lg==='zh'?D().ucap:D().huruf.map(x=>[x[2],x[3]]);
@@ -2058,7 +2056,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v20</p>`;
+    <p class="ver">Learn With Jean · v21</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
