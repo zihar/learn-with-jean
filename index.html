@@ -388,6 +388,14 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .kgrid.ph.fin .ktile b{font-size:26px}
 .phtone{width:100%;font-size:15px}
 .phfull small{display:block;font-size:.55em;color:var(--ink);margin-top:6px}
+.phparts{flex-wrap:wrap}
+.phparts button small{display:block;font-size:16px;font-weight:600;opacity:.75}
+.phparts button.okp{background:#d8f5e8;border-color:#1fb589}
+.phparts button.badp{background:#ffe3e7;border-color:#ff5d73}
+.phbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.phres{display:grid;gap:8px;width:100%;font-size:17px;line-height:1.45}
+.phres:empty{display:none}
+.phres span{font-size:15px;background:#fff8dc;border-radius:16px;padding:10px 14px;text-align:left}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -1905,6 +1913,25 @@ PH.zh={
  gabung:[['👨',[['b','玻'],['à','啊']],'爸','bà'],['👩',[['m','摸'],['ā','啊']],'妈','mā'],['🐴',[['m','摸'],['ǎ','啊']],'马','mǎ'],['🐔',[['j','基'],['ī','衣']],'鸡','jī'],['📕',[['sh','诗'],['ū','乌']],'书','shū'],['🚗',[['ch','蚩'],['ē','鹅']],'车','chē'],['🐶',[['g','哥'],['ǒu','欧']],'狗','gǒu'],['🐱',[['m','摸'],['āo','熬']],'猫','māo'],['🌿',[['c','雌'],['ǎo','熬']],'草','cǎo'],['☂️',[['s','思'],['ǎn','安']],'伞','sǎn']],
  ucap:[['👨','爸爸','bàba'],['👩','妈妈','māma'],['🍎','苹果','píngguǒ'],['🐼','熊猫','xióngmāo'],['🐘','大象','dàxiàng'],['🐯','老虎','lǎohǔ'],['🐰','兔子','tùzi'],['🍉','西瓜','xīguā'],['🍌','香蕉','xiāngjiāo'],['🌙','月亮','yuèliang'],['⭐','星星','xīngxing'],['🦋','蝴蝶','húdié']]
 };
+/* pronunciation practice: [emoji, parts, pinyin per part (zh only), other accepted transcripts] */
+const PRON={
+ id:[['🐔',['a','yam']],['⚽',['bo','la']],['📖',['bu','ku']],['🍞',['ro','ti']],['🐄',['sa','pi']],['👕',['ba','ju']],['🌺',['bu','nga']],['🦟',['nya','muk']],['🐒',['mo','nyet']],['🍊',['je','ruk']],['👟',['se','pa','tu']],['🚲',['se','pe','da']]],
+ en:[['🐱',['c','a','t']],['🐶',['d','o','g']],['☀️',['s','u','n'],0,['son']],['🎩',['h','a','t']],['🐷',['p','i','g']],['🚌',['b','u','s']],['🛏️',['b','e','d']],['🚢',['sh','i','p']],['🐟',['f','i','sh']],['🛁',['b','a','th']],['💍',['r','i','ng']],['👑',['k','i','ng']]],
+ zh:[['👨',['爸','爸'],['bà','ba']],['👩',['妈','妈'],['mā','ma']],['🍎',['苹','果'],['píng','guǒ']],['🐼',['熊','猫'],['xióng','māo']],['🐘',['大','象'],['dà','xiàng']],['🐯',['老','虎'],['lǎo','hǔ']],['🐰',['兔','子'],['tù','zi']],['🍉',['西','瓜'],['xī','guā']],['🍌',['香','蕉'],['xiāng','jiāo']],['🌙',['月','亮'],['yuè','liang']],['⭐',['星','星'],['xīng','xing']],['🦋',['蝴','蝶'],['hú','dié']]]
+};
+const PTIP={
+ id:[[/ny/,['“ny” itu satu bunyi: tempelkan lidah ke langit-langit, seperti “nyaa”.','“ny” is one sound: press your tongue to the roof of your mouth, like “nyaa”.']],[/ng/,['“ng” bunyinya dari hidung, mulut terbuka: “ngg”.','“ng” comes through your nose: “ngg”.']],[/r/,['“r” itu lidahnya bergetar: “rrr”.','Make your tongue flutter for “r”: “rrr”.']]],
+ en:[[/th/,['“th”: julurkan lidah sedikit di antara gigi, lalu tiup.','“th”: put your tongue between your teeth and blow.']],[/sh/,['“sh”: bibir maju, seperti bilang “ssst, diam”.','“sh”: lips forward, like saying “shh, quiet”.']],[/ng/,['“ng”: bunyi dari hidung, jangan tambah “g” di akhir.','“ng”: hum through your nose, no hard “g” at the end.']],[/r/,['“r” Inggris: lidah ditekuk ke belakang dan tidak bergetar.','English “r”: curl your tongue back, don’t flutter it.']],[/[aeiou]/,['Perhatikan bunyi tengahnya. Buka mulut dan tirukan contohnya.','Watch the middle sound. Open your mouth and copy the example.']]],
+ zh:[[/(^| )(zh|ch|sh|r)/,['zh, ch, sh, r: ujung lidah ditekuk ke atas.','zh, ch, sh, r: curl the tip of your tongue up.']],[/(^| )[jqx]/,['j, q, x: tersenyum, ujung lidah di belakang gigi bawah.','j, q, x: smile, tongue tip behind your bottom teeth.']],[/(^| )[bpdtgk]/,['b, d, g tanpa banyak angin. p, t, k pakai hembusan angin.','b, d, g with little air. p, t, k with a puff of air.']],[/./,['Perhatikan nadanya. Dengar 🐢, lalu tirukan naik-turunnya.','Watch the tone. Listen with 🐢, then copy how it rises and falls.']]]
+};
+/* which characters of target appear, in order, in heard (longest common subsequence) */
+function matchChars(target,heard){
+  const n=target.length,m=heard.length,d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=target[i]===heard[j]?1+d[i+1][j+1]:Math.max(d[i+1][j],d[i][j+1]);
+  const out=new Array(n).fill(false);
+  for(let i=0,j=0;i<n&&j<m;){if(target[i]===heard[j]){out[i]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+  return out;
+}
 let lafalRec=null;
 function stopLafalMic(){const r=lafalRec;lafalRec=null;if(r)try{r.onresult=r.onerror=r.onend=null;r.abort()}catch(e){}}
 function runLafal(mode){
@@ -1920,10 +1947,9 @@ function runLafal(mode){
     gen++;stopLafalMic();
     $('stage').innerHTML=`<div class="alesson">${sw()}${html}</div>`;
     $('footHint').textContent=hint;
-    document.querySelector('.slang').onchange=e=>{lg=prefs.lafalLang=e.target.value;save();stopVoice();try{speechSynthesis.cancel()}catch(x){}sfx('tap');draw()};
+    document.querySelector('.slang').onchange=e=>{lg=prefs.lafalLang=e.target.value;gi=ui=0;save();stopVoice();try{speechSynthesis.cancel()}catch(x){}sfx('tap');draw()};
   };
   let gi=0,ui=0;
-  const words=()=>lg==='zh'?D().ucap:D().huruf.map(x=>[x[2],x[3]]);
   const drawZh=()=>{
     if(mode==='huruf'){
       const t=(x,set,i)=>`<button class="ktile" data-g="${set}" data-i="${i}"><b>${x[0]}</b>${x[2]?`<span>${x[2]} ${x[3]}</span><i>${x[4]}</i>`:''}</button>`;
@@ -1980,25 +2006,49 @@ function runLafal(mode){
         step()};
       $('nx').onclick=()=>{gi++;sfx('tap');draw()};
     }else{
-      const W=words(),w=W[ui%W.length];let done=false,tried=false;
-      paint(`<div class="wem big2">${w[0]}</div><div class="phfull">${w[1]}${w[2]?`<small>${w[2]}</small>`:''}</div>
-        <button class="big go" id="hear">🔊 ${L('Contoh','Listen')}</button>
-        ${SR?`<button class="big go" id="talk">🎤 ${L('Aku coba ucapkan','Let me say it')}</button>`:`<p class="why">${L('Mikrofon belum didukung di browser ini. Dengar, lalu tirukan bareng ya.','The microphone isn’t supported in this browser. Listen, then copy it.')}</p>`}
-        <p class="ask" id="res"></p>
-        <button class="big yes" id="nx">${L('Kata berikutnya ▶','Next word ▶')}</button>`,
-        L('Dengar dulu, lalu ucapkan pelan-pelan. Belum pas juga tidak apa-apa.','Listen first, then say it slowly. It’s okay if it takes a few tries.'));
-      $('hear').onclick=()=>{stopLafalMic();speak(w[1])};
+      const W=PRON[lg],w=W[ui%W.length],parts=w[1],full=parts.join('');
+      let done=false,tried=false;
+      paint(`<span class="dots">${ui%W.length+1} / ${W.length}</span><div class="wem big2">${w[0]}</div>
+        <div class="phparts">${parts.map((p,i)=>`<button data-i="${i}">${p}${lg==='zh'?`<small>${w[2][i]}</small>`:''}</button>`).join('')}</div>
+        ${lg==='zh'?'':`<div class="phfull">${full}</div>`}
+        <div class="phbtns"><button class="big go" id="hear">🔊 ${L('Contoh','Listen')}</button><button class="big go" id="slow">🐢 ${L('Pelan-pelan','Slowly')}</button></div>
+        ${SR?`<button class="big yes" id="talk">🎤 ${L('Aku coba ucapkan','Let me say it')}</button>`:`<p class="why">${L('Koreksi suara belum didukung di browser ini. Dengar, lalu tirukan bareng ya.','Voice checking isn’t supported in this browser. Listen, then copy it.')}</p>`}
+        <div class="phres" id="res" aria-live="polite"></div>
+        <button class="big" id="nx">${L('Kata berikutnya ▶','Next word ▶')}</button>`,
+        L('Dengar, ucapkan, lalu lihat warnanya. Hijau sudah pas, merah kita ulang ya.','Listen, say it, then check the colours. Green is right, red we try again.'));
+      const ps=[...document.querySelectorAll('.phparts button')];
+      const partSay=p=>speak(lg==='en'?soundOf(p):p);
+      const slow=()=>{stopLafalMic();const g=++gen;let i=0;
+        const step=()=>{if(g!==gen||curAct!=='lafal')return;ps.forEach((x,j)=>x.classList.toggle('on',j===i));
+          if(i<ps.length){partSay(parts[i]);i++;setTimeout(step,1200)}else speak(full)};
+        step()};
+      ps.forEach(b=>b.onclick=()=>{gen++;stopLafalMic();ps.forEach(x=>x.classList.remove('on'));b.classList.add('on');partSay(parts[b.dataset.i])});
+      $('hear').onclick=()=>{gen++;stopLafalMic();speak(full)};
+      $('slow').onclick=slow;
       $('nx').onclick=()=>{ui++;sfx('tap');draw()};
+      const out=(t,tip)=>{const e=$('res');if(!e)return;e.textContent='';const m=document.createElement('b');m.textContent=t;e.appendChild(m);if(tip){const q=document.createElement('span');q.textContent='💡 '+tip;e.appendChild(q)}};
+      const judge=raw=>{
+        const clean=t=>t.toLowerCase().replace(/[^\p{L}\s]/gu,'').trim();
+        const alts=raw.map(clean).filter(Boolean),ok_=[full].concat(w[3]||[]);
+        const exact=alts.some(a=>ok_.some(t=>lg==='zh'?a.replace(/\s/g,'').includes(t):(' '+a.replace(/\s+/g,' ')+' ').includes(' '+t+' ')));
+        let hit=parts.map(()=>exact);
+        if(!exact){let best=-1;alts.forEach(a=>{const m=matchChars(full,a.replace(/\s/g,'')),n=m.filter(Boolean).length;
+          if(n>best){best=n;let k=0;hit=parts.map(p=>{const seg=m.slice(k,k+p.length);k+=p.length;return seg.every(Boolean)})}})}
+        ps.forEach((x,i)=>{x.classList.remove('on','okp','badp');x.classList.add(hit[i]?'okp':'badp')});
+        if(exact){done=true;if(!tried)ok++;out(L('🌟 Pas sekali! Pelafalanmu sudah benar.','🌟 Spot on! You said it right.'));celebrate();addStar();drawScore();return}
+        sfx('wrong');if(!tried){tried=true;bad++;drawScore()}
+        const wrong=parts.filter((p,i)=>!hit[i]),heard=alts[0]||'…';
+        const tip=(PTIP[lg].find(t=>t[0].test(lg==='zh'?w[2].filter((_,i)=>!hit[i]||!wrong.length).join(' '):(wrong.length?wrong:parts).join(' ')))||[])[1];
+        out(wrong.length&&wrong.length<parts.length?L(`Hampir! Aku dengar “${heard}”. Ulangi bagian: ${wrong.join(', ')}`,`Almost! I heard “${heard}”. Try this part again: ${wrong.join(', ')}`)
+          :L(`Aku dengar “${heard}”. Dengar 🐢 dulu, lalu coba lagi ya.`,`I heard “${heard}”. Listen with 🐢, then try again.`),tip&&tx(tip));
+      };
       if(SR)$('talk').onclick=()=>{
         if(done||lafalRec)return;
-        stopVoice();try{speechSynthesis.cancel()}catch(e){}
-        const r=new SR(),out=t=>{const e=$('res');if(e)e.textContent=t};
+        gen++;stopVoice();try{speechSynthesis.cancel()}catch(e){}
+        const r=new SR();
         lafalRec=r;r.lang={id:'id-ID',en:'en-US',zh:'zh-CN'}[lg];r.interimResults=false;r.maxAlternatives=5;
         out(L('● Aku mendengarkan…','● I’m listening…'));
-        r.onresult=ev=>{lafalRec=null;
-          const alts=[...ev.results[0]].map(a=>a.transcript.toLowerCase().replace(/[^\p{L}\s]/gu,'').trim());
-          if(alts.some(a=>lg==='zh'?a.replace(/\s/g,'').includes(w[1]):a.split(/\s+/).includes(w[1]))){done=true;if(!tried)ok++;out(L('✅ Pas sekali!','✅ Spot on!'));celebrate();addStar();drawScore()}
-          else{sfx('wrong');if(!tried){tried=true;bad++;drawScore()}out(L(`Aku dengar “${alts[0]}”. Coba sekali lagi ya`,`I heard “${alts[0]}”. Try once more`))}};
+        r.onresult=ev=>{lafalRec=null;judge([...ev.results[0]].map(a=>a.transcript))};
         r.onerror=ev=>{lafalRec=null;out(ev.error==='not-allowed'||ev.error==='service-not-allowed'?L('Izinkan mikrofon dulu ya.','Please allow the microphone first.'):L('Belum kedengaran. Coba lagi ya.','I didn’t catch that. Try again.'))};
         r.onend=()=>{if(lafalRec===r){lafalRec=null;out(L('Belum kedengaran. Coba lagi ya.','I didn’t catch that. Try again.'))}};
         try{r.start()}catch(e){lafalRec=null;out(L('Mikrofon belum bisa dipakai.','The microphone isn’t available.'))}
@@ -2056,7 +2106,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v21</p>`;
+    <p class="ver">Learn With Jean · v22</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
