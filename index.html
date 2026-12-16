@@ -453,6 +453,25 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .kmul{display:flex;gap:8px}
 .kmul button{min-width:58px;min-height:48px;border-radius:16px;background:#fff;border:3px solid #cfdcfa;font-size:19px;font-weight:700}
 .kmul button.on{background:#fff3c4;border-color:#f5a623}
+.tens{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+.tens .ten{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;align-content:start;width:calc(33.33% - 4px);max-width:136px;box-sizing:border-box;padding:5px 3px;border-radius:12px;background:#fff6d8;border:2px solid #f3e3a6}
+.tens .ten i{font-style:normal;font-size:clamp(13px,3.9vw,22px);line-height:1.25;text-align:center}
+.tens.many .ten{width:calc(25% - 5px);max-width:110px;padding:4px 2px;gap:0;border-radius:9px}
+.tens.many .ten i{font-size:clamp(10px,2.9vw,17px)}
+.picks .tens .ten{width:calc(50% - 4px);padding:3px 1px}
+.picks .tens .ten i{font-size:clamp(7px,1.7vw,13px)}
+.addblk{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.addblk>span{font-size:28px;font-weight:800}
+.pbar{display:flex;width:100%;min-height:46px;border-radius:14px;overflow:hidden;background:#f3eefc}
+.pbar span{display:grid;place-items:center;min-width:34px;color:#fff;font-weight:800;font-size:19px}
+.pbar .a{background:#2f6fed}
+.pbar .b{background:#1fb589}
+.pbar .gone{background:#b7b0c9}
+.pbar .q{background:#fff3c4;color:#8a6500}
+.pbar.one{min-height:38px;margin-bottom:6px}
+.lvls button{flex:1 1 auto}
+#lv3{flex-wrap:nowrap;width:100%;box-sizing:border-box;gap:4px;padding-left:5px;padding-right:5px}
+#lv3 button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;font-size:clamp(9px,2.65vw,14px);white-space:nowrap}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -811,15 +830,23 @@ const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="tru
 
 /* ---------- shared UI ---------- */
 function drawScore(){const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf(curAct)}</b></span><span class="pill coin"><img class="ico" src="${uiSrc('koin')}" alt="${L('koin','coins')}"> <b>${prefs.coins}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill bad">${T('belum')} <b>${bad}</b></span>`}
+if(!prefs.lv3||typeof prefs.lv3!=='object')prefs.lv3={};
+const LV3=[[0,'🌱 Beginner'],[1,'🌿 Intermediate'],[2,'🌳 Advanced']];
+const LV=()=>[0,1,2].includes(prefs.lv3[curAct])?prefs.lv3[curAct]:0;
+const byLv=a=>a[LV()];
+const lv3HTML=()=>levels('lv3',LV3,LV(),2);
+const wireLv3=()=>wireLevels('lv3',LV3,2,v=>{prefs.lv3[curAct]=v;save();ACTS[curAct].run()});
+/* n options including the right one */
+const trimOpts=(all,isRight,n)=>shuffle([all.find(isRight)].concat(shuffle(all.filter(x=>!isRight(x))).slice(0,n-1)));
 function renderShell(o){
   ok=0;bad=0;
   $('screen').innerHTML=`
     ${o.tabs&&o.tabs.length?`<div class="row tabs" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
-    <div id="settings">${o.settings||''}</div>
+    <div id="settings">${curAct!=='kode'?lv3HTML():''}${o.settings||''}</div>
     ${buddyHTML(hostOf(curAct),o.hint)}
     <section class="stage" id="stage"></section>
     <div class="stars" id="score"></div>`;
-  wireBuddy();
+  wireBuddy();if(curAct!=='kode')wireLv3();
   if(o.tabs)document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>o.onPick(b.dataset.k));
   scoreRenderer=drawScore;drawScore();
 }
@@ -920,16 +947,13 @@ function drawRound(target,speakFn,hintTxt){
 /* ---------- ACTIVITY: Angka ---------- */
 function runAngka(mode){
   mode=mode||prefs.angkaMode||'card';prefs.angkaMode=mode;save();
-  const rangeV=prefs.range||'1-20';
-  const [min,max]=rangeV.split('-').map(Number);
+  const [min,max]=byLv([[1,20],[1,50],[1,100]]);
   let deck=[],cur=0;
   const draw=()=>{if(!deck.length){deck=shuffle(Array.from({length:max-min+1},(_,i)=>i+min));if(deck.length>1&&deck[0]===cur)deck.push(deck.shift())}cur=deck.shift()};
   renderShell({
     tabs:[{k:'card',label:'🔢 '+L('Kartu','Cards')},{k:'quiz',label:'👂 '+L('Dengar','Listen')},{k:'draw',label:'✏️ '+L('Gambar','Draw')}],
-    active:mode,onPick:runAngka,
-    settings:levels('range',['1-10','11-20','1-20','1-30','1-50','1-100','1-120'].map(r=>[r,r.replace('-',' – ')]),rangeV,3)
+    active:mode,onPick:runAngka
   });
-  wireLevels('range',['1-10','11-20','1-20','1-30','1-50','1-100','1-120'].map(r=>[r,r]),3,v=>{prefs.range=v;save();runAngka(mode)});
   if(mode==='card'){
     nextRound=()=>{draw();const micOn=!!dictation;
       $('stage').innerHTML=`
@@ -973,7 +997,8 @@ function sayIn(k,t){try{stopVoice();hushTTS();const u=new SpeechSynthesisUtteran
 function runHuruf(mode){
   mode=mode||prefs.hurufMode||'card';prefs.hurufMode=mode;save();
   let deck=[],cur='A';
-  const draw=()=>{if(!deck.length){deck=shuffle(LETTERS.slice());if(deck[0]===cur)deck.push(deck.shift())}cur=deck.shift()};
+  const POOL=LETTERS.slice(0,byLv([10,19,26]));
+  const draw=()=>{if(!deck.length){deck=shuffle(POOL.slice());if(deck[0]===cur)deck.push(deck.shift())}cur=deck.shift()};
   const ex=L=>{const e=LW[L]?LW[L][lang]:null;return e?`${e[0]} <span class="em">${e[1]}</span>`:''};
   renderShell({tabs:[{k:'card',label:'🔤 '+L('Kartu','Cards')},{k:'quiz',label:'👂 '+L('Dengar','Listen')},{k:'draw',label:'✏️ '+L('Gambar','Write')}],active:mode,onPick:runHuruf});
   if(mode==='card'){
@@ -1009,7 +1034,7 @@ function runHuruf(mode){
       setTimeout(()=>say(cur),300);
     };
   }else if(mode==='quiz'){
-    nextRound=()=>{draw();const set=new Set([cur]);while(set.size<4)set.add(LETTERS[rnd(26)]);const opts=shuffle([...set]);
+    nextRound=()=>{draw();const set=new Set([cur]);while(set.size<4)set.add(POOL[rnd(POOL.length)]);const opts=shuffle([...set]);
       quizRound({hearLabel:T('hearmore'),hearFn:()=>say(cur),autoHear:true,
         options:opts.map(v=>({val:v,html:v})),correct:cur,
         rightText:()=>cur,hint:L('Dengar hurufnya, lalu ketuk yang benar.','Listen to the letter, then tap the right one.')});
@@ -1021,28 +1046,26 @@ function runHuruf(mode){
 }
 
 /* ---------- ACTIVITY: Berhitung ---------- */
+const objsHTML=(n,obj)=>n<=10?`<div class="objs">${`<span>${obj}</span>`.repeat(n)}</div>`
+  :`<div class="tens${n>30?' many':''}">${Array.from({length:Math.ceil(n/10)},(_,i)=>`<span class="ten">${`<i>${obj}</i>`.repeat(Math.min(10,n-i*10))}</span>`).join('')}</div>`;
 function runHitung(mode){
   mode=mode||prefs.hitungMode||'count';prefs.hitungMode=mode;save();
-  const maxV=prefs.hitungMax||10;
   renderShell({
-    tabs:[{k:'count',label:'🍎 '+L('Hitung','Count')},{k:'more',label:'⚖️ '+L('Lebih banyak','Which is more')}],active:mode,onPick:runHitung,
-    settings:mode==='count'?levels('hmax',[5,10,15,20].map(v=>[v,L('sampai','up to')+' '+v]),maxV,2):''
+    tabs:[{k:'count',label:'🍎 '+L('Hitung','Count')},{k:'more',label:'⚖️ '+L('Lebih banyak','Which is more')}],active:mode,onPick:runHitung
   });
-  if($('hmax'))wireLevels('hmax',[5,10,15,20].map(v=>[v,'']),2,v=>{prefs.hitungMax=v;save();runHitung(mode)});
+  const [min,max]=byLv([[1,10],[11,30],[31,100]]);
   if(mode==='count'){
-    nextRound=()=>{const obj=OBJS[rnd(OBJS.length)];const target=1+rnd(maxV);
-      const opts=nearNums(target,1,maxV,Math.min(4,maxV));
+    nextRound=()=>{const obj=OBJS[rnd(OBJS.length)];const target=min+rnd(max-min+1);
       quizRound({hearLabel:T('count'),hearFn:()=>say(T('count')),micValue:target,
-        promptHTML:`<div class="objs">${Array.from({length:target},()=>`<span>${obj}</span>`).join('')}</div>`,
-        options:opts.map(v=>({val:v,html:v})),correct:target,rightText:()=>word(target),
-        hint:L('Hitung bendanya, lalu ketuk/ucapkan jumlahnya.','Count the things, then tap or say how many.')});
+        promptHTML:objsHTML(target,obj),
+        options:nearNums(target,min,max,4).map(v=>({val:v,html:v})),correct:target,rightText:()=>word(target),
+        hint:max>10?L('Satu kotak penuh isinya 10. Hitung kotaknya dulu, baru sisanya.','A full box holds 10. Count the boxes first, then the rest.'):L('Hitung bendanya, lalu ketuk/ucapkan jumlahnya.','Count the things, then tap or say how many.')});
     };
   }else{
-    nextRound=()=>{const obj=OBJS[rnd(OBJS.length)];let a=1+rnd(9),b=1+rnd(9);if(a===b)b=b<9?b+1:b-1;
-      const panel=n=>`<div class="objs">${Array.from({length:n},()=>`<span>${obj}</span>`).join('')}</div>`;
-      const left={val:0,html:panel(a)},right={val:1,html:panel(b)};
+    nextRound=()=>{const obj=OBJS[rnd(OBJS.length)];let a,b;
+      do{a=min+rnd(max-min+1);b=min+rnd(max-min+1)}while(a===b);
       quizRound({hearLabel:T('more'),hearFn:()=>say(T('more')),autoHear:true,pickClass:'two',
-        options:[left,right],correct:a>b?0:1,rightText:()=>T('nice'),
+        options:[{val:0,html:objsHTML(a,obj)},{val:1,html:objsHTML(b,obj)}],correct:a>b?0:1,rightText:()=>`${Math.max(a,b)} > ${Math.min(a,b)}`,
         hint:L('Ketuk kelompok yang jumlahnya lebih banyak.','Tap the group that has more.')});
     };
   }
@@ -1054,14 +1077,16 @@ function runBentuk(mode){
   mode=mode||prefs.bentukMode||'shape';prefs.bentukMode=mode;save();
   renderShell({tabs:[{k:'shape',label:'🔺 '+L('Bentuk','Shapes')},{k:'color',label:'🎨 '+L('Warna','Colors')},{k:'pattern',label:'🧩 '+L('Pola','Patterns')}],active:mode,onPick:runBentuk});
   if(mode==='shape'){
-    nextRound=()=>{const target=SHAPES[rnd(SHAPES.length)];const set=new Set([target]);while(set.size<4)set.add(SHAPES[rnd(SHAPES.length)]);
+    const SP=SHAPES.slice(0,byLv([4,6,8]));
+    nextRound=()=>{const target=SP[rnd(SP.length)];const set=new Set([target]);while(set.size<4)set.add(SP[rnd(SP.length)]);
       const opts=shuffle([...set]);const col='#2f6fed';
       quizRound({hearLabel:T('hearmore'),hearFn:()=>say(shapeName(target)),autoHear:true,
         options:opts.map(s=>({val:s.id,html:shapeSVG(s,col)})),correct:target.id,
         rightText:()=>shapeName(target),hint:L('Dengar nama bentuknya, lalu ketuk yang cocok.','Listen to the shape name, then tap the match.')});
     };
   }else if(mode==='color'){
-    nextRound=()=>{const target=COLORS[rnd(COLORS.length)];const set=new Set([target]);while(set.size<4)set.add(COLORS[rnd(COLORS.length)]);
+    const CP=COLORS.slice(0,byLv([4,6,8]));
+    nextRound=()=>{const target=CP[rnd(CP.length)];const set=new Set([target]);while(set.size<4)set.add(CP[rnd(CP.length)]);
       const opts=shuffle([...set]);
       quizRound({hearLabel:T('hearmore'),hearFn:()=>say(colorName(target)),autoHear:true,
         options:opts.map(c=>({val:c.id,html:`<span class="swatch" style="background:${c.hex}"></span>`})),correct:target.id,
@@ -1071,7 +1096,7 @@ function runBentuk(mode){
     nextRound=()=>{
       const useShape=Math.random()<.5;
       const pal=useShape?shuffle(SHAPES).slice(0,3):shuffle(COLORS).slice(0,3);
-      const period=2+rnd(2); // 2 or 3
+      const period=byLv([2,2+rnd(2),3]);
       const base=pal.slice(0,period);
       const len=period*2; // show len items, ask next
       const seq=Array.from({length:len+1},(_,i)=>base[i%period]);
@@ -1091,19 +1116,26 @@ function runBentuk(mode){
 
 /* ---------- ACTIVITY: Tambah ---------- */
 function runTambah(){
-  const maxV=prefs.tambahMax||10;
-  renderShell({active:'',onPick:()=>{},
-    settings:levels('tmax',[5,10,20].map(v=>[v,L('sampai','up to')+' '+v]),maxV,2)});
-  wireLevels('tmax',[5,10,20].map(v=>[v,'']),2,v=>{prefs.tambahMax=v;save();runTambah()});
-  const obj=()=>OBJS[rnd(OBJS.length)];
+  renderShell({active:'',onPick:()=>{}});
+  const lv=LV();
   nextRound=()=>{
-    let a=1+rnd(Math.min(9,maxV-1));let b=1+rnd(Math.min(9,maxV-a));if(b<1)b=1;const sum=a+b;const o=obj();
-    const grp=n=>`<span class="grp">${Array.from({length:n},()=>`<span>${o}</span>`).join('')}</span>`;
-    const prompt=`<div class="eq">${grp(a)} <span>+</span> ${grp(b)} <span>=</span> <span>?</span></div>`;
-    const opts=nearNums(sum,1,maxV,Math.min(4,maxV));
+    let sum,a,b,prompt,hint,opts;
+    if(lv===0){
+      sum=2+rnd(9);a=1+rnd(sum-1);b=sum-a;const o=OBJS[rnd(OBJS.length)];
+      const grp=n=>`<span class="grp">${`<span>${o}</span>`.repeat(n)}</span>`;
+      prompt=`<div class="eq">${grp(a)} <span>+</span> ${grp(b)} <span>=</span> <span>?</span></div>`;
+      opts=nearNums(sum,1,10,4);
+      hint=L('Hitung semuanya, lalu ketuk/ucapkan jumlahnya.','Count them all, then tap or say the total.');
+    }else{
+      const [lo,hi]=lv===1?[11,50]:[51,100];
+      sum=lo+rnd(hi-lo+1);a=3+rnd(sum-5);b=sum-a;
+      prompt=`<div class="eq">${a} + ${b} = ?</div><div class="addblk">${blocksHTML(a/10|0,a%10)}<span>+</span>${blocksHTML(b/10|0,b%10)}</div>`;
+      opts=nearNums(sum,lo,hi,4);
+      hint=L('Jumlahkan batang puluhannya dulu, lalu kotak satuannya.','Add the tens rods first, then the ones.');
+    }
     quizRound({hearLabel:T('listen'),hearFn:()=>say(`${word(a)} ${T('plus')} ${word(b)}`),autoHear:true,micValue:sum,
       promptHTML:prompt,options:opts.map(v=>({val:v,html:v})),correct:sum,
-      rightText:()=>`${a} + ${b} = ${sum}`,hint:L('Hitung semuanya, lalu ketuk/ucapkan jumlahnya.','Count them all, then tap or say the total.')});
+      rightText:()=>`${a} + ${b} = ${sum}`,hint});
   };
   nextRound();
 }
@@ -1117,42 +1149,42 @@ function bondHTML(top,l,r){
 }
 function runSepuluh(mode){
   mode=mode||prefs.sepMode||'bond';prefs.sepMode=mode;save();
-  const lvl=prefs.sepLvl||'10',ID=lang==='id';
-  renderShell({tabs:[{k:'bond',label:'🍒 '+L('Pasangan','Bonds')},{k:'ten',label:'🔟 '+L('Buat 10','Make 10')}],active:mode,onPick:runSepuluh,
-    settings:mode==='bond'?levels('slvl',[['5',L('sampai 5','up to 5')],['10',L('sampai 10','up to 10')],['t',L('pasangan 10','bonds of 10')]],lvl,2):''});
-  if($('slvl'))wireLevels('slvl',[['5',''],['10',''],['t','']],2,v=>{prefs.sepLvl=v;save();runSepuluh(mode)});
+  const ID=lang==='id',lv=LV();
+  renderShell({tabs:[{k:'bond',label:'🍒 '+L('Pasangan','Bonds')},{k:'ten',label:'🔟 '+L('Buat 10','Make 10')}],active:mode,onPick:runSepuluh});
   const pick=(c,lo,hi)=>nearNums(c,lo,hi,4).map(v=>({val:v,html:v}));
   if(mode==='bond'){
     nextRound=()=>{
-      const whole=lvl==='t'?10:lvl==='5'?3+rnd(3):3+rnd(8);
+      const whole=byLv([3+rnd(8),11+rnd(40),51+rnd(50)]);
       const known=1+rnd(whole-1),ans=whole-known,left=Math.random()<.5;
       quizRound({hearLabel:T('listen'),autoHear:true,micValue:ans,
         hearFn:()=>say(ID?`${word(whole)} itu ${word(known)} dan berapa?`:`${word(whole)} is ${word(known)} and what?`),
-        promptHTML:bondHTML(whole,left?null:known,left?known:null)+tf10(i=>i<known?'a':i<whole?'q':'x'),
+        promptHTML:bondHTML(whole,left?null:known,left?known:null)+(lv?'':tf10(i=>i<known?'a':i<whole?'q':'x')),
         options:pick(ans,0,whole),correct:ans,
         rightText:()=>left?`${whole} = ${ans} + ${known}`:`${whole} = ${known} + ${ans}`,
-        hint:ID?'Angka atas dipecah jadi dua bagian. Berapa bagian yang hilang? Kotak sepuluh membantu menghitung.'
-               :'The top number splits into two parts. What is the missing part? The ten frame helps.'});
+        hint:ID?'Angka atas dipecah jadi dua bagian. Berapa bagian yang hilang?'
+               :'The top number splits into two parts. What is the missing part?'});
     };
   }else{
-    /* buat 10 (cara ceri / sakuranbo): 8 + 5 → 8 + 2 = 10, 5 = 2 + 3, 10 + 3 = 13 */
+    /* cara ceri / sakuranbo: 8 + 5 → 8 + 2 = 10, 5 = 2 + 3, 10 + 3 = 13. Higher levels make the next ten: 47 + 6 → 50 + 3 */
     nextRound=()=>{
-      const a=6+rnd(4),b=(11-a)+rnd(a-1),need=10-a,r=b-need,sum=a+b,prob={missed:false};
+      const base=byLv([0,10*(1+rnd(4)),10*(5+rnd(4))]),u=6+rnd(4);
+      const a=base+u,b=(11-u)+rnd(u-1),ten=base+10,need=ten-a,r=b-need,sum=a+b,prob={missed:false};
       const head=`<div class="eq">${a} + ${b} = ?</div>`;
-      const hint=ID?'Langkah demi langkah: genapkan dulu jadi 10, baru tambah sisanya.':'Step by step: make 10 first, then add the rest.';
+      const fr=h=>lv?'':`<div class="tfs">${h}</div>`;
+      const hint=ID?`Langkah demi langkah: genapkan dulu jadi ${ten}, baru tambah sisanya.`:`Step by step: make ${ten} first, then add the rest.`;
       const step1=()=>quizRound({prob,partial:true,next:step2,hearLabel:T('listen'),autoHear:true,micValue:need,hint,
-        hearFn:()=>say(ID?`${word(a)} butuh berapa lagi supaya jadi sepuluh?`:`${word(a)} needs how many more to make ten?`),
-        promptHTML:head+`<div class="tfs">${tf10(i=>i<a?'a':'q')}${tf10(i=>i<b?'b':'')}</div>`
-          +`<div class="story">${ID?`${a} butuh berapa lagi supaya jadi 10?`:`${a} needs how many more to make 10?`}</div>`,
-        options:pick(need,1,9),correct:need,rightText:()=>`${a} + ${need} = 10`});
+        hearFn:()=>say(ID?`${word(a)} butuh berapa lagi supaya jadi ${word(ten)}?`:`${word(a)} needs how many more to make ${word(ten)}?`),
+        promptHTML:head+fr(tf10(i=>i<a?'a':'q')+tf10(i=>i<b?'b':''))
+          +`<div class="story">${ID?`${a} butuh berapa lagi supaya jadi ${ten}?`:`${a} needs how many more to make ${ten}?`}</div>`,
+        options:pick(need,1,9),correct:need,rightText:()=>`${a} + ${need} = ${ten}`});
       const step2=()=>quizRound({prob,partial:true,next:step3,hearLabel:T('listen'),autoHear:true,micValue:r,hint,
         hearFn:()=>say(ID?`${word(b)} dipecah jadi ${word(need)} dan berapa?`:`Split ${word(b)} into ${word(need)} and what?`),
-        promptHTML:head+`<div class="tfs">${tf10(i=>i<a?'a':'q')}${tf10(i=>i<need?'mv':i<b?'b':'')}</div>`+bondHTML(b,need,null),
+        promptHTML:head+fr(tf10(i=>i<a?'a':'q')+tf10(i=>i<need?'mv':i<b?'b':''))+bondHTML(b,need,null),
         options:pick(r,0,9),correct:r,rightText:()=>`${b} = ${need} + ${r}`});
       const step3=()=>quizRound({prob,hearLabel:T('listen'),autoHear:true,micValue:sum,hint,
-        hearFn:()=>say(`${word(10)} ${T('plus')} ${word(r)}`),
-        promptHTML:head+`<div class="tfs">${tf10(i=>i<a?'a':'b')}${tf10(i=>i<r?'b':'')}</div><div class="eq">10 + ${r} = ?</div>`,
-        options:pick(sum,10,20),correct:sum,rightText:()=>`${a} + ${b} = 10 + ${r} = ${sum}`});
+        hearFn:()=>say(`${word(ten)} ${T('plus')} ${word(r)}`),
+        promptHTML:head+fr(tf10(i=>i<a?'a':'b')+tf10(i=>i<r?'b':''))+`<div class="eq">${ten} + ${r} = ?</div>`,
+        options:pick(sum,ten,Math.min(100,ten+10)),correct:sum,rightText:()=>`${a} + ${b} = ${ten} + ${r} = ${sum}`});
       step1();
     };
   }
@@ -1162,13 +1194,11 @@ function runSepuluh(mode){
 /* ---------- ACTIVITY: Latihan Cepat (drill singkat ala Kumon) ---------- */
 function runCepat(op){
   op=op||prefs.cepatOp||'add';prefs.cepatOp=op;save();
-  const maxV=prefs.cepatMax||10,N=10,ID=lang==='id';
+  const maxV=byLv([10,50,100]),N=10,ID=lang==='id';
   if(!prefs.cepatBest||typeof prefs.cepatBest!=='object')prefs.cepatBest={};
   const key=op+maxV;
   renderShell({tabs:[{k:'add',label:'➕ '+L('Tambah','Add')},{k:'sub',label:'➖ '+L('Kurang','Subtract')},{k:'mix',label:'🔀 '+L('Campur','Mix')}],active:op,onPick:runCepat,
-    settings:levels('cmax',[5,10,20].map(v=>[v,L('sampai','up to')+' '+v]),maxV,2),
     hint:ID?'10 soal, secepatnya. Ada 3 nyawa ❤️. Rekor tercatat kalau semuanya benar.':'10 quick sums with 3 lives ❤️. A record counts when all are right.'});
-  wireLevels('cmax',[5,10,20].map(v=>[v,'']),2,v=>{prefs.cepatMax=v;save();runCepat(op)});
   const fmt=s=>s.toFixed(1)+(ID?' detik':' s');
   const gen=()=>{
     const o=op==='mix'?(Math.random()<.5?'add':'sub'):op;
@@ -1196,7 +1226,7 @@ function runCepat(op){
     function press(d){
       if(busy)return;
       if(d==='ok'){if(typed)check();return}
-      if(d==='del')typed=typed.slice(0,-1);else if(typed.length<2)typed+=d;
+      if(d==='del')typed=typed.slice(0,-1);else if(typed.length<3)typed+=d;
       sfx('tap');show();
     }
     function check(){
@@ -1232,55 +1262,64 @@ function runCepat(op){
 /* ---------- ACTIVITY: Soal Cerita (model batang / bar model) ---------- */
 function runSoal(mode){
   mode=mode||prefs.soalMode||'add';prefs.soalMode=mode;save();
-  const maxV=prefs.soalMax||10;
-  renderShell({tabs:[{k:'add',label:'➕ '+L('Digabung','Join')},{k:'sub',label:'➖ '+L('Diambil','Take away')},{k:'cmp',label:'⚖️ '+L('Banding','Compare')},{k:'grp',label:'🍱 '+L('Kelompok','Groups')}],active:mode,onPick:runSoal,
-    settings:levels('smax',[10,20].map(v=>[v,L('sampai','up to')+' '+v]),maxV,1)});
-  wireLevels('smax',[10,20].map(v=>[v,'']),1,v=>{prefs.soalMax=v;save();runSoal(mode)});
+  const lv=LV(),maxV=byLv([10,50,100]),lo_=byLv([2,11,51]);
+  renderShell({tabs:[{k:'add',label:'➕ '+L('Digabung','Join')},{k:'sub',label:'➖ '+L('Diambil','Take away')},{k:'cmp',label:'⚖️ '+L('Banding','Compare')},{k:'grp',label:'🍱 '+L('Kelompok','Groups')}],active:mode,onPick:runSoal});
   const obj=()=>OBJS[rnd(OBJS.length)];
   const cells=(n,cls,em)=>Array.from({length:n},()=>`<span class="cell ${cls}">${em}</span>`).join('');
+  /* above 10, one picture per object is too many to draw: use a bar split in proportion */
+  const seg=(n,cls,txt)=>`<span class="${cls}" style="flex:${n}">${txt}</span>`;
   nextRound=()=>{
     const o=obj();let a,b,ans,story,bar;
     if(mode==='add'){
-      a=1+rnd(Math.min(9,maxV-1));b=1+rnd(Math.min(9,maxV-a));if(b<1)b=1;ans=a+b;
+      const sum=lo_+rnd(maxV-lo_+1);a=1+rnd(sum-1);b=sum-a;ans=sum;
       story=lang==='id'?`Jean punya ${a} ${o}, lalu diberi ${b} ${o} lagi. Berapa semuanya?`
                        :`Jean has ${a} ${o}, then gets ${b} more. How many in all?`;
       bar=`<div class="barmodel"><div class="bartitle">${lang==='id'?'semua = ?':'all = ?'}</div>`
-        +`<div class="bmrow"><div class="cells">${cells(a,'a',o)}${cells(b,'b',o)}</div></div>`
+        +(lv?`<div class="pbar">${seg(a,'a',a)}${seg(b,'b',b)}</div>`
+            :`<div class="bmrow"><div class="cells">${cells(a,'a',o)}${cells(b,'b',o)}</div></div>`)
         +`<div class="seglabels"><span style="color:#2f6fed">${a}</span><span>+</span><span style="color:#1fb589">${b}</span></div></div>`;
     }else if(mode==='cmp'){
       /* perbandingan: dua batang sejajar, selisihnya ditandai "?" */
-      const cap=maxV>10?15:10,names=lang==='id'?['Budi','Sari','Kakak','Adik']:['Ben','Sara','Sister','Brother'];
+      const names=lang==='id'?['Budi','Sari','Kakak','Adik']:['Ben','Sara','Sister','Brother'];
       const other=names[rnd(names.length)];
-      a=1+rnd(cap);do{b=1+rnd(cap)}while(b===a);
+      a=lo_-1+rnd(maxV-lo_+2);do{b=1+rnd(maxV)}while(b===a);
       const hi=Math.max(a,b),lo=Math.min(a,b),winner=a>b?'Jean':other;ans=hi-lo;
       story=lang==='id'?`Jean punya ${a} ${o}. ${other} punya ${b} ${o}. Berapa lebih banyak punya ${winner}?`
                        :`Jean has ${a} ${o}. ${other} has ${b} ${o}. How many more does ${winner} have?`;
-      const row=(n,cls)=>`<div class="crow">${Array.from({length:n},(_,i)=>`<span class="cell ${cls}${i>=lo?' extra':''}">${o}</span>`).join('')}</div>`;
-      bar=`<div class="cmp" style="--n:${hi}"><span class="who">Jean</span>${row(a,'a')}<span class="who">${esc(other)}</span>${row(b,'b')}`
-        +`<span></span><div class="crow"><span class="diffbr" style="grid-column:${lo+1} / span ${ans}">?</span></div></div>`;
+      if(lv){
+        const row=(n,cls)=>`<div class="pbar one">${seg(n,cls,n)}${n<hi?seg(hi-n,'q','?'):''}</div>`;
+        bar=`<div class="barmodel"><b>Jean</b>${row(a,'a')}<b>${esc(other)}</b>${row(b,'b')}</div>`;
+      }else{
+        const row=(n,cls)=>`<div class="crow">${Array.from({length:n},(_,i)=>`<span class="cell ${cls}${i>=lo?' extra':''}">${o}</span>`).join('')}</div>`;
+        bar=`<div class="cmp" style="--n:${hi}"><span class="who">Jean</span>${row(a,'a')}<span class="who">${esc(other)}</span>${row(b,'b')}`
+          +`<span></span><div class="crow"><span class="diffbr" style="grid-column:${lo+1} / span ${ans}">?</span></div></div>`;
+      }
       a=hi;b=lo;
     }else if(mode==='grp'){
       /* kelompok sama besar (awal perkalian): g kelompok, masing-masing n */
-      const g=2+rnd(4),n=2+rnd(Math.max(1,Math.min(5,Math.floor(maxV/g))-1));
+      let g,n;
+      if(lv===0){g=2+rnd(4);n=2+rnd(Math.max(1,Math.floor(10/g)-1))}
+      else if(lv===1){g=3+rnd(3);n=4+rnd(7)}
+      else{g=6+rnd(5);n=6+rnd(5)}
       a=g;b=n;ans=g*n;
       const box=lang==='id'?[['piring','🍽️'],['kotak','📦'],['keranjang','🧺']]:[['plates','🍽️'],['boxes','📦'],['baskets','🧺']];
       const [bx,be]=box[rnd(box.length)];
       story=lang==='id'?`Ada ${g} ${bx} ${be}. Tiap ${bx} isinya ${n} ${o}. Berapa ${o} semuanya?`
                        :`There are ${g} ${bx} ${be}. Each has ${n} ${o}. How many ${o} in all?`;
-      bar=`<div class="barmodel"><div class="groups">${Array.from({length:g},()=>`<div class="gbox"><div class="gobjs">${Array.from({length:n},()=>`<span>${o}</span>`).join('')}</div><b>${n}</b></div>`).join('')}</div>`
+      bar=`<div class="barmodel"><div class="groups">${Array.from({length:g},()=>`<div class="gbox"><div class="gobjs">${lv?`<span>${o}</span>`:`<span>${o}</span>`.repeat(n)}</div><b>${n}</b></div>`).join('')}</div>`
         +`<div class="bartitle">${lang==='id'?'semua = ?':'all = ?'}</div></div>`;
     }else{
-      a=2+rnd(Math.min(8,maxV-1));b=1+rnd(a-1);ans=a-b;
+      a=lo_+rnd(maxV-lo_+1);b=1+rnd(a-1);ans=a-b;
       story=lang==='id'?`Jean punya ${a} ${o}, lalu ${b} diberikan. Berapa sisanya?`
                        :`Jean has ${a} ${o}, then gives away ${b}. How many left?`;
       bar=`<div class="barmodel"><div class="bartitle">${(lang==='id'?'semua = ':'all = ')+a}</div>`
-        +`<div class="bmrow"><div class="cells">${cells(a-b,'a',o)}${cells(b,'gone',o)}</div></div>`
+        +(lv?`<div class="pbar">${seg(a-b,'a','?')}${seg(b,'gone',b)}</div>`
+            :`<div class="bmrow"><div class="cells">${cells(a-b,'a',o)}${cells(b,'gone',o)}</div></div>`)
         +`<div class="seglabels"><span style="color:#1fb589">${lang==='id'?'sisa = ?':'left = ?'}</span><span style="color:#b7b0c9">− ${b}</span></div></div>`;
     }
     const prompt=`<div class="story">${story}</div>${bar}`;
-    const opts=nearNums(ans,0,maxV,Math.min(4,maxV));
     quizRound({hearLabel:(lang==='id'?'Baca soal':'Read it'),hearFn:()=>say(story),autoHear:true,micValue:ans,
-      promptHTML:prompt,options:opts.map(v=>({val:v,html:v})),correct:ans,
+      promptHTML:prompt,options:nearNums(ans,0,maxV,4).map(v=>({val:v,html:v})),correct:ans,
       rightText:()=>mode==='add'?`${a} + ${b} = ${ans}`
         :mode==='grp'?`${Array(a).fill(b).join(' + ')} = ${ans}  (${a} × ${b})`
         :`${a} − ${b} = ${ans}`,
@@ -1292,17 +1331,17 @@ function runSoal(mode){
 
 /* ---------- ACTIVITY: Memory ---------- */
 function runMemory(){
-  const pairs=prefs.memPairs||6;const theme=prefs.memTheme||'hewan';
+  const pairs=byLv([3,6,10]);const theme=prefs.memTheme||'hewan';
   $('screen').innerHTML=`
     <div id="settings" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      <select id="mpairs" aria-label="Pasangan">${[3,6,8].map(v=>`<option value="${v}" ${v===pairs?'selected':''}>${v} ${L('pasang','pairs')}</option>`).join('')}</select>
+      ${lv3HTML()}
       <select id="mtheme" aria-label="Tema">${Object.keys(MEM_THEMES).map(k=>`<option value="${k}" ${k===theme?'selected':''}>${tx(MEM_NAMES[k])}</option>`).join('')}</select>
     </div>
     ${buddyHTML(hostOf('memory'),L('Buka dua kartu yang sama. Temukan semua pasangannya!','Turn over two matching cards. Find all the pairs!'))}
     <section class="stage" id="stage"></section>
     <div class="stars" id="score"></div>`;
   wireBuddy();
-  $('mpairs').onchange=e=>{prefs.memPairs=+e.target.value;save();runMemory()};
+  wireLv3();
   $('mtheme').onchange=e=>{prefs.memTheme=e.target.value;save();runMemory()};
   const syms=shuffle(MEM_THEMES[theme]).slice(0,pairs);
   const cards=shuffle(syms.concat(syms));
@@ -1362,15 +1401,15 @@ const ALESSON=[
 function runAlgoRead(){
   let i=0;
   const show=()=>{
-    const p=ALESSON[i];let done=false,tried=false;
+    const p=ALESSON[i],NS=byLv([2,3,4]);let done=false,tried=false;
     $('footHint').textContent=L('Kita baca bareng dulu, lalu pikirkan jawabannya ya.','Let’s read together first, then think about the answer.');
-    $('stage').innerHTML=`<div class="alesson"><span class="dots">${L('Cerita','Story')} ${i+1} / ${ALESSON.length}</span>
+    $('stage').innerHTML=`<div class="alesson"><span class="dots">${L('Cerita','Story')} ${i+1} / ${NS}</span>
       <img class="who" src="${charSrc(p.c,'berpikir')}" alt="${CNAME[p.c]}"><h3>${tx(p.t)}</h3>
       <p class="read">${tx(p.r)}</p><button class="big go" id="hear">🔊 ${L('Bacakan','Read to me')}</button>
       <p class="ask">🤔 ${tx(p.q)}</p>${p.o.map((o,j)=>`<button class="opt" data-j="${j}">${tx(o)}</button>`).join('')}
-      <p class="why" id="why"></p><button class="big go" id="nx" hidden>${i<ALESSON.length-1?L('Cerita berikutnya ▶','Next story ▶'):L('Ayo latihan ▶','Let’s practise ▶')}</button></div>`;
+      <p class="why" id="why"></p><button class="big go" id="nx" hidden>${i<NS-1?L('Cerita berikutnya ▶','Next story ▶'):L('Ayo latihan ▶','Let’s practise ▶')}</button></div>`;
     $('hear').onclick=()=>say(tx(p.r)+' '+tx(p.q));
-    $('nx').onclick=()=>{if(i<ALESSON.length-1){i++;show();document.querySelector('main').scrollTop=0}else runAlgo('walk')};
+    $('nx').onclick=()=>{if(i<NS-1){i++;show();document.querySelector('main').scrollTop=0}else runAlgo('walk')};
     document.querySelectorAll('.alesson .opt').forEach(b=>b.onclick=()=>{
       if(done)return;const im=document.querySelector('.alesson .who');
       if(+b.dataset.j===p.a){done=true;b.classList.add('right');im.src=charSrc(p.c,'merayakan');if(!tried)ok++;celebrate();addStar();drawScore();
@@ -1389,9 +1428,9 @@ function runAlgo(mode){
   nextRound=()=>{
     let s,g,rocks,sol;
     do{s=rnd(N*N);g=rnd(N*N);rocks=new Set();
-      if(mode!=='walk')while(rocks.size<(mode==='rock'?6:3)){const r=rnd(N*N);if(r!==s&&r!==g)rocks.add(r)}
+      if(mode!=='walk')while(rocks.size<(mode==='rock'?byLv([3,5,7]):byLv([1,3,5]))){const r=rnd(N*N);if(r!==s&&r!==g)rocks.add(r)}
       sol=s===g?null:solve(s,g,rocks);
-    }while(!sol||sol.length<3||sol.length>(mode==='walk'?6:9));
+    }while(!sol||sol.length<byLv([2,4,6])||sol.length>byLv([4,6,10]));
     let prog=[],busy=false,missed=false,pos=s;
     if(mode==='bug'){prog=sol.slice();const i=rnd(prog.length),o=Object.keys(ADIR).filter(k=>k!==prog[i]);prog[i]=o[rnd(3)]}
     const hint={walk:L('Susun panahnya supaya aku sampai ke bintang, lalu tekan Jalankan!','Line up the arrows so I reach the star, then press Run!'),
@@ -1444,21 +1483,21 @@ function clockSVG(h,m){
   const nums=Array.from({length:12},(_,i)=>{const n=i+1,a=n*30*P;return `<text x="${(50+34*Math.sin(a)).toFixed(2)}" y="${(50-34*Math.cos(a)+3.6).toFixed(2)}">${n}</text>`}).join('');
   return `<svg class="aclock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" class="face"/>${ticks}${nums}<line x1="50" y1="50" x2="50" y2="28" class="hh" transform="rotate(${ha} 50 50)"/><line x1="50" y1="50" x2="50" y2="12" class="mh" transform="rotate(${ma} 50 50)"/><circle cx="50" cy="50" r="3.4" class="pin"/></svg>`;
 }
-const timeText=(h,m)=>`${h}:${m?'30':'00'}`;
+const timeText=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
 /* Indonesian half hours count toward the next hour: 7:30 = "setengah delapan" */
-const timeSay=(h,m)=>lang==='id'?(m?`setengah ${idWord(h%12+1)}`:`jam ${idWord(h)}`):(m?`half past ${enWord(h)}`:`${enWord(h)} o'clock`);
+const timeSay=(h,m)=>{const nx=h%12+1;
+  if(lang==='id')return m===30?`setengah ${idWord(nx)}`:m===15?`jam ${idWord(h)} lewat lima belas`:m===45?`jam ${idWord(nx)} kurang lima belas`:`jam ${idWord(h)}`;
+  return m===30?`half past ${enWord(h)}`:m===15?`quarter past ${enWord(h)}`:m===45?`quarter to ${enWord(nx)}`:`${enWord(h)} o'clock`};
 function runJam(mode){
   mode=mode||prefs.jamMode||'read';prefs.jamMode=mode;save();
-  const lvl=prefs.jamLvl||'h',step=lvl==='h'?60:30;
-  renderShell({tabs:[{k:'read',label:'🕐 '+L('Baca jam','Read')},{k:'set',label:'🖐️ '+L('Atur jam','Set')}],active:mode,onPick:runJam,
-    settings:levels('jlvl',[['h',L('jam tepat','o’clock')],['hh',L('jam tepat & setengah','o’clock & half past')]],lvl,1)});
-  wireLevels('jlvl',[['h',''],['hh','']],1,v=>{prefs.jamLvl=v;save();runJam(mode)});
-  const pickT=()=>({h:1+rnd(12),m:lvl==='h'?0:(Math.random()<.5?0:30)});
+  const mins=byLv([[0],[0,30],[0,15,30,45]]),step=byLv([60,30,15]);
+  renderShell({tabs:[{k:'read',label:'🕐 '+L('Baca jam','Read')},{k:'set',label:'🖐️ '+L('Atur jam','Set')}],active:mode,onPick:runJam});
+  const pickT=()=>({h:1+rnd(12),m:mins[rnd(mins.length)]});
   const key=t=>t.h*100+t.m;
   if(mode==='read'){
     nextRound=()=>{
       const t=pickT(),set=new Map([[key(t),t]]);
-      const cand=[lvl==='h'?{h:(t.h+5)%12+1,m:0}:{h:t.h,m:30-t.m},{h:t.h%12+1,m:t.m},{h:(t.h+10)%12+1,m:t.m}];
+      const cand=[{h:t.h,m:mins[(mins.indexOf(t.m)+1)%mins.length]},{h:t.h%12+1,m:t.m},{h:(t.h+10)%12+1,m:t.m}];
       cand.forEach(c=>{if(set.size<4)set.set(key(c),c)});
       while(set.size<4){const c=pickT();set.set(key(c),c)}
       quizRound({hearLabel:L('Jam berapa?','What time?'),hearFn:()=>say(L('Jam berapa?','What time is it?')),autoHear:true,
@@ -1469,7 +1508,7 @@ function runJam(mode){
   }else{
     nextRound=()=>{
       const t=pickT(),target=(t.h%12)*60+t.m;
-      let cur=rnd(12)*60+(lvl==='h'?0:rnd(2)*30);if(cur===target)cur=(cur+step*3)%720;
+      let cur=rnd(12)*60+mins[rnd(mins.length)];if(cur===target)cur=(cur+step*3)%720;
       let tried=false,done=false;
       $('stage').innerHTML=`<div class="tbig">${timeText(t.h,t.m)}</div><div class="word">${timeSay(t.h,t.m)}</div><div id="clk"></div>
         <div class="row center"><button class="big" id="bk" aria-label="${L('Mundur','Back')}">⟲</button><button class="big" id="fw" aria-label="${L('Maju','Forward')}">⟳</button><button class="big go" id="hear">🔊</button><button class="big yes" id="chk">✔ ${L('Cek','Check')}</button></div><div class="word" id="w"></div>`;
@@ -1493,10 +1532,8 @@ function runJam(mode){
 const blocksHTML=(t,o)=>`<div class="b10">${Array.from({length:t},()=>`<span class="rod">${'<i></i>'.repeat(10)}</span>`).join('')}${o?`<span class="ones">${'<i></i>'.repeat(o)}</span>`:''}${!t&&!o?`<span class="hint">${L('Kosong','Empty')}</span>`:''}</div>`;
 function runNilai(mode){
   mode=mode||prefs.nilaiMode||'show';prefs.nilaiMode=mode;save();
-  const maxV=prefs.nilaiMax||50;
-  renderShell({tabs:[{k:'show',label:'🔢 '+L('Berapa?','How many?')},{k:'build',label:'🧱 '+L('Susun','Build')},{k:'split',label:'✂️ '+L('Urai','Split')}],active:mode,onPick:runNilai,
-    settings:levels('nmax',[20,50,99].map(v=>[v,L('sampai','up to')+' '+v]),maxV,2)});
-  wireLevels('nmax',[20,50,99].map(v=>[v,'']),2,v=>{prefs.nilaiMax=v;save();runNilai(mode)});
+  const maxV=byLv([20,50,99]);
+  renderShell({tabs:[{k:'show',label:'🔢 '+L('Berapa?','How many?')},{k:'build',label:'🧱 '+L('Susun','Build')},{k:'split',label:'✂️ '+L('Urai','Split')}],active:mode,onPick:runNilai});
   const pickN=()=>11+rnd(maxV-10);
   const tw=(t,o)=>L(`${t} puluhan + ${o} satuan`,`${t} tens + ${o} ones`);
   const hint=L('Satu batang biru = 10. Satu kotak kuning = 1.','One blue rod = 10. One yellow cube = 1.');
@@ -1546,7 +1583,7 @@ function runBaca(mode){
   mode=mode||prefs.bacaMode||'syl';prefs.bacaMode=mode;save();
   const ID=lang==='id';
   renderShell({tabs:[{k:'syl',label:ID?'🔤 Suku kata':'🔤 First sound'},{k:'build',label:'🧩 '+L('Rangkai','Build')},{k:'read',label:'📖 '+L('Baca','Read')}],active:mode,onPick:runBaca});
-  const W=readWords();
+  const all_=readWords(),W=ID?byLv([all_.slice(0,8),all_.filter(w=>w.parts.length===2),all_]):all_.slice(0,byLv([6,11,16]));
   if(mode==='syl'){
     nextRound=()=>{
       if(ID){
@@ -1606,7 +1643,7 @@ function runUkur(mode){
   const COLS=['#ff8a5c','#5b95ff','#1fc29a','#b57cff','#ffb400'];
   if(mode==='long'){
     nextRound=()=>{
-      const lens=shuffle([2,3,4,5,6,7,8,9,10]).slice(0,3),cols=shuffle(COLS),longest=Math.random()<.5;
+      const lens=shuffle([2,3,4,5,6,7,8,9,10]).slice(0,byLv([2,3,5])),cols=shuffle(COLS),longest=Math.random()<.5;
       const target=longest?Math.max(...lens):Math.min(...lens);
       const q=longest?L('Mana yang paling panjang?','Which is the longest?'):L('Mana yang paling pendek?','Which is the shortest?');
       quizRound({hearLabel:T('listen'),hearFn:()=>say(q),autoHear:true,pickClass:'bars',promptHTML:`<div class="story">${q}</div>`,
@@ -1615,7 +1652,7 @@ function runUkur(mode){
     };
   }else if(mode==='heavy'){
     nextRound=()=>{
-      const [hv,lt]=HEAVY[rnd(HEAVY.length)],askHeavy=Math.random()<.6,target=askHeavy?hv:lt;
+      const [hv,lt]=HEAVY[rnd(byLv([4,7,HEAVY.length]))],askHeavy=Math.random()<.6,target=askHeavy?hv:lt;
       const q=askHeavy?L('Mana yang lebih berat?','Which is heavier?'):L('Mana yang lebih ringan?','Which is lighter?');
       quizRound({hearLabel:T('listen'),hearFn:()=>say(q),autoHear:true,pickClass:'two',promptHTML:`<div class="story">${q}</div>`,
         options:shuffle([hv,lt]).map(x=>({val:x,html:`<span class="wem">${x}</span>`})),correct:target,
@@ -1624,7 +1661,7 @@ function runUkur(mode){
     };
   }else{
     nextRound=()=>{
-      const n=2+rnd(7),col=COLS[rnd(COLS.length)];
+      const n=byLv([2+rnd(4),4+rnd(5),6+rnd(5)]),col=COLS[rnd(COLS.length)];
       quizRound({hearLabel:T('listen'),hearFn:()=>say(L('Panjangnya berapa klip?','How many clips long?')),autoHear:true,micValue:n,
         promptHTML:`<div class="mgrid"><span class="lbar" style="grid-column:1 / span ${n};background:${col}"></span>${'<span class="clip">📎</span>'.repeat(n)}</div>`,
         options:nearNums(n,1,10,4).map(v=>({val:v,html:v})),correct:n,rightText:()=>L(`${n} klip`,`${n} clips`),
@@ -1640,7 +1677,7 @@ function runData(mode){
   mode=mode||prefs.dataMode||'count';prefs.dataMode=mode;save();
   renderShell({tabs:[{k:'count',label:'🔢 '+L('Hitung','Count')},{k:'chart',label:'📊 '+L('Baca grafik','Read chart')}],active:mode,onPick:runData});
   /* 3–4 kinds with different counts, so "most" and "least" always have one answer */
-  const makeData=()=>{const kinds=shuffle(FRUITS).slice(0,3+rnd(2)),counts=shuffle([1,2,3,4,5,6]).slice(0,kinds.length);return kinds.map((k,i)=>({k,n:counts[i]}))};
+  const top=byLv([6,10,15]),makeData=()=>{const kinds=shuffle(FRUITS).slice(0,byLv([3,4,5])),counts=shuffle(Array.from({length:top},(_,i)=>i+1)).slice(0,kinds.length);return kinds.map((k,i)=>({k,n:counts[i]}))};
   const chart=d=>`<div class="pchart">${d.map(r=>`<span class="pk">${r.k}</span><span class="prow">${`<i>${r.k}</i>`.repeat(r.n)}</span>`).join('')}</div>`;
   if(mode==='count'){
     nextRound=()=>{
@@ -1648,7 +1685,7 @@ function runData(mode){
       const q=L(`Ada berapa ${pick.k}?`,`How many ${pick.k}?`);
       quizRound({hearLabel:T('listen'),hearFn:()=>say(q),autoHear:true,micValue:pick.n,
         promptHTML:`<div class="story">${q}</div><div class="objs">${all.map(x=>`<span>${x}</span>`).join('')}</div>`,
-        options:nearNums(pick.n,1,8,4).map(v=>({val:v,html:v})),correct:pick.n,rightText:()=>`${pick.n} ${pick.k}`,
+        options:nearNums(pick.n,1,top,4).map(v=>({val:v,html:v})),correct:pick.n,rightText:()=>`${pick.n} ${pick.k}`,
         hint:L('Cari dan hitung satu jenis saja. Bisa sambil ditunjuk.','Find and count just one kind. Point as you count.')});
     };
   }else{
@@ -1660,10 +1697,10 @@ function runData(mode){
         opts=d.map(x=>({val:x.k,html:`<span class="wem sm">${x.k}</span>`}));correct=r.k;rt=`${r.k} = ${r.n}`;
       }else if(type===2){
         const r=d[rnd(d.length)];q=L(`Ada berapa ${r.k}?`,`How many ${r.k}?`);
-        opts=nearNums(r.n,1,8,4).map(v=>({val:v,html:v}));correct=r.n;rt=`${r.k} = ${r.n}`;
+        opts=nearNums(r.n,1,top,4).map(v=>({val:v,html:v}));correct=r.n;rt=`${r.k} = ${r.n}`;
       }else{
         const [a,b]=[by[0],by[by.length-1]],diff=a.n-b.n;q=L(`Berapa lebih banyak ${a.k} daripada ${b.k}?`,`How many more ${a.k} than ${b.k}?`);
-        opts=nearNums(diff,0,8,4).map(v=>({val:v,html:v}));correct=diff;rt=`${a.n} − ${b.n} = ${diff}`;
+        opts=nearNums(diff,0,top,4).map(v=>({val:v,html:v}));correct=diff;rt=`${a.n} − ${b.n} = ${diff}`;
       }
       quizRound({hearLabel:T('listen'),hearFn:()=>say(q),autoHear:true,promptHTML:`<div class="story">${q}</div>${chart(d)}`,options:opts,correct,rightText:()=>rt,
         hint:L('Satu gambar = satu buah. Baris paling panjang = paling banyak.','One picture = one fruit. The longest row has the most.')});
@@ -1683,13 +1720,13 @@ function runUang(mode){
   const sayRp=v=>say(`${v} rupiah`);
   if(mode==='know'){
     nextRound=()=>{
-      const m=MONEY[rnd(MONEY.length)],opts=shuffle([m,...shuffle(MONEY.filter(x=>x!==m)).slice(0,3)]);
+      const MP=MONEY.slice(0,byLv([5,7,8])),m=MP[rnd(MP.length)],opts=shuffle([m,...shuffle(MP.filter(x=>x!==m)).slice(0,3)]);
       quizRound({hearLabel:T('hearmore'),hearFn:()=>sayRp(m.v),autoHear:true,options:opts.map(x=>({val:x.v,html:moneyHTML(x)})),correct:m.v,
         rightText:()=>rp(m.v),hint:L('Dengar nilainya, lalu ketuk uang yang benar.','Listen to the amount, then tap the right money.')});
     };
   }else if(mode==='count'){
     nextRound=()=>{
-      const pool=MONEY.filter(m=>m.v>=500&&m.v<=5000),k=2+rnd(3),items=Array.from({length:k},()=>pool[rnd(pool.length)]).sort((a,b)=>b.v-a.v);
+      const pool=MONEY.filter(m=>m.v>=500&&m.v<=byLv([2000,5000,20000])),k=byLv([2,3,4+rnd(2)]),items=Array.from({length:k},()=>pool[rnd(pool.length)]).sort((a,b)=>b.v-a.v);
       const total=items.reduce((s,m)=>s+m.v,0),set=new Set([total]);
       [500,1000,-500,-1000,2000].forEach(d=>{if(set.size<4&&total+d>0)set.add(total+d)});
       quizRound({hearLabel:T('listen'),hearFn:()=>say(L('Semuanya berapa rupiah?','How much money in all?')),autoHear:true,pickClass:'wide',
@@ -1699,8 +1736,8 @@ function runUang(mode){
     };
   }else{
     nextRound=()=>{
-      const [em,nm]=SHOP[rnd(SHOP.length)],name=tx(nm),price=[500,1000,1500,2000,2500,3000,3500,4000,5000,6000,7000][rnd(11)];
-      const wal=MONEY.filter(m=>[500,1000,2000,5000].includes(m.v));let paid=[],tried=false,done=false;
+      const [em,nm]=SHOP[rnd(SHOP.length)],name=tx(nm),prices=byLv([[500,1000,1500,2000,2500],[3000,3500,4000,5000,6000,7000],[8500,11500,12500,14000,16500,18000,19500]]),price=prices[rnd(prices.length)];
+      const wal=MONEY.filter(m=>byLv([[500,1000,2000],[500,1000,2000,5000],[500,1000,2000,5000,10000]]).includes(m.v));let paid=[],tried=false,done=false;
       $('stage').innerHTML=`<div class="shopitem"><span class="wem">${em}</span><span class="tag2">${rp(price)}</span></div>
         <div class="tray" id="tr"></div><div class="word" id="sum"></div>
         <div class="wallet">${wal.map((m,i)=>`<button class="mbtn" data-i="${i}">${moneyHTML(m)}</button>`).join('')}</div>
@@ -1732,7 +1769,7 @@ const VOCAB={
 const VCAT={animals:['Hewan','Animals'],body:['Tubuh','Body'],food:['Makanan','Food'],things:['Benda','Things']};
 function runKata(mode){
   mode=mode||prefs.kataMode||'listen';prefs.kataMode=mode;save();
-  const cat=VOCAB[prefs.kataCat]?prefs.kataCat:'animals',list=VOCAB[cat];
+  const cat=VOCAB[prefs.kataCat]?prefs.kataCat:'animals',list=VOCAB[cat].slice(0,byLv([5,7,99]));
   renderShell({tabs:[{k:'listen',label:'👂 '+L('Dengar','Listen')},{k:'read',label:'🔤 '+L('Baca','Read')},{k:'card',label:'🎴 '+L('Kartu','Cards')}],active:mode,onPick:runKata,
     settings:`<select id="kcat" aria-label="Kategori">${Object.keys(VOCAB).map(k=>`<option value="${k}" ${k===cat?'selected':''}>${tx(VCAT[k])}</option>`).join('')}</select>`});
   $('kcat').onchange=e=>{prefs.kataCat=e.target.value;save();runKata(mode)};
@@ -1788,7 +1825,7 @@ function runRasa(mode){
     nextRound=()=>{
       const c=CAST[rnd(4)],p=PK[rnd(4)];
       quizRound({hearLabel:T('listen'),hearFn:()=>say(L(`Bagaimana perasaan ${CNAME[c]}?`,`How does ${CNAME[c]} feel?`)),autoHear:true,pickClass:'wide',
-        promptHTML:`<img class="fbig" src="${charSrc(c,p)}" alt="${CNAME[c]}">`,options:shuffle(PK).map(x=>({val:x,html:`<span class="tw">${fl(x)}</span>`})),correct:p,
+        promptHTML:`<img class="fbig" src="${charSrc(c,p)}" alt="${CNAME[c]}">`,options:trimOpts(PK,x=>x===p,byLv([2,3,4])).map(x=>({val:x,html:`<span class="tw">${fl(x)}</span>`})),correct:p,
         rightText:()=>tx(FEELTIP[p]),speakRight:()=>say(tx(FEELTIP[p])),
         hint:L('Lihat wajah dan badannya. Dia merasa apa?','Look at the face and body. How do they feel?')});
     };
@@ -1797,7 +1834,7 @@ function runRasa(mode){
       const c=CAST[rnd(4)],s=SCEN[rnd(SCEN.length)],text=(lang==='id'?s[1]:s[2]).replace('{c}',CNAME[c]);
       const q=L(`Bagaimana perasaan ${CNAME[c]}?`,`How does ${CNAME[c]} feel?`);
       quizRound({hearLabel:T('listen'),hearFn:()=>say(text+' '+q),autoHear:true,promptHTML:`<div class="story">${text}<br>${q}</div>`,
-        options:shuffle(PK).map(x=>({val:x,html:`<img class="fimg" src="${charSrc(c,x)}" alt="${tx(FEEL[x])}">`})),correct:s[0],
+        options:trimOpts(PK,x=>x===s[0],byLv([2,3,4])).map(x=>({val:x,html:`<img class="fimg" src="${charSrc(c,x)}" alt="${tx(FEEL[x])}">`})),correct:s[0],
         rightText:()=>`${fl(s[0])} · ${tx(FEELTIP[s[0]])}`,speakRight:()=>say(tx(FEEL[s[0]])+'. '+tx(FEELTIP[s[0]])),
         hint:L('Dengar ceritanya, lalu ketuk wajah yang cocok.','Listen to the story, then tap the matching face.')});
     };
@@ -1924,7 +1961,7 @@ function runOtak(mode){
   HOST.otak=OHOST[mode];preloadChar(HOST.otak);
   clearInterval(runOtak.t);
   renderShell({tabs:[['pola','🔷','Pola','Patterns'],['logika','🐱','Logika','Logic'],['ruang','🧩','Bentuk','Shapes'],['angka','🔢','Angka','Numbers'],['memori','💭','Memori','Memory']].map(x=>({k:x[0],label:x[1]+' '+L(x[2],x[3])})),active:mode,onPick:runOtak});
-  const set=shuffle(OSET[mode]).slice(0,mode==='logika'?10:6);let i=0,first=0,gen=0;
+  const set=shuffle(OSET[mode]).slice(0,byLv(mode==='logika'?[6,10,15]:[4,6,10]));let i=0,first=0,gen=0;
   const ask=()=>{
     const my=++gen;clearInterval(runOtak.t);stopMic();
     if(i>=set.length){
@@ -1937,7 +1974,7 @@ function runOtak(mode){
     const me=()=>{ask()};nextRound=me;
     const head=`<span class="n">${L('Soal','Question')} ${i+1} / ${set.length}</span>`;
     const round=()=>{
-      const opts=shuffle(q.o.map((o,j)=>({val:j,html:tx(o)})));
+      const opts=trimOpts(q.o.map((o,j)=>({val:j,html:tx(o)})),x=>x.val===0,byLv([2,3,9]));
       quizRound({prob,pickClass:'otak',options:opts,correct:0,autoHear:true,
         hearFn:()=>say(tx(q.t)),hint:L('Pikirkan pelan-pelan, tidak perlu buru-buru.','Take your time, there’s no rush.'),
         promptHTML:`<div class="oq">${head}<img class="kpic" src="${PIC[q.img||mode]}" alt="">${q.v?`<div class="vis">${q.v}</div>`:''}<div class="txt">${tx(q.t)}</div></div>`,
@@ -1946,7 +1983,7 @@ function runOtak(mode){
     if(!q.look){round();return}
     $('footHint').textContent=L('Siap? Lihat baik-baik, lalu aku tutup ya.','Ready? Look closely, then I’ll hide it.');
     $('stage').innerHTML=`<div class="oq">${head}<button class="big go" id="peek">👀 ${L('Aku siap','I’m ready')}</button></div>`;
-    $('peek').onclick=()=>{let left=q.show;
+    $('peek').onclick=()=>{let left=Math.max(2,q.show+byLv([2,0,-1]));
       const paint=()=>{$('stage').innerHTML=`<div class="oq">${head}<div class="vis" style="white-space:pre-wrap">${q.look}</div><div class="txt">${left}</div></div>`};
       paint();
       runOtak.t=setInterval(()=>{
@@ -2005,13 +2042,13 @@ function runPutri(){
   };
   const page=(d,i,st)=>{
     const z=PZH[d.k],last=i===d.p.length,cls=sl==='zh'?' zh':'';
-    st=st||{done:false,bad:new Set(),order:shuffle([0,1,2])};
+    st=st||{done:false,bad:new Set(),order:trimOpts([0,1,2],x=>x===0,byLv([2,3,3]))};
     if(!st.seen){st.seen=true;document.querySelector('main').scrollTop=0}
     const head=`${sw()}<span class="dots">${plain(d.n,z.n)} · ${last?L('Pertanyaan','Question'):L('Halaman','Page')+' '+(i+1)+' / '+d.p.length}</span><img class="who pri" src="${PIC[d.k]}" alt=""><h3 class="${cls}">${txt(d.t,z.t)}</h3>`;
     if(!last){
       $('footHint').textContent=L('Baca pelan-pelan, atau tekan Bacakan.','Read slowly, or tap Read to me.');
       $('stage').innerHTML=`<div class="alesson">${head}<p class="read${cls}">${txt(d.p[i],z.p[i])}</p>
-        <button class="big go" id="hear">🔊 ${L('Bacakan','Read to me')}</button>
+        <button class="big go" id="hear" ${LV()===2?'hidden':''}>🔊 ${L('Bacakan','Read to me')}</button>
         <button class="big go" id="nx">${i<d.p.length-1?L('Lanjut ▶','Next ▶'):L('Ke pertanyaan ▶','To the question ▶')}</button>
         <button class="opt" id="pv" style="text-align:center">◀ ${i?L('Halaman sebelumnya','Previous page'):L('Pilih putri lain','Pick another princess')}</button></div>`;
       wire(()=>page(d,i,st));
@@ -2052,7 +2089,7 @@ function runKorea(mode){
   if(mode==='dengar'){
     let last=null;
     nextRound=()=>{
-      let set=shuffle(KW).slice(0,4);if(set[0]===last)set=shuffle(KW).slice(0,4);
+      const P=KW.slice(0,byLv([8,14,20])),n=byLv([2,3,4]);let set=shuffle(P).slice(0,n);if(set[0]===last)set=shuffle(P).slice(0,n);
       const w=last=set[0];
       quizRound({pickClass:'',hearLabel:T('listen'),hearFn:()=>sayKo(w[1]),autoHear:true,
         promptHTML:`<div class="kw">${w[1]}<small>${w[2]}</small></div>`,
@@ -2066,8 +2103,8 @@ function runKorea(mode){
   const tile=(big,say_,ro,mean,cls)=>`<button class="ktile ${cls||''}" data-s="${say_}"><b>${big}</b><i>${ro}</i>${mean?`<span>${mean}</span>`:''}</button>`;
   const grp=(t,h)=>`<h3 class="kh">${t}</h3><div class="kgrid${mode==='hangul'?' small':''}">${h}</div>`;
   $('stage').innerHTML=mode==='hangul'
-    ?grp(L('Huruf vokal','Vowels'),KV.map(x=>tile(x[0],x[1],x[2])).join(''))+grp(L('Huruf konsonan (+ a)','Consonants (+ a)'),KC.map(x=>tile(x[0],x[1],x[2])).join(''))
-    :`<div class="kgrid">${(mode==='kata'?KW:KS).map(x=>tile(x[0]+' '+x[1],x[1],x[2],L(x[3],x[4]))).join('')}</div>`;
+    ?grp(L('Huruf vokal','Vowels'),KV.map(x=>tile(x[0],x[1],x[2])).join(''))+(LV()?grp(L('Huruf konsonan (+ a)','Consonants (+ a)'),KC.slice(0,byLv([0,7,14])).map(x=>tile(x[0],x[1],x[2])).join('')):'')
+    :`<div class="kgrid">${(mode==='kata'?KW.slice(0,byLv([8,14,20])):KS.slice(0,byLv([4,7,10]))).map(x=>tile(x[0]+' '+x[1],x[1],x[2],L(x[3],x[4]))).join('')}</div>`;
   $('footHint').textContent=L('Ketuk kartunya, dengarkan, lalu tirukan ya.','Tap a card, listen, then say it too.');
   document.querySelectorAll('.ktile').forEach(b=>b.onclick=()=>{sfx('tap');hop(b);sayKo(b.dataset.s)});
 }
@@ -2144,7 +2181,7 @@ function runLafal(mode){
         L('Mandarin punya 4 nada. Beda nada, beda arti: mā itu mama, mǎ itu kuda.','Mandarin has 4 tones. A new tone is a new meaning: mā is mom, mǎ is horse.'));
       document.querySelectorAll('.phw').forEach(b=>b.onclick=()=>{gen++;sfx('tap');hop(b);speak(b.dataset.s)});
     }else if(mode==='gabung'){
-      const G=D().gabung,w=G[gi%G.length];
+      const G=D().gabung.slice(0,byLv([4,7,99])),w=G[gi%G.length];
       paint(`<span class="dots">${gi%G.length+1} / ${G.length}</span><div class="wem big2">${w[0]}</div>
         <div class="phparts">${w[1].map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('<em>+</em>')}</div>
         <div class="phfull">${w[3]}<small>${w[2]}</small></div>
@@ -2172,8 +2209,8 @@ function runLafal(mode){
         lg==='id'?L('Dua huruf bisa jadi satu bunyi. “é” seperti bebek, “e” seperti emas.','Two letters can make one sound. “é” as in bebek, “e” as in emas.'):L('Dua huruf bisa jadi satu bunyi. Ketuk dan tirukan.','Two letters can make one sound. Tap and copy.'));
       document.querySelectorAll('.phs,.phw').forEach(b=>b.onclick=()=>{gen++;sfx('tap');hop(b);speak(b.dataset.s)});
     }else if(mode==='gabung'){
-      const w=D().gabung[gi%D().gabung.length],full=w[1].join('');
-      paint(`<span class="dots">${gi%D().gabung.length+1} / ${D().gabung.length}</span><div class="wem big2">${w[0]}</div>
+      const G=D().gabung.slice(0,byLv([4,8,99])),w=G[gi%G.length],full=w[1].join('');
+      paint(`<span class="dots">${gi%G.length+1} / ${G.length}</span><div class="wem big2">${w[0]}</div>
         <div class="phparts">${w[1].map((p,i)=>`<button data-i="${i}">${p}</button>`).join('<em>+</em>')}</div>
         <div class="phfull">${full}</div>
         <button class="big go" id="blend">▶ ${L('Gabungkan','Blend it')}</button>
@@ -2187,7 +2224,7 @@ function runLafal(mode){
         step()};
       $('nx').onclick=()=>{gi++;sfx('tap');draw()};
     }else{
-      const W=PRON[lg],w=W[ui%W.length],parts=w[1],full=parts.join('');
+      const W=PRON[lg].slice(0,byLv([4,8,12])),w=W[ui%W.length],parts=w[1],full=parts.join('');
       let done=false,tried=false;
       paint(`<span class="dots">${ui%W.length+1} / ${W.length}</span><div class="wem big2">${w[0]}</div>
         <div class="phparts">${parts.map((p,i)=>`<button data-i="${i}">${p}${lg==='zh'?`<small>${w[2][i]}</small>`:''}</button>`).join('')}</div>
@@ -2380,7 +2417,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v25</p>`;
+    <p class="ver">Learn With Jean · v26</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('album').onclick=openAlbum;
   $('mascot').onclick=()=>{
