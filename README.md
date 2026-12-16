@@ -33,6 +33,13 @@ Empat teman memandu anak: **Kiko** (anjing shiba), **Mochi** (lobak detektif), *
 
 Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 ekspresi per karakter: senang, berpikir, sedih, merayakan), `ui/` (ikon), dan `bg.jpg` (latar sekolah sakura).
 
+## Hadiah & tantangan
+
+- 🪙 **Koin**: setiap bintang memberi 1 koin, dan setiap 10 bintang ada bonus 5 koin. Di beranda, buka **Koleksi stiker** lalu tukar 10 koin untuk membuka peti harta dan mendapat stiker baru (30 stiker).
+- 🔒 **Level bertahap**: level yang lebih sulit (rentang angka, "sampai 20", jam setengah, dan lain-lain) terbuka setiap 15 bintang di aktivitas itu. Level yang pernah dipilih tetap terbuka.
+- ❤️ **Nyawa**: Latihan Cepat punya 3 nyawa; kalau habis, permainan selesai dan bisa diulang.
+- 💡 **Petunjuk**: di soal pilihan ganda, ketuk lampu; karakter berpikir lalu menghapus jawaban yang salah sampai tersisa dua pilihan (sekali per soal).
+
 ## Suara
 
 Kalimat tetap dalam bahasa Inggris (angka, huruf, kosakata, jam, uang, instruksi, pujian, dan lain-lain) diputar dari **rekaman suara Noelle** di `assets/audio/en/` (±720 file kecil, ±11 KB per file). Saat aplikasi dibuka hanya `manifest.json` yang diunduh; setiap file baru diambil saat kalimatnya pertama kali diucapkan. Kalimat acak (misalnya soal cerita) dan bahasa Indonesia memakai suara perangkat, dengan suara Premium/Enhanced didahulukan.

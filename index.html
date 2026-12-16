@@ -302,11 +302,55 @@ svg.shape{width:84px;height:84px;display:block}
 .stars .pill.star b{color:var(--amber)}
 .stars .pill.ok b{color:var(--green)}
 .stars .pill.bad b{color:var(--coral)}
+.stars .pill.coin b{color:#d48a00}
+.stars .pill.coin .ico{width:1.7em;height:1.7em;margin:-4px -2px}
+/* coins + sticker book */
+.coinrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.coins{display:inline-flex;align-items:center;gap:6px;font-family:var(--disp);font-weight:800;font-size:20px;color:#c98200;background:#fff6d8;border-radius:999px;padding:2px 14px 2px 6px}
+.coins img{width:30px;height:30px;object-fit:contain}
+.chestbtn{min-height:46px;display:inline-flex;align-items:center;gap:6px;background:#fff6d8;box-shadow:0 4px 0 #ecd9a6;font-family:var(--disp);font-weight:700;font-size:16px;padding:0 14px 0 6px}
+.chestbtn img{width:40px;height:40px;object-fit:contain}
+.chestbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #ecd9a6}
+.album{position:relative;display:grid;gap:12px;background:#fff;border-radius:30px;padding:20px;width:min(560px,calc(100vw - 28px));max-height:90dvh;overflow:auto;box-shadow:0 12px 0 #e4d8ff;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.album h2{margin:0 44px;font-family:var(--disp);font-weight:800;font-size:26px;text-align:center}
+.album h2 small{font-size:17px;opacity:.55}
+.aclose{position:absolute;right:12px;top:12px;padding:0}
+.chestrow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.achar{height:110px;width:auto}
+.chest{position:relative;background:none;box-shadow:none;padding:0;min-height:0;width:124px;height:124px}
+.chest img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 0 #0000001f)}
+.chest.ready{animation:bob 2.2s ease-in-out infinite}
+.chest.shake{animation:shake .3s}
+.chest.opening img{animation:hop .5s}
+.newstk{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:64px;line-height:1;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.cinfo{display:grid;gap:6px;justify-items:center;text-align:center}
+.cinfo b{font-family:var(--disp);font-size:17px}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.stk span{display:grid;place-items:center;aspect-ratio:1;border-radius:16px;background:#f3eefc;font-size:32px;font-family:var(--disp);font-weight:800;color:#c6b4ef}
+.stk span.got{background:#fff6d8}
+.stk span.new{outline:4px solid var(--amber);animation:pop .5s}
+/* level picker with locks */
+.lvls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:#ffffffcc;border-radius:20px;padding:6px;box-shadow:0 4px 0 #e4d8ff}
+.lvls button{min-height:46px;padding:0 14px;border-radius:14px;background:transparent;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.lvls button.on{background:var(--purple);color:#fff;box-shadow:0 3px 0 #7a4fd6}
+.lvls button.lock{opacity:.6}
+.lvls button.lock img{width:26px;height:26px;object-fit:contain}
+.lvls button.shake{animation:shake .3s}
+.toast{position:fixed;left:50%;top:16px;z-index:21;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:8px 22px 8px 10px;box-shadow:0 6px 0 #e4d8ff;font-family:var(--disp);font-weight:800;font-size:18px;line-height:1.2;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;animation:fadein .25s}
+.toast img{width:42px;height:42px;object-fit:contain}
+/* hint + hearts */
+.hintb{min-width:64px;padding:0 10px;display:inline-grid;place-items:center;background:#fff6d8}
+.hintb img{width:46px;height:46px;object-fit:contain}
+.hintb:disabled{opacity:.35}
+.picks button.gone{opacity:.15;transform:scale(.9);pointer-events:none;transition:opacity .3s,transform .3s}
+.hearts{display:inline-flex;gap:2px;align-items:center}
+.hearts img{width:28px;height:28px;object-fit:contain;transition:transform .3s,opacity .3s,filter .3s}
+.hearts img.lost{filter:grayscale(1);opacity:.3;transform:scale(.7)}
 .hint{font-size:14px;font-weight:500;text-align:center;opacity:.72;margin:0;line-height:1.35}
 .ver{text-align:center;font-size:11px;font-weight:600;opacity:.4;margin:2px 0 0}
 .conf{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:9;will-change:transform,opacity}
 @keyframes fall{to{transform:translateY(112dvh) rotate(540deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.hop,.playbtn,.rcard .rprize,.reward,.rcard{animation:none}.num.pop,.picks button.right,.actcard,.mascot{animation:none}.conf{display:none}.bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){.hop,.playbtn,.rcard .rprize,.reward,.rcard{animation:none}.num.pop,.picks button.right,.actcard,.mascot{animation:none}.conf{display:none}.bar i{transition:none}.album,.toast,.chest.ready,.chest.opening img,.newstk,.stk span.new{animation:none}}
 
 /* algoritma */
 .agrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:430px;margin:0 auto}
@@ -445,13 +489,21 @@ function save(){try{localStorage.setItem('lwj',JSON.stringify(prefs))}catch(e){}
 /* ---------- star progress (saved per activity) ---------- */
 if(!prefs.stars||typeof prefs.stars!=='object')prefs.stars={};
 const starsOf=k=>(k&&prefs.stars[k])||0;
+/* coins: one per star, +5 bonus every 10 stars; spent on the sticker chest.
+   Existing players start with as many coins as stars collected so far. */
+if(typeof prefs.coins!=='number')prefs.coins=Object.values(prefs.stars).reduce((a,b)=>a+(+b||0),0);
+if(!Array.isArray(prefs.stickers))prefs.stickers=[];
+if(!prefs.unl||typeof prefs.unl!=='object')prefs.unl={};
+const COIN_BONUS=5;
 function medal(k){const s=starsOf(k);return s>=100?' 🥇':s>=50?' 🥈':s>=20?' 🥉':''}
 function addStar(n){
   n=n||1;if(!curAct)return;
-  const before=prefs.stars[curAct]||0;prefs.stars[curAct]=before+n;save();
+  const before=prefs.stars[curAct]||0,after=before+n,ten=Math.floor(after/10)>Math.floor(before/10);
+  prefs.stars[curAct]=after;prefs.coins+=n+(ten?COIN_BONUS:0);save();
   try{scoreRenderer()}catch(e){}
-  if(Math.floor((before+n)/10)>Math.floor(before/10)){reward(before,before+n);sfx('win')}
+  if(ten){reward(before,after);sfx('win')}
   else sfx('star');
+  checkUnlock(before,after);
 }
 
 /* ---------- number words ---------- */
@@ -616,9 +668,92 @@ function reward(before,after){
   const crossed=t=>before<t&&after>=t;
   const prize=crossed(100)?'piala':(crossed(20)||crossed(50))?'medali':(Math.random()<.5?'hadiah':'peti_harta');
   const ov=document.createElement('div');ov.className='reward';
-  ov.innerHTML=`<div class="rcard"><img class="rprize" src="${uiSrc(prize)}" alt=""><img class="rchar" src="${charSrc(c,'merayakan')}" alt="${CNAME[c]}"><b>${L('Hebat!','Amazing!')} ${STAR} ${after}</b><span>${L('Ketuk untuk lanjut','Tap to continue')}</span></div>`;
+  ov.innerHTML=`<div class="rcard"><img class="rprize" src="${uiSrc(prize)}" alt=""><img class="rchar" src="${charSrc(c,'merayakan')}" alt="${CNAME[c]}"><b>${L('Hebat!','Amazing!')} ${STAR} ${after}</b><span class="coins"><img src="${uiSrc('koin')}" alt="">+${COIN_BONUS}</span><span>${L('Ketuk untuk lanjut','Tap to continue')}</span></div>`;
   document.body.appendChild(ov);
   const close=()=>ov.remove();ov.onclick=close;setTimeout(close,2600);
+}
+
+
+/* ---------- toast ---------- */
+function toast(img,text){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+  t.innerHTML=`<img src="${uiSrc(img)}" alt="">${esc(text)}`;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2600);
+}
+
+/* ---------- levels with locks (🔒) ----------
+   The first `free` levels are open; each next one opens after LV_STEP more stars in that activity.
+   A level once chosen or opened stays open (prefs.unl). */
+const LV_STEP=15,LVLN={};let lvlLive=null;
+const lvNeed=(i,free)=>i<free?0:LV_STEP*(i-free+1);
+const lvOpen=(act,items,free,i)=>i<free||starsOf(act)>=lvNeed(i,free)||!!prefs.unl[act+':'+items[i][0]];
+function levels(id,items,cur,free){
+  const act=curAct;LVLN[act]=items.length-free;lvlLive={id,items,free,act,onPick:lvlLive&&lvlLive.id===id&&lvlLive.act===act?lvlLive.onPick:null};
+  const ci=items.findIndex(it=>it[0]===cur);
+  if(ci>=0&&!lvOpen(act,items,free,ci)){prefs.unl[act+':'+cur]=1;save()}
+  return `<div class="lvls" id="${id}" role="group" aria-label="Level">${items.map((it,i)=>{const o=lvOpen(act,items,free,i);
+    return `<button data-i="${i}" class="${it[0]===cur?'on':''} ${o?'':'lock'}" ${o?'':`aria-label="${esc(it[1])} (${L('terkunci','locked')})"`}>${o?'':`<img src="${uiSrc('gembok')}" alt="">`}${esc(it[1])}</button>`}).join('')}</div>`;
+}
+function wireLevels(id,items,free,onPick){
+  const act=curAct;if(lvlLive&&lvlLive.id===id)lvlLive.onPick=onPick;
+  document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;
+    if(lvOpen(act,items,free,i)){if(!b.classList.contains('on'))onPick(items[i][0]);return}
+    b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+    const left=lvNeed(i,free)-starsOf(act);
+    const msg=L(`Kumpulkan ${left} bintang lagi untuk membuka`,`Collect ${left} more stars to unlock`);
+    toast('gembok',msg);say(msg);
+  });
+}
+function checkUnlock(before,after){
+  const max=LVLN[curAct]||0,k=Math.floor(after/LV_STEP);
+  if(!max||k<=Math.floor(before/LV_STEP)||Math.floor(before/LV_STEP)>=max)return;
+  setTimeout(()=>{
+    toast('gembok','🔓 '+L('Level baru terbuka!','New level unlocked!'));
+    const lv=lvlLive,el=lv&&lv.act===curAct&&$(lv.id);
+    if(el){const cur=(lv.items[+((el.querySelector('.on')||{}).dataset||{}).i]||[])[0];el.outerHTML=levels(lv.id,lv.items,cur,lv.free);wireLevels(lv.id,lv.items,lv.free,lv.onPick)}
+  },ten(before,after)?2700:400);
+}
+const ten=(a,b)=>Math.floor(b/10)>Math.floor(a/10);
+
+/* ---------- sticker book (spend coins on the treasure chest) ---------- */
+const STICKERS=['🦄','🐉','🦖','🐙','🦋','🐳','🦊','🐼','🐨','🦁','🐯','🐸','🐧','🦉','🐢','🦀','🌈','🚀','🛸','🎠','🍩','🧁','🍉','🍦','🎸','🏰','⚽','🎨','👑','💎'];
+const CHEST=10;
+function openAlbum(){
+  sfx('tap');
+  const ov=document.createElement('div');ov.className='reward';
+  const c=buddyOf();
+  const close=()=>{ov.remove();renderHome()};
+  const draw=fresh=>{
+    const have=new Set(prefs.stickers),full=have.size>=STICKERS.length,can=!full&&prefs.coins>=CHEST;
+    ov.innerHTML=`<div class="album" role="dialog" aria-label="${L('Koleksi stiker','Sticker book')}">
+      <button class="chip aclose" aria-label="${L('Tutup','Close')}">✕</button>
+      <h2>${L('Koleksi Stiker','Sticker Book')} <small>${have.size}/${STICKERS.length}</small></h2>
+      <div class="chestrow">
+        <img class="achar" src="${charSrc(c,fresh?'merayakan':'senang')}" alt="${CNAME[c]}">
+        <button class="chest ${can?'ready':''}" id="openChest" aria-label="${L('Buka peti','Open the chest')}"><img src="${uiSrc('peti_harta')}" alt="">${fresh?`<span class="newstk">${fresh}</span>`:''}</button>
+        <div class="cinfo"><span class="coins"><img src="${uiSrc('koin')}" alt="">${prefs.coins}</span>
+          <b>${full?L('Lengkap! 🎉','All collected! 🎉'):L(`Buka peti: ${CHEST} koin`,`Open the chest: ${CHEST} coins`)}</b></div>
+      </div>
+      <div class="stk">${STICKERS.map(s=>`<span class="${have.has(s)?'got':''} ${s===fresh?'new':''}">${have.has(s)?s:'?'}</span>`).join('')}</div>
+      <p class="hint">${L('Setiap bintang memberi 1 koin, dan setiap 10 bintang ada bonus 5 koin.','Every star gives 1 coin, plus 5 bonus coins every 10 stars.')}</p>
+    </div>`;
+    ov.querySelector('.aclose').onclick=close;
+    const cb=ov.querySelector('#openChest');
+    cb.onclick=()=>{
+      if(full){say(L('Hore! Semua stiker sudah terkumpul!','Hooray! You collected every sticker!'));return}
+      if(prefs.coins<CHEST){
+        cb.classList.remove('shake');void cb.offsetWidth;cb.classList.add('shake');sfx('flip');
+        say(L(`Kumpulkan ${CHEST-prefs.coins} koin lagi ya!`,`Collect ${CHEST-prefs.coins} more coins!`));return;
+      }
+      prefs.coins-=CHEST;const pick=shuffle(STICKERS.filter(s=>!have.has(s)))[0];
+      prefs.stickers.push(pick);save();
+      cb.onclick=null;cb.classList.add('opening');sfx('tap');
+      setTimeout(()=>{draw(pick);celebrate();sfx('win');say(L('Stiker baru!','A new sticker!'))},500);
+    };
+  };
+  document.body.appendChild(ov);draw();
 }
 
 /* ---------- data ---------- */
@@ -662,7 +797,7 @@ const colorName=c=>lang==='id'?c.id:c.en;
 const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="true">${s.svg(c)}</svg>`;
 
 /* ---------- shared UI ---------- */
-function drawScore(){const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf(curAct)}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill bad">${T('belum')} <b>${bad}</b></span>`}
+function drawScore(){const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf(curAct)}</b></span><span class="pill coin"><img class="ico" src="${uiSrc('koin')}" alt="${L('koin','coins')}"> <b>${prefs.coins}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill bad">${T('belum')} <b>${bad}</b></span>`}
 function renderShell(o){
   ok=0;bad=0;
   $('screen').innerHTML=`
@@ -684,6 +819,7 @@ function quizRound(cfg){
     <div class="row center">
       <button class="big go" id="hear">🔊 ${cfg.hearLabel||T('listen')}</button>
       ${micOn?`<button class="big go" id="mic">${T('jawab')}</button>`:''}
+      ${cfg.options.length>2?`<button class="big hintb" id="hintb" aria-label="${L('Petunjuk','Hint')}"><img src="${uiSrc('petunjuk')}" alt=""></button>`:''}
     </div>
     ${cfg.promptHTML?`<div class="prompt">${cfg.promptHTML}</div>`:''}
     <div class="picks ${cfg.pickClass||''}">${cfg.options.map((o,i)=>`<button data-i="${i}">${o.html}</button>`).join('')}</div>
@@ -712,6 +848,14 @@ function quizRound(cfg){
     cfg.speakWrong?cfg.speakWrong():hear();
   }
   btns.forEach((b,i)=>b.onclick=()=>{if(solved)return;cfg.options[i].val===cfg.correct?right(b):wrong(b)});
+  /* 💡 hint: the host thinks, then clears away all wrong answers but one (once per question) */
+  const hb=$('hintb');
+  if(hb)hb.onclick=()=>{
+    if(solved)return;hb.disabled=true;
+    const left=shuffle(btns.filter((b,i)=>cfg.options[i].val!==cfg.correct&&!b.disabled));
+    left.slice(0,Math.max(1,left.length-1)).forEach(b=>{b.classList.add('gone');b.disabled=true});
+    pose('berpikir',2200);sfx('flip');say(L('Hmm… bukan yang itu. Pilih yang mana ya?','Hmm… not those ones. Which one is it?'));
+  };
   if(micOn){
     const mb=$('mic');let listening=false;
     mb.onclick=()=>{if(solved)return;if(listening){try{dictation.stop()}catch(e){}return}try{const p=dictation.start();p&&p.catch&&p.catch(()=>{})}catch(e){}};
@@ -770,9 +914,9 @@ function runAngka(mode){
   renderShell({
     tabs:[{k:'card',label:'🔢 '+L('Kartu','Cards')},{k:'quiz',label:'👂 '+L('Dengar','Listen')},{k:'draw',label:'✏️ '+L('Gambar','Draw')}],
     active:mode,onPick:runAngka,
-    settings:`<select id="range" aria-label="Rentang">${['1-10','11-20','1-20','1-30','1-50','1-100','1-120'].map(r=>`<option value="${r}" ${r===rangeV?'selected':''}>${r.replace('-',' – ')}</option>`).join('')}</select>`
+    settings:levels('range',['1-10','11-20','1-20','1-30','1-50','1-100','1-120'].map(r=>[r,r.replace('-',' – ')]),rangeV,3)
   });
-  $('range').onchange=e=>{prefs.range=e.target.value;save();runAngka(mode)};
+  wireLevels('range',['1-10','11-20','1-20','1-30','1-50','1-100','1-120'].map(r=>[r,r]),3,v=>{prefs.range=v;save();runAngka(mode)});
   if(mode==='card'){
     nextRound=()=>{draw();const micOn=!!dictation;
       $('stage').innerHTML=`
@@ -928,8 +1072,8 @@ function runBentuk(mode){
 function runTambah(){
   const maxV=prefs.tambahMax||10;
   renderShell({active:'',onPick:()=>{},
-    settings:`<select id="tmax" aria-label="Sampai">${[5,10,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>${L('sampai','up to')} ${v}</option>`).join('')}</select>`});
-  $('tmax').onchange=e=>{prefs.tambahMax=+e.target.value;save();runTambah()};
+    settings:levels('tmax',[5,10,20].map(v=>[v,L('sampai','up to')+' '+v]),maxV,2)});
+  wireLevels('tmax',[5,10,20].map(v=>[v,'']),2,v=>{prefs.tambahMax=v;save();runTambah()});
   const obj=()=>OBJS[rnd(OBJS.length)];
   nextRound=()=>{
     let a=1+rnd(Math.min(9,maxV-1));let b=1+rnd(Math.min(9,maxV-a));if(b<1)b=1;const sum=a+b;const o=obj();
@@ -1001,9 +1145,9 @@ function runCepat(op){
   if(!prefs.cepatBest||typeof prefs.cepatBest!=='object')prefs.cepatBest={};
   const key=op+maxV;
   renderShell({tabs:[{k:'add',label:'➕ '+L('Tambah','Add')},{k:'sub',label:'➖ '+L('Kurang','Subtract')},{k:'mix',label:'🔀 '+L('Campur','Mix')}],active:op,onPick:runCepat,
-    settings:`<select id="cmax" aria-label="Sampai">${[5,10,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>${L('sampai','up to')} ${v}</option>`).join('')}</select>`,
-    hint:ID?'10 soal, secepatnya. Rekor tercatat kalau semuanya benar.':'10 quick sums. A record counts when all are right.'});
-  $('cmax').onchange=e=>{prefs.cepatMax=+e.target.value;save();runCepat(op)};
+    settings:levels('cmax',[5,10,20].map(v=>[v,L('sampai','up to')+' '+v]),maxV,2),
+    hint:ID?'10 soal, secepatnya. Ada 3 nyawa ❤️. Rekor tercatat kalau semuanya benar.':'10 quick sums with 3 lives ❤️. A record counts when all are right.'});
+  wireLevels('cmax',[5,10,20].map(v=>[v,'']),2,v=>{prefs.cepatMax=v;save();runCepat(op)});
   const fmt=s=>s.toFixed(1)+(ID?' detik':' s');
   const gen=()=>{
     const o=op==='mix'?(Math.random()<.5?'add':'sub'):op;
@@ -1020,8 +1164,8 @@ function runCepat(op){
   function play(){
     sfx('tap');
     const qs=[];let prev='';while(qs.length<N){const q=gen();if(q.t!==prev){qs.push(q);prev=q.t}}
-    let i=0,typed='',right=0,busy=false;const t0=performance.now();
-    $('stage').innerHTML=`<div class="clock"><span id="cprog">1/${N}</span><span>⏱️ <b id="ctime">0.0</b></span></div>
+    let i=0,typed='',right=0,busy=false,hearts=3;const t0=performance.now();
+    $('stage').innerHTML=`<div class="clock"><span id="cprog">1/${N}</span><span class="hearts" id="chearts" aria-label="${L('3 nyawa','3 lives')}">${`<img src="${uiSrc('hati')}" alt="">`.repeat(3)}</span><span>⏱️ <b id="ctime">0.0</b></span></div>
       <div class="drill" id="cq"></div>
       <div class="keypad" id="kp">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="${L('Hapus','Delete')}">⌫</button><button data-d="0">0</button><button data-d="ok" class="kok" aria-label="${L('Jawab','Answer')}">✔</button></div>`;
     const tick=setInterval(()=>{const el=$('ctime');if(!el||curAct!=='cepat'){clearInterval(tick);return}el.textContent=((performance.now()-t0)/1000).toFixed(1)},100);
@@ -1037,22 +1181,25 @@ function runCepat(op){
     function check(){
       busy=true;const q=qs[i],good=+typed===q.ans;
       if(good){right++;ok++;sfx('star');show('good')}
-      else{bad++;sfx('wrong');typed=String(q.ans);show('miss')}
+      else{bad++;sfx('wrong');typed=String(q.ans);show('miss');hearts--;
+        const hh=$('chearts');if(hh&&hh.children[hearts]){hh.children[hearts].classList.add('lost');hh.setAttribute('aria-label',L(`${hearts} nyawa`,`${hearts} lives`))}}
       drawScore();
-      setTimeout(()=>{if(!$('cq'))return;i++;typed='';busy=false;if(i>=N)finish();else{$('cprog').textContent=`${i+1}/${N}`;show()}},good?350:1200);
+      setTimeout(()=>{if(!$('cq'))return;i++;typed='';busy=false;if(i>=N||hearts<=0)finish();else{$('cprog').textContent=`${i+1}/${N}`;show()}},good?350:1200);
     }
     function finish(){
       clearInterval(tick);document.removeEventListener('keydown',onKey);
       const secs=(performance.now()-t0)/1000,old=prefs.cepatBest[key];
       const rec=right===N&&(!old||secs<old);
       if(rec){prefs.cepatBest[key]=Math.round(secs*10)/10;save()}
-      $('stage').innerHTML=`<div class="drill" style="font-size:clamp(40px,11vw,64px)">${right===N?'🏆':'⭐'} ${right}/${N}</div>
-        <div class="word">⏱️ ${fmt(secs)}${rec?(ID?' · Rekor baru!':' · New record!'):''}</div>
+      const out=hearts<=0;
+      $('stage').innerHTML=`<div class="drill" style="font-size:clamp(40px,11vw,64px)">${right===N?'🏆':out?'💔':'⭐'} ${right}/${N}</div>
+        <div class="word">${out?L('Nyawanya habis. Ayo coba lagi!','Out of lives. Let’s try again!'):`⏱️ ${fmt(secs)}${rec?(ID?' · Rekor baru!':' · New record!'):''}`}</div>
         <p class="hint">${bestLine()}</p>
         <button class="big go" id="cgo" style="min-width:220px">🔁 ${ID?'Lagi':'Again'}</button>`;
       $('cgo').onclick=play;
       if(right)addStar(right+(rec?3:0));
       if(right===N){celebrate();setTimeout(praise,200)}
+      else if(out)setTimeout(()=>{pose('sedih',1500);say(L('Nyawanya habis. Ayo coba lagi!','Out of lives. Let’s try again!'))},300);
     }
     $('kp').querySelectorAll('button').forEach(b=>b.onclick=()=>press(b.dataset.d));
     document.addEventListener('keydown',onKey);
@@ -1066,8 +1213,8 @@ function runSoal(mode){
   mode=mode||prefs.soalMode||'add';prefs.soalMode=mode;save();
   const maxV=prefs.soalMax||10;
   renderShell({tabs:[{k:'add',label:'➕ '+L('Digabung','Join')},{k:'sub',label:'➖ '+L('Diambil','Take away')},{k:'cmp',label:'⚖️ '+L('Banding','Compare')},{k:'grp',label:'🍱 '+L('Kelompok','Groups')}],active:mode,onPick:runSoal,
-    settings:`<select id="smax" aria-label="Sampai">${[10,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>${L('sampai','up to')} ${v}</option>`).join('')}</select>`});
-  $('smax').onchange=e=>{prefs.soalMax=+e.target.value;save();runSoal(mode)};
+    settings:levels('smax',[10,20].map(v=>[v,L('sampai','up to')+' '+v]),maxV,1)});
+  wireLevels('smax',[10,20].map(v=>[v,'']),1,v=>{prefs.soalMax=v;save();runSoal(mode)});
   const obj=()=>OBJS[rnd(OBJS.length)];
   const cells=(n,cls,em)=>Array.from({length:n},()=>`<span class="cell ${cls}">${em}</span>`).join('');
   nextRound=()=>{
@@ -1283,8 +1430,8 @@ function runJam(mode){
   mode=mode||prefs.jamMode||'read';prefs.jamMode=mode;save();
   const lvl=prefs.jamLvl||'h',step=lvl==='h'?60:30;
   renderShell({tabs:[{k:'read',label:'🕐 '+L('Baca jam','Read')},{k:'set',label:'🖐️ '+L('Atur jam','Set')}],active:mode,onPick:runJam,
-    settings:`<select id="jlvl" aria-label="Level">${[['h',L('jam tepat','o’clock')],['hh',L('jam tepat & setengah','o’clock & half past')]].map(([v,l])=>`<option value="${v}" ${v===lvl?'selected':''}>${l}</option>`).join('')}</select>`});
-  $('jlvl').onchange=e=>{prefs.jamLvl=e.target.value;save();runJam(mode)};
+    settings:levels('jlvl',[['h',L('jam tepat','o’clock')],['hh',L('jam tepat & setengah','o’clock & half past')]],lvl,1)});
+  wireLevels('jlvl',[['h',''],['hh','']],1,v=>{prefs.jamLvl=v;save();runJam(mode)});
   const pickT=()=>({h:1+rnd(12),m:lvl==='h'?0:(Math.random()<.5?0:30)});
   const key=t=>t.h*100+t.m;
   if(mode==='read'){
@@ -1327,8 +1474,8 @@ function runNilai(mode){
   mode=mode||prefs.nilaiMode||'show';prefs.nilaiMode=mode;save();
   const maxV=prefs.nilaiMax||50;
   renderShell({tabs:[{k:'show',label:'🔢 '+L('Berapa?','How many?')},{k:'build',label:'🧱 '+L('Susun','Build')},{k:'split',label:'✂️ '+L('Urai','Split')}],active:mode,onPick:runNilai,
-    settings:`<select id="nmax" aria-label="Sampai">${[20,50,99].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>${L('sampai','up to')} ${v}</option>`).join('')}</select>`});
-  $('nmax').onchange=e=>{prefs.nilaiMax=+e.target.value;save();runNilai(mode)};
+    settings:levels('nmax',[20,50,99].map(v=>[v,L('sampai','up to')+' '+v]),maxV,2)});
+  wireLevels('nmax',[20,50,99].map(v=>[v,'']),2,v=>{prefs.nilaiMax=v;save();runNilai(mode)});
   const pickN=()=>11+rnd(maxV-10);
   const tw=(t,o)=>L(`${t} puluhan + ${o} satuan`,`${t} tens + ${o} ones`);
   const hint=L('Satu batang biru = 10. Satu kotak kuning = 1.','One blue rod = 10. One yellow cube = 1.');
@@ -2206,12 +2353,15 @@ function renderHome(){
         <div class="mtop"><b>${STAR} ${total}</b><span class="msub">${L('bintang terkumpul','stars collected')}</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="goal">${goal}</div>
+        <div class="coinrow"><span class="coins" aria-label="${prefs.coins} ${L('koin','coins')}"><img src="${uiSrc('koin')}" alt="">${prefs.coins}</span>
+          <button class="chestbtn" id="album"><img src="${uiSrc('peti_harta')}" alt="">${L('Koleksi stiker','Sticker book')} ${prefs.stickers.length}/${STICKERS.length}</button></div>
       </div>
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v23</p>`;
+    <p class="ver">Learn With Jean · v24</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
+  $('album').onclick=openAlbum;
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
     say(L('Halo Jean! Aku ','Hi Jean! I am ')+CNAME[prefs.buddy]);

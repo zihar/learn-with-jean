@@ -19,9 +19,9 @@ Hasil riset (16 Des 2026): isi aplikasi dibandingkan dengan Kurikulum Merdeka Fa
 ## Murah dibuat (aset sudah ada)
 
 - [x] 😊 **Perasaan**: tebak perasaan karakter dari posenya (senang, sedih, berpikir, merayakan).
-- [ ] Gamifikasi dengan aset yang belum terpakai: 🪙 koin (kumpulkan hadiah), 🔒 gembok (level terbuka bertahap), ❤️ hati (nyawa di Latihan Cepat), 💡 petunjuk (karakter berpose berpikir lalu memberi petunjuk).
+- [x] Gamifikasi dengan aset yang belum terpakai: 🪙 koin (kumpulkan hadiah), 🔒 gembok (level terbuka bertahap), ❤️ hati (nyawa di Latihan Cepat), 💡 petunjuk (karakter berpose berpikir lalu memberi petunjuk).
 
-Semua menu di atas yang dicentang dibuat di v12–v13.
+Semua menu di atas yang dicentang dibuat di v12–v13; gamifikasi di v15.
 
 ## Menunggu
 
