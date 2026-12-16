@@ -369,15 +369,40 @@ function enWord(n){
 const word=n=>lang==='id'?idWord(n):enWord(n);
 
 /* ---------- speech out ---------- */
-function say(text,lg){
+/* Speech: a recorded voice pack (assets/audio/<lang>/, made by tools/make-audio.cjs) is used when it
+   has the sentence; anything else falls back to the device voice, preferring Premium/Enhanced voices. */
+const normText=t=>String(t).trim().replace(/\s+/g,' ');
+const fnv=t=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(t)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const VPACK={},vcache=new Map();let vsrc=null,vtok=0;
+['en','id'].forEach(l=>fetch(`assets/audio/${l}/manifest.json`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.files)VPACK[l]=new Set(j.files)}).catch(()=>{}));
+function stopVoice(){vtok++;try{vsrc&&vsrc.stop()}catch(e){}vsrc=null}
+function playVoice(text,lg){
+  const set=VPACK[lg],h=fnv(lg+'|'+text);if(!set||!set.has(h))return false;
+  const c=AC();if(!c||c.state!=='running')return false;
+  const tok=vtok;
+  const play=buf=>{if(tok!==vtok)return;try{vsrc&&vsrc.stop()}catch(e){}const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);s.start();vsrc=s};
+  const hit=vcache.get(h);if(hit){play(hit);return true}
+  fetch(`assets/audio/${lg}/${h}.m4a`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>c.decodeAudioData(a)).then(buf=>{vcache.set(h,buf);play(buf)}).catch(()=>{if(tok===vtok)ttsSay(text,lg)});
+  return true;
+}
+const NOVELTY=/bad news|bahh|bells|boing|bubbles|cellos|wobble|jester|organ|superstar|trinoids|whisper|zarvox|good news|albert|fred|junior|ralph|grandpa|grandma|rocko|eddy|reed|sandy|shelley|flo\b/i;
+function bestVoice(code){
+  const score=v=>{const id=(v.name+' '+v.voiceURI).toLowerCase();return (id.includes('premium')?6:id.includes('enhanced')?4:0)+(/noelle|ava|zoe|samantha|damayanti/.test(id)?2:0)+(v.localService?1:0)-(NOVELTY.test(v.name)?20:0)};
+  return speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(code)).sort((a,b)=>score(b)-score(a))[0];
+}
+function ttsSay(text,lg){
   try{
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(String(text));
-    u.lang=(lg||lang)==='id'?'id-ID':'en-US';u.rate=.82;u.pitch=1.1;
-    const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2)));
-    if(v)u.voice=v;
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=lg==='id'?'id-ID':'en-US';u.rate=.82;u.pitch=1.1;
+    const v=bestVoice(lg);if(v)u.voice=v;
     speechSynthesis.speak(u);
   }catch(e){}
+}
+function say(text,lg){
+  lg=lg||lang;text=normText(text);
+  try{speechSynthesis.cancel()}catch(e){}
+  stopVoice();
+  if(!playVoice(text,lg))ttsSay(text,lg);
 }
 const PRAISE={id:['Hebat!','Pintar!','Bagus sekali!','Keren!','Mantap!'],en:['Great!','Well done!','Awesome!','Super!','Nice!']};
 const praise=()=>{const a=PRAISE[lang];say(a[rnd(a.length)])};
@@ -1496,6 +1521,40 @@ function runRasa(mode){
   nextRound();
 }
 
+/* ---------- fixed phrases the app speaks (read by tools/make-audio.cjs to build the voice pack) ---------- */
+window.LWJ_phrases=function(lg){
+  const keep=lang;lang=lg;const out=new Set(),A=x=>out.add(normText(x)),ID=lg==='id';
+  try{
+    for(let n=0;n<=120;n++)A(n);
+    LETTERS.forEach(c=>{A(c);A(c.toLowerCase());const e=LW[c]&&LW[c][lang];if(e)A((ID?c+' untuk ':c+' for ')+e[0])});
+    PRAISE[lang].forEach(A);['count','more','try'].forEach(k=>A(T(k)));
+    A(ID?'Apa berikutnya?':'What comes next?');
+    SHAPES.forEach(x=>A(shapeName(x)));COLORS.forEach(x=>A(colorName(x)));
+    for(let a=1;a<=9;a++)for(let b=1;b<=9&&a+b<=20;b++)A(`${word(a)} ${T('plus')} ${word(b)}`);
+    for(let w=3;w<=10;w++)for(let k=1;k<w;k++)A(ID?`${word(w)} itu ${word(k)} dan berapa?`:`${word(w)} is ${word(k)} and what?`);
+    for(let a=6;a<=9;a++){const need=10-a;A(ID?`${word(a)} butuh berapa lagi supaya jadi sepuluh?`:`${word(a)} needs how many more to make ten?`);
+      for(let b=11-a;b<=9;b++)A(ID?`${word(b)} dipecah jadi ${word(need)} dan berapa?`:`Split ${word(b)} into ${word(need)} and what?`)}
+    for(let r=1;r<=9;r++)A(`${word(10)} ${T('plus')} ${word(r)}`);
+    A(ID?'Jam berapa?':'What time is it?');for(let h=1;h<=12;h++){A(timeSay(h,0));A(timeSay(h,30))}
+    MONEY.forEach(m=>A(`${m.v} rupiah`));for(let v=500;v<=20000;v+=500)A(`${v} rupiah`);
+    A(ID?'Semuanya berapa rupiah?':'How much money in all?');
+    SHOP.forEach(([,nm])=>[500,1000,1500,2000,2500,3000,3500,4000,5000,6000,7000].forEach(price=>{const name=tx(nm);A(ID?`Harga ${name} ${price} rupiah. Bayar dengan uang pas ya.`:`The ${name} costs ${price} rupiah. Pay the exact amount.`)}));
+    [['Mana yang paling panjang?','Which is the longest?'],['Mana yang paling pendek?','Which is the shortest?'],['Mana yang lebih berat?','Which is heavier?'],['Mana yang lebih ringan?','Which is lighter?'],['Panjangnya berapa klip?','How many clips long?'],
+     ['Buah apa yang paling banyak?','Which fruit has the most?'],['Buah apa yang paling sedikit?','Which fruit has the least?']].forEach(([i,e])=>A(ID?i:e));
+    FRUITS.forEach(k=>{A(ID?`Ada berapa ${k}?`:`How many ${k}?`);FRUITS.forEach(j=>{if(j!==k)A(ID?`Berapa lebih banyak ${k} daripada ${j}?`:`How many more ${k} than ${j}?`)})});
+    if(!ID)Object.values(VOCAB).forEach(l=>l.forEach(w=>A(w[0])));
+    readWords().forEach(w=>{A(w.text);w.parts.forEach(A)});
+    if(ID)'bcdgjklmnprst'.split('').forEach(c=>'aiueo'.split('').forEach(v=>A(c+v)));
+    CAST.forEach(c=>{const q=ID?`Bagaimana perasaan ${CNAME[c]}?`:`How does ${CNAME[c]} feel?`;A(q);A((ID?'Halo Jean! Aku ':'Hi Jean! I am ')+CNAME[c]);
+      SCEN.forEach(sc=>A((ID?sc[1]:sc[2]).replace('{c}',CNAME[c])+' '+q))});
+    Object.keys(FEEL).forEach(p=>{A(tx(FEELTIP[p]));A(tx(FEEL[p])+'. '+tx(FEELTIP[p]))});
+    ALESSON.forEach(p=>{A(tx(p.r)+' '+tx(p.q));A(tx(p.w))});
+    for(let i=1;i<=12;i++)A(ID?'Ups, di langkah '+i+' aku menabrak. Yuk perbaiki!':'Oops, I bumped at step '+i+'. Let’s fix it!');
+    A(ID?'Aku belum sampai ke bintang. Cek lagi langkahnya!':'I’m not at the star yet. Check the steps!');
+  }finally{lang=keep}
+  return [...out];
+};
+
 /* ---------- registry + router ---------- */
 const ACTS={
   angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
@@ -1540,7 +1599,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v13</p>`;
+    <p class="ver">Learn With Jean · v14</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
@@ -1564,6 +1623,7 @@ $('lang').value=lang;
 $('lang').onchange=e=>{lang=e.target.value;prefs.lang=lang;save();setChrome();const h=(location.hash||'').replace('#','');go(ACTS[h]?h:'home')};
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(h&&ACTS[h]){if($('title').textContent!==actTitle(h))go(h)}else if(h==='home'||!h){if(!$('back').hidden)renderHome()}});
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+addEventListener('pointerdown',()=>AC(),{capture:true});
 const start=(location.hash||'').replace('#','');
 ACTS[start]?go(start):renderHome();
 }

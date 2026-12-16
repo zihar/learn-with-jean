@@ -33,6 +33,18 @@ Empat teman memandu anak: **Kiko** (anjing shiba), **Mochi** (lobak detektif), *
 
 Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 ekspresi per karakter: senang, berpikir, sedih, merayakan), `ui/` (ikon), dan `bg.jpg` (latar sekolah sakura).
 
+## Suara
+
+Kalimat tetap dalam bahasa Inggris (angka, huruf, kosakata, jam, uang, instruksi, pujian, dan lain-lain) diputar dari **rekaman suara Noelle** di `assets/audio/en/` (±720 file kecil, ±11 KB per file). Saat aplikasi dibuka hanya `manifest.json` yang diunduh; setiap file baru diambil saat kalimatnya pertama kali diucapkan. Kalimat acak (misalnya soal cerita) dan bahasa Indonesia memakai suara perangkat, dengan suara Premium/Enhanced didahulukan.
+
+Membuat ulang rekaman (macOS, setelah isi kalimat berubah):
+
+```
+NODE_PATH=/path/to/node_modules CHROMIUM=/path/to/chrome node tools/make-audio.cjs en "Noelle (Enhanced)"
+```
+
+Untuk bahasa Indonesia: `node tools/make-audio.cjs id "<nama suara>"`.
+
 ## Fitur suara (mikrofon)
 
 Beberapa permainan angka bisa dijawab dengan suara (Web Speech API bawaan browser).
