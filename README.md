@@ -20,9 +20,9 @@ Aplikasi **dwibahasa (Inggris/Indonesia)**: pilihan bahasa di pojok kanan atas m
 
 ## Karakter
 
-Empat teman memandu anak: **Kiko** (anjing shiba), **Mochi** (lobak detektif), **Sora**, dan **Taro**. Setiap aktivitas punya satu karakter pemandu yang memberi instruksi lewat balon kata dan bereaksi atas jawaban: merayakan saat benar, sedih saat salah. Setiap 10 bintang, karakter itu muncul membawa hadiah (kado, peti harta, medali, atau piala). Di beranda, ketuk karakternya untuk ganti teman.
+Empat teman memandu anak: **Kiko** (anjing shiba), **Mochi** (lobak detektif), **Sora**, dan **Taro**. Setiap aktivitas punya satu karakter pemandu (sesuai ilustrasi di kartu menunya) yang memberi instruksi lewat balon kata dan bereaksi atas jawaban: merayakan saat benar, sedih saat salah. Setiap 10 bintang, karakter itu muncul membawa hadiah (kado, peti harta, medali, atau piala). Di beranda, ketuk karakternya untuk ganti teman.
 
-Aset ada di `assets/`: `char/` (4 ekspresi per karakter: senang, berpikir, sedih, merayakan), `ui/` (ikon), dan `bg.jpg` (latar sekolah sakura).
+Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 ekspresi per karakter: senang, berpikir, sedih, merayakan), `ui/` (ikon), dan `bg.jpg` (latar sekolah sakura).
 
 ## Fitur suara (mikrofon)
 

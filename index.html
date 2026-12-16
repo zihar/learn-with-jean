@@ -81,9 +81,8 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--purple);outlin
 .actcard:nth-child(even){--rot:1.6deg}
 .actcard:active{transform:translateY(6px);box-shadow:0 4px 0 var(--cc2)}
 @keyframes tilein{from{opacity:0;transform:translateY(16px) scale(.82)}to{opacity:1;transform:none}}
-.actcard .sticker{position:relative;width:96px;height:96px;border-radius:50%;background:color-mix(in srgb,var(--cc) 30%,#fff);border:4px solid #fff;box-shadow:0 4px 0 color-mix(in srgb,var(--cc) 55%,#20103a);margin-bottom:6px}
-.actcard .sticker img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 6%}
-.actcard .sticker i{position:absolute;right:-10px;bottom:-6px;width:40px;height:40px;border-radius:50%;background:var(--cc);border:3px solid #fff;display:grid;place-items:center;font-style:normal;font-size:20px;box-shadow:0 2px 0 #0002}
+.actcard .art{width:100%;height:clamp(118px,24vw,150px);object-fit:contain;margin:-4px 0 4px;filter:drop-shadow(0 4px 0 color-mix(in srgb,var(--cc) 35%,#0000))}
+.actcard:active .art{transform:scale(.96)}
 .actcard .acl{font-family:var(--disp);font-weight:800;font-size:19px}
 .actcard .acs{font-size:12.5px;font-weight:500;opacity:.72;text-align:center;line-height:1.2}
 .actcard .starbadge{margin-top:6px;font-size:15px;font-weight:700;color:var(--ink);background:#fff;border-radius:999px;padding:3px 12px;box-shadow:0 2px 0 #0000001f}
@@ -364,7 +363,7 @@ function sfx(name){
 const CAST=['kiko','mochi','sora','taro'];
 const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro'};
 /* which friend hosts each activity */
-const HOST={angka:'kiko',huruf:'sora',hitung:'taro',bentuk:'sora',tambah:'kiko',sepuluh:'taro',cepat:'kiko',soal:'mochi',memory:'mochi'};
+const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -968,8 +967,8 @@ function renderHome(){
       </div>
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
-    <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><span class="sticker"><img src="${charSrc(hostOf(k),'senang')}" alt="${CNAME[hostOf(k)]}"><i>${a.emoji}</i></span><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
-    <p class="ver">Learn With Jean · v10</p>`;
+    <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="assets/menu/${k}.webp" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
+    <p class="ver">Learn With Jean · v11</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
