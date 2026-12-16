@@ -216,6 +216,70 @@ svg.shape{width:84px;height:84px;display:block}
 .alesson .why{margin:0;font-size:17px;line-height:1.55;text-align:left;background:#eafaf1;border-radius:20px;padding:14px 18px}
 .alesson .why:empty{display:none}
 .alesson .dots{font-size:13px;font-weight:600;opacity:.6}
+/* jam */
+.aclock{width:min(260px,62vw);height:auto;display:block}
+.aclock .face{fill:#fff;stroke:#2f6fed;stroke-width:3}
+.aclock .t{stroke:#cfc7ea;stroke-width:.8}
+.aclock .T{stroke:#2c2458;stroke-width:1.8}
+.aclock text{font-family:var(--disp);font-weight:800;font-size:9.5px;fill:#2c2458;text-anchor:middle}
+.aclock .hh{stroke:#ff5d73;stroke-width:4.4;stroke-linecap:round}
+.aclock .mh{stroke:#2f6fed;stroke-width:2.8;stroke-linecap:round}
+.aclock .pin{fill:#2c2458}
+.tlabel{font-size:44px}
+.tbig{font-family:var(--disp);font-weight:800;font-size:clamp(48px,13vw,76px);line-height:1;color:var(--blue)}
+/* puluhan & satuan */
+.b10{display:flex;gap:6px;align-items:flex-end;justify-content:center;flex-wrap:wrap;min-height:150px}
+.rod{display:grid;grid-template-rows:repeat(10,1fr);gap:2px;width:20px;height:150px;padding:2px;background:#1e5fd6;border-radius:5px}
+.rod i{background:#6ea2ff;border-radius:2px}
+.ones{display:grid;grid-template-columns:repeat(2,15px);gap:3px;align-content:end;margin-left:10px}
+.ones i{width:15px;height:15px;background:#ffb400;border-radius:3px;box-shadow:inset 0 -2px 0 #0002}
+.rodmini{display:inline-block;width:8px;height:22px;background:#1e5fd6;border-radius:2px;vertical-align:middle}
+.cubemini{display:inline-block;width:12px;height:12px;background:#ffb400;border-radius:2px;vertical-align:middle}
+.picks.wide{grid-template-columns:1fr 1fr}
+.picks.wide button{min-height:90px;padding:10px}
+.picks .tw{font-family:Fredoka,sans-serif;font-size:clamp(17px,4.4vw,24px);font-weight:700;line-height:1.2}
+/* membaca */
+.wem{font-size:clamp(64px,18vw,100px);line-height:1}
+.wem.sm{font-size:clamp(46px,12vw,64px)}
+.wem.big2{font-size:clamp(90px,26vw,140px)}
+.wslot,.rword{font-family:var(--disp);font-weight:800;font-size:clamp(44px,12vw,68px);letter-spacing:.06em;color:var(--blue);line-height:1.1;text-align:center}
+.rword .dash{color:#c9c1e6;margin:0 .1em}
+.slots{display:flex;gap:10px;justify-content:center}
+.slot{min-width:76px;height:76px;border-radius:18px;border:4px dashed #c9c1e6;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:38px;color:var(--blue);padding:0 8px}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tile{font-family:var(--disp);font-weight:800;font-size:34px;min-width:76px;min-height:72px;border-radius:18px;background:#fff;border:4px solid var(--line);box-shadow:0 6px 0 #e4d8ff}
+.tile.used{opacity:.25}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* ukur */
+.picks.bars{grid-template-columns:1fr}
+.picks.bars button{min-height:72px;justify-items:start;padding:0 16px}
+.lbar{display:block;height:30px;border-radius:15px;box-shadow:inset 0 -6px 0 #0002}
+.mgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px 0;width:min(480px,78vw)}
+.mgrid .lbar{grid-row:1}
+.mgrid .clip{grid-row:2;font-size:clamp(22px,6vw,36px);text-align:center}
+/* piktogram */
+.pchart{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;background:#fff8e6;border-radius:20px;padding:14px 16px;width:100%;max-width:460px}
+.pk{font-size:34px;border-right:3px solid #e8d9a8;padding-right:10px}
+.prow{display:flex;gap:4px}
+.prow i{font-style:normal;font-size:clamp(24px,6vw,32px)}
+/* uang */
+.coin{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffaa,var(--c) 60%);border:3px solid color-mix(in srgb,var(--c) 70%,#000);box-shadow:0 3px 0 #0002}
+.coin b{font-family:var(--disp);font-size:20px;font-weight:800;color:#3a3a3a}
+.note{display:inline-grid;place-items:center;align-content:center;width:112px;height:58px;border-radius:8px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff));border:3px solid color-mix(in srgb,var(--c) 70%,#000);box-shadow:0 3px 0 #0002;line-height:1.05}
+.note b{font-family:var(--disp);font-size:22px;font-weight:800;color:#fff;text-shadow:0 1px 0 #0005}
+.note small{font-size:9px;font-weight:700;letter-spacing:.15em;color:#fffc}
+.wallet,.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.tray{min-height:78px;width:100%;max-width:520px;border:3px dashed #cfc3f5;border-radius:20px;padding:8px}
+.mbtn{background:none;box-shadow:none;padding:4px;min-height:0}
+.mbtn:active{transform:scale(.92)}
+.shopitem{display:flex;align-items:center;gap:14px}
+.tag2{font-family:var(--disp);font-weight:800;font-size:28px;background:#fff1c4;border:3px solid var(--amber);border-radius:14px;padding:4px 14px;transform:rotate(-4deg)}
+/* perasaan */
+.fbig{height:clamp(170px,40vw,230px);width:auto}
+.fimg{height:110px;width:auto}
+/* home sections */
+.sect{font-family:var(--disp);font-weight:800;font-size:clamp(20px,5vw,24px);margin:8px 0 -4px;text-shadow:0 2px 0 #ffffffaa}
 /* draw */
 .drawwrap{position:relative;width:100%;aspect-ratio:4/3;max-height:50dvh;border-radius:26px;background:repeating-linear-gradient(0deg,transparent 0 46px,#e9ddff 46px 47px),var(--soft);overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 4px #fff}
 #pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
@@ -305,11 +369,11 @@ function enWord(n){
 const word=n=>lang==='id'?idWord(n):enWord(n);
 
 /* ---------- speech out ---------- */
-function say(text){
+function say(text,lg){
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(String(text));
-    u.lang=lang==='id'?'id-ID':'en-US';u.rate=.82;u.pitch=1.1;
+    u.lang=(lg||lang)==='id'?'id-ID':'en-US';u.rate=.82;u.pitch=1.1;
     const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2)));
     if(v)u.voice=v;
     speechSynthesis.speak(u);
@@ -389,7 +453,7 @@ function sfx(name){
 const CAST=['kiko','mochi','sora','taro'];
 const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro'};
 /* which friend hosts each activity */
-const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko'};
+const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -1064,19 +1128,396 @@ function runAlgo(mode){
   nextRound();
 }
 
+/* ---------- ACTIVITY: Jam (telling time) ---------- */
+function clockSVG(h,m){
+  const P=Math.PI/180,ha=((h%12)+m/60)*30,ma=m*6;
+  const ticks=Array.from({length:60},(_,i)=>{const a=i*6*P,r=i%5?44:41;return `<line x1="${(50+r*Math.sin(a)).toFixed(2)}" y1="${(50-r*Math.cos(a)).toFixed(2)}" x2="${(50+47*Math.sin(a)).toFixed(2)}" y2="${(50-47*Math.cos(a)).toFixed(2)}" class="${i%5?'t':'T'}"/>`}).join('');
+  const nums=Array.from({length:12},(_,i)=>{const n=i+1,a=n*30*P;return `<text x="${(50+34*Math.sin(a)).toFixed(2)}" y="${(50-34*Math.cos(a)+3.6).toFixed(2)}">${n}</text>`}).join('');
+  return `<svg class="aclock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" class="face"/>${ticks}${nums}<line x1="50" y1="50" x2="50" y2="28" class="hh" transform="rotate(${ha} 50 50)"/><line x1="50" y1="50" x2="50" y2="12" class="mh" transform="rotate(${ma} 50 50)"/><circle cx="50" cy="50" r="3.4" class="pin"/></svg>`;
+}
+const timeText=(h,m)=>`${h}:${m?'30':'00'}`;
+/* Indonesian half hours count toward the next hour: 7:30 = "setengah delapan" */
+const timeSay=(h,m)=>lang==='id'?(m?`setengah ${idWord(h%12+1)}`:`jam ${idWord(h)}`):(m?`half past ${enWord(h)}`:`${enWord(h)} o'clock`);
+function runJam(mode){
+  mode=mode||prefs.jamMode||'read';prefs.jamMode=mode;save();
+  const lvl=prefs.jamLvl||'h',step=lvl==='h'?60:30;
+  renderShell({tabs:[{k:'read',label:'🕐 '+L('Baca jam','Read')},{k:'set',label:'🖐️ '+L('Atur jam','Set')}],active:mode,onPick:runJam,
+    settings:`<select id="jlvl" aria-label="Level">${[['h',L('jam tepat','o’clock')],['hh',L('jam tepat & setengah','o’clock & half past')]].map(([v,l])=>`<option value="${v}" ${v===lvl?'selected':''}>${l}</option>`).join('')}</select>`});
+  $('jlvl').onchange=e=>{prefs.jamLvl=e.target.value;save();runJam(mode)};
+  const pickT=()=>({h:1+rnd(12),m:lvl==='h'?0:(Math.random()<.5?0:30)});
+  const key=t=>t.h*100+t.m;
+  if(mode==='read'){
+    nextRound=()=>{
+      const t=pickT(),set=new Map([[key(t),t]]);
+      const cand=[lvl==='h'?{h:(t.h+5)%12+1,m:0}:{h:t.h,m:30-t.m},{h:t.h%12+1,m:t.m},{h:(t.h+10)%12+1,m:t.m}];
+      cand.forEach(c=>{if(set.size<4)set.set(key(c),c)});
+      while(set.size<4){const c=pickT();set.set(key(c),c)}
+      quizRound({hearLabel:L('Jam berapa?','What time?'),hearFn:()=>say(L('Jam berapa?','What time is it?')),autoHear:true,
+        promptHTML:clockSVG(t.h,t.m),options:shuffle([...set.values()]).map(o=>({val:key(o),html:`<span class="tlabel">${timeText(o.h,o.m)}</span>`})),correct:key(t),
+        rightText:()=>`${timeText(t.h,t.m)} · ${timeSay(t.h,t.m)}`,speakRight:()=>say(timeSay(t.h,t.m)),
+        hint:L('Jarum pendek menunjuk jam, jarum panjang menunjuk menit.','The short hand shows the hour, the long hand shows the minutes.')});
+    };
+  }else{
+    nextRound=()=>{
+      const t=pickT(),target=(t.h%12)*60+t.m;
+      let cur=rnd(12)*60+(lvl==='h'?0:rnd(2)*30);if(cur===target)cur=(cur+step*3)%720;
+      let tried=false,done=false;
+      $('stage').innerHTML=`<div class="tbig">${timeText(t.h,t.m)}</div><div class="word">${timeSay(t.h,t.m)}</div><div id="clk"></div>
+        <div class="row center"><button class="big" id="bk" aria-label="${L('Mundur','Back')}">⟲</button><button class="big" id="fw" aria-label="${L('Maju','Forward')}">⟳</button><button class="big go" id="hear">🔊</button><button class="big yes" id="chk">✔ ${L('Cek','Check')}</button></div><div class="word" id="w"></div>`;
+      const paint=()=>{$('clk').innerHTML=clockSVG(Math.floor(cur/60)||12,cur%60)};paint();
+      $('bk').onclick=()=>{if(done)return;cur=(cur-step+720)%720;sfx('tap');paint()};
+      $('fw').onclick=()=>{if(done)return;cur=(cur+step)%720;sfx('tap');paint()};
+      $('hear').onclick=()=>say(timeSay(t.h,t.m));
+      $('chk').onclick=()=>{
+        if(done)return;
+        if(cur===target){done=true;if(!tried)ok++;$('w').textContent=T('correct');praise();celebrate();addStar();drawScore();const own=nextRound;setTimeout(()=>{if(nextRound===own)nextRound()},1400)}
+        else{sfx('wrong');if(!tried){tried=true;bad++;drawScore()}$('w').textContent=L('Belum pas, putar lagi ya','Not yet, keep turning')}
+      };
+      $('footHint').textContent=L('Putar jarumnya dengan ⟲ ⟳ sampai jamnya pas, lalu tekan Cek.','Turn the hands with ⟲ ⟳ to the right time, then press Check.');
+      setTimeout(()=>say(timeSay(t.h,t.m)),300);
+    };
+  }
+  nextRound();
+}
+
+/* ---------- ACTIVITY: Puluhan & Satuan (place value) ---------- */
+const blocksHTML=(t,o)=>`<div class="b10">${Array.from({length:t},()=>`<span class="rod">${'<i></i>'.repeat(10)}</span>`).join('')}${o?`<span class="ones">${'<i></i>'.repeat(o)}</span>`:''}${!t&&!o?`<span class="hint">${L('Kosong','Empty')}</span>`:''}</div>`;
+function runNilai(mode){
+  mode=mode||prefs.nilaiMode||'show';prefs.nilaiMode=mode;save();
+  const maxV=prefs.nilaiMax||50;
+  renderShell({tabs:[{k:'show',label:'🔢 '+L('Berapa?','How many?')},{k:'build',label:'🧱 '+L('Susun','Build')},{k:'split',label:'✂️ '+L('Urai','Split')}],active:mode,onPick:runNilai,
+    settings:`<select id="nmax" aria-label="Sampai">${[20,50,99].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>${L('sampai','up to')} ${v}</option>`).join('')}</select>`});
+  $('nmax').onchange=e=>{prefs.nilaiMax=+e.target.value;save();runNilai(mode)};
+  const pickN=()=>11+rnd(maxV-10);
+  const tw=(t,o)=>L(`${t} puluhan + ${o} satuan`,`${t} tens + ${o} ones`);
+  const hint=L('Satu batang biru = 10. Satu kotak kuning = 1.','One blue rod = 10. One yellow cube = 1.');
+  if(mode==='show'){
+    nextRound=()=>{
+      const n=pickN(),t=n/10|0,o=n%10,set=new Set([n]);
+      [o*10+t,n+10,n-10,n+1,n-1].forEach(v=>{if(set.size<4&&v>=1&&v<=99)set.add(v)});
+      quizRound({hearLabel:T('count'),hearFn:()=>say(T('count')),micValue:n,promptHTML:blocksHTML(t,o),
+        options:shuffle([...set]).map(v=>({val:v,html:v})),correct:n,rightText:()=>`${tw(t,o)} = ${n}`,hint});
+    };
+  }else if(mode==='split'){
+    nextRound=()=>{
+      const n=pickN(),t=n/10|0,o=n%10,k=(a,b)=>a*10+b,set=new Map([[k(t,o),[t,o]]]);
+      [[o,t],[t+1,o],[t-1,o],[t,(o+1)%10],[t,(o+9)%10]].forEach(([a,b])=>{if(set.size<4&&a>=0&&a<=9&&!set.has(k(a,b)))set.set(k(a,b),[a,b])});
+      quizRound({hearLabel:T('listen'),hearFn:()=>say(n),autoHear:true,pickClass:'wide',micValue:null,
+        promptHTML:`<div class="num pop" style="font-size:clamp(90px,26vw,160px)">${n}</div>`,
+        options:shuffle([...set.values()]).map(([a,b])=>({val:k(a,b),html:`<span class="tw">${tw(a,b)}</span>`})),correct:k(t,o),
+        rightText:()=>`${n} = ${t*10} + ${o}`,hint:L('Angka depan = puluhan, angka belakang = satuan.','The first digit is tens, the last digit is ones.')});
+    };
+  }else{
+    nextRound=()=>{
+      const n=pickN();let t=0,o=0,tried=false,done=false;
+      $('stage').innerHTML=`<div class="tbig">${n}</div><div id="blk"></div>
+        <div class="row center"><button class="big" id="a10">+ <span class="rodmini"></span> 10</button><button class="big" id="a1">+ <span class="cubemini"></span> 1</button><button class="big" id="clr">↺</button><button class="big yes" id="chk">✔ ${L('Cek','Check')}</button></div><div class="word" id="w"></div>`;
+      const paint=()=>{$('blk').innerHTML=blocksHTML(t,o)};paint();
+      $('a10').onclick=()=>{if(done||t>=9)return;t++;sfx('tap');paint()};
+      $('a1').onclick=()=>{if(done)return;if(o>=9){$('w').textContent=L('Sudah 9 kotak. 10 kotak = 1 batang!','That is 9 cubes. 10 cubes = 1 rod!');return}o++;sfx('tap');paint()};
+      $('clr').onclick=()=>{if(done)return;t=0;o=0;$('w').textContent='';paint()};
+      $('chk').onclick=()=>{
+        if(done)return;
+        if(t*10+o===n){done=true;if(!tried)ok++;$('w').textContent=`${tw(t,o)} = ${n}`;praise();celebrate();addStar();drawScore();const own=nextRound;setTimeout(()=>{if(nextRound===own)nextRound()},1500)}
+        else{sfx('wrong');if(!tried){tried=true;bad++;drawScore()}$('w').textContent=L(`Itu ${t*10+o}. Coba lagi ya`,`That makes ${t*10+o}. Try again`)}
+      };
+      $('footHint').textContent=L('Susun balok sampai jumlahnya sama dengan angka di atas.','Build blocks until they match the number.');
+      setTimeout(()=>say(n),300);
+    };
+  }
+  nextRound();
+}
+
+/* ---------- ACTIVITY: Suku Kata / Membaca (ID syllables, EN phonics) ---------- */
+const SYLW=[['bo','la','⚽'],['ba','ju','👕'],['ku','da','🐴'],['sa','pi','🐄'],['ro','ti','🍞'],['bu','ku','📖'],['ma','ta','👁️'],['ka','ki','🦶'],['to','pi','🧢'],['su','su','🥛'],['ko','pi','☕'],['na','si','🍚'],['gi','gi','🦷'],['la','bu','🎃'],['ma','du','🍯'],['da','du','🎲'],['se','pa','tu','👟'],['ke','la','pa','🥥'],['bo','ne','ka','🧸'],['ke','re','ta','🚆'],['se','pe','da','🚲'],['ka','me','ra','📷']];
+const CVC=[['cat','🐱'],['dog','🐶'],['sun','☀️'],['hat','🎩'],['pig','🐷'],['bus','🚌'],['bed','🛏️'],['fox','🦊'],['cup','🥤'],['box','📦'],['bat','🦇'],['hen','🐔'],['map','🗺️'],['pen','🖊️'],['bug','🐛'],['jam','🍓']];
+/* one shape for both languages: {parts, text, em} */
+const readWords=()=>lang==='id'?SYLW.map(w=>({parts:w.slice(0,-1),text:w.slice(0,-1).join(''),em:w[w.length-1]})):CVC.map(([w,e])=>({parts:w.split(''),text:w,em:e}));
+function runBaca(mode){
+  mode=mode||prefs.bacaMode||'syl';prefs.bacaMode=mode;save();
+  const ID=lang==='id';
+  renderShell({tabs:[{k:'syl',label:ID?'🔤 Suku kata':'🔤 First sound'},{k:'build',label:'🧩 '+L('Rangkai','Build')},{k:'read',label:'📖 '+L('Baca','Read')}],active:mode,onPick:runBaca});
+  const W=readWords();
+  if(mode==='syl'){
+    nextRound=()=>{
+      if(ID){
+        const C='bcdgjklmnprst',V='aiueo',c=C[rnd(C.length)],v=V[rnd(5)],s=c+v,set=new Set([s]);
+        shuffle(V.split('')).forEach(x=>{if(set.size<3)set.add(c+x)});
+        while(set.size<4)set.add(C[rnd(C.length)]+v);
+        quizRound({hearLabel:T('hearmore'),hearFn:()=>say(s),autoHear:true,options:shuffle([...set]).map(x=>({val:x,html:x})),correct:s,
+          rightText:()=>s,hint:'Dengar suku katanya, lalu ketuk yang benar. Huruf mati + huruf hidup = suku kata.'});
+      }else{
+        const w=W[rnd(W.length)],first=w.text[0],set=new Set([first]);
+        while(set.size<4)set.add('bcdfghjklmnprstw'[rnd(16)]);
+        quizRound({hearLabel:T('hearmore'),hearFn:()=>say(w.text),autoHear:true,
+          promptHTML:`<div class="wem">${w.em}</div><div class="wslot">_${w.text.slice(1)}</div>`,
+          options:shuffle([...set]).map(x=>({val:x,html:x})),correct:first,rightText:()=>w.text,
+          hint:'Listen to the word. Which letter does it start with?'});
+      }
+    };
+  }else if(mode==='build'){
+    nextRound=()=>{
+      const w=W[rnd(W.length)],pool=ID?'ba bi bu be bo ka ki ku ma mi mu sa si su ta ti tu la li lu na ni nu'.split(' '):'abcdefghijklmnoprstuw'.split('');
+      const extra=shuffle(pool.filter(x=>!w.parts.includes(x))).slice(0,2);
+      const tiles=shuffle(w.parts.concat(extra).map((x,i)=>({x,i})));
+      let got=0,tried=false,done=false;
+      $('stage').innerHTML=`<div class="wem">${w.em}</div><div class="slots" id="sl">${w.parts.map(()=>'<span class="slot"></span>').join('')}</div>
+        <div class="tiles" id="tl">${tiles.map((t,j)=>`<button class="tile" data-j="${j}">${t.x}</button>`).join('')}</div>
+        <div class="row center"><button class="big go" id="hear">🔊 ${T('listen')}</button></div><div class="word" id="w"></div>`;
+      $('footHint').textContent=L('Susun suku kata sesuai gambar. Ketuk berurutan dari depan.','Spell the word for the picture. Tap the letters in order.');
+      $('hear').onclick=()=>say(w.text);
+      document.querySelectorAll('#tl .tile').forEach(b=>b.onclick=()=>{
+        if(done||b.disabled)return;const t=tiles[+b.dataset.j];
+        if(t.x===w.parts[got]){
+          b.disabled=true;b.classList.add('used');document.querySelectorAll('#sl .slot')[got].textContent=t.x;got++;sfx('tap');say(t.x);
+          if(got===w.parts.length){done=true;if(!tried)ok++;$('w').textContent=w.text;setTimeout(()=>say(w.text),500);celebrate();addStar();drawScore();const own=nextRound;setTimeout(()=>{if(nextRound===own)nextRound()},1700)}
+        }else{sfx('wrong');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);if(!tried){tried=true;bad++;drawScore()}}
+      });
+      setTimeout(()=>say(w.text),300);
+    };
+  }else{
+    nextRound=()=>{
+      const w=W[rnd(W.length)],set=new Map([[w.text,w]]);
+      while(set.size<4){const x=W[rnd(W.length)];set.set(x.text,x)}
+      quizRound({hearLabel:L('Bantu bacakan','Read it to me'),hearFn:()=>say(w.text),
+        promptHTML:`<div class="rword">${ID?w.parts.join('<span class="dash">-</span>'):w.text}</div>`,
+        options:shuffle([...set.values()]).map(x=>({val:x.text,html:`<span class="wem sm">${x.em}</span>`})),correct:w.text,
+        rightText:()=>w.text,speakRight:()=>say(w.text),
+        hint:L('Baca katanya sendiri dulu, lalu ketuk gambarnya. Tombol 🔊 untuk bantuan.','Read the word yourself first, then tap its picture. 🔊 helps.')});
+    };
+  }
+  nextRound();
+}
+
+/* ---------- ACTIVITY: Ukur & Bandingkan (measurement) ---------- */
+const HEAVY=[['🐘','🐭'],['🍉','🍒'],['🚗','🚲'],['🐄','🐔'],['🎃','🍓'],['📚','✏️'],['🐻','🐝'],['🍍','🥜'],['🛋️','🧸'],['🐋','🐟']];
+function runUkur(mode){
+  mode=mode||prefs.ukurMode||'long';prefs.ukurMode=mode;save();
+  renderShell({tabs:[{k:'long',label:'📏 '+L('Panjang','Length')},{k:'heavy',label:'⚖️ '+L('Berat','Weight')},{k:'measure',label:'📎 '+L('Ukur','Measure')}],active:mode,onPick:runUkur});
+  const COLS=['#ff8a5c','#5b95ff','#1fc29a','#b57cff','#ffb400'];
+  if(mode==='long'){
+    nextRound=()=>{
+      const lens=shuffle([2,3,4,5,6,7,8,9,10]).slice(0,3),cols=shuffle(COLS),longest=Math.random()<.5;
+      const target=longest?Math.max(...lens):Math.min(...lens);
+      const q=longest?L('Mana yang paling panjang?','Which is the longest?'):L('Mana yang paling pendek?','Which is the shortest?');
+      quizRound({hearLabel:T('listen'),hearFn:()=>say(q),autoHear:true,pickClass:'bars',promptHTML:`<div class="story">${q}</div>`,
+        options:lens.map((n,i)=>({val:n,html:`<span class="lbar" style="width:${n*10}%;background:${cols[i]}"></span>`})),correct:target,
+        rightText:()=>T('nice'),hint:L('Bandingkan dari ujung yang sama.','Compare from the same starting edge.')});
+    };
+  }else if(mode==='heavy'){
+    nextRound=()=>{
+      const [hv,lt]=HEAVY[rnd(HEAVY.length)],askHeavy=Math.random()<.6,target=askHeavy?hv:lt;
+      const q=askHeavy?L('Mana yang lebih berat?','Which is heavier?'):L('Mana yang lebih ringan?','Which is lighter?');
+      quizRound({hearLabel:T('listen'),hearFn:()=>say(q),autoHear:true,pickClass:'two',promptHTML:`<div class="story">${q}</div>`,
+        options:shuffle([hv,lt]).map(x=>({val:x,html:`<span class="wem">${x}</span>`})),correct:target,
+        rightText:()=>`${hv} ${L('lebih berat dari','is heavier than')} ${lt}`,
+        hint:L('Kalau ditimbang, yang lebih berat membuat timbangan turun.','On a scale, the heavier one goes down.')});
+    };
+  }else{
+    nextRound=()=>{
+      const n=2+rnd(7),col=COLS[rnd(COLS.length)];
+      quizRound({hearLabel:T('listen'),hearFn:()=>say(L('Panjangnya berapa klip?','How many clips long?')),autoHear:true,micValue:n,
+        promptHTML:`<div class="mgrid"><span class="lbar" style="grid-column:1 / span ${n};background:${col}"></span>${'<span class="clip">📎</span>'.repeat(n)}</div>`,
+        options:nearNums(n,1,10,4).map(v=>({val:v,html:v})),correct:n,rightText:()=>L(`${n} klip`,`${n} clips`),
+        hint:L('Hitung klip di bawah batang dari ujung ke ujung.','Count the clips under the bar from end to end.')});
+    };
+  }
+  nextRound();
+}
+
+/* ---------- ACTIVITY: Piktogram (data) ---------- */
+const FRUITS=['🍎','🍌','🍇','🍓','🍊','🍉'];
+function runData(mode){
+  mode=mode||prefs.dataMode||'count';prefs.dataMode=mode;save();
+  renderShell({tabs:[{k:'count',label:'🔢 '+L('Hitung','Count')},{k:'chart',label:'📊 '+L('Baca grafik','Read chart')}],active:mode,onPick:runData});
+  /* 3–4 kinds with different counts, so "most" and "least" always have one answer */
+  const makeData=()=>{const kinds=shuffle(FRUITS).slice(0,3+rnd(2)),counts=shuffle([1,2,3,4,5,6]).slice(0,kinds.length);return kinds.map((k,i)=>({k,n:counts[i]}))};
+  const chart=d=>`<div class="pchart">${d.map(r=>`<span class="pk">${r.k}</span><span class="prow">${`<i>${r.k}</i>`.repeat(r.n)}</span>`).join('')}</div>`;
+  if(mode==='count'){
+    nextRound=()=>{
+      const d=makeData(),pick=d[rnd(d.length)],all=shuffle(d.flatMap(r=>Array(r.n).fill(r.k)));
+      const q=L(`Ada berapa ${pick.k}?`,`How many ${pick.k}?`);
+      quizRound({hearLabel:T('listen'),hearFn:()=>say(q),autoHear:true,micValue:pick.n,
+        promptHTML:`<div class="story">${q}</div><div class="objs">${all.map(x=>`<span>${x}</span>`).join('')}</div>`,
+        options:nearNums(pick.n,1,8,4).map(v=>({val:v,html:v})),correct:pick.n,rightText:()=>`${pick.n} ${pick.k}`,
+        hint:L('Cari dan hitung satu jenis saja. Bisa sambil ditunjuk.','Find and count just one kind. Point as you count.')});
+    };
+  }else{
+    nextRound=()=>{
+      const d=makeData(),by=[...d].sort((a,b)=>b.n-a.n),type=rnd(4);
+      let q,opts,correct,rt;
+      if(type===0||type===1){
+        const r=type===0?by[0]:by[by.length-1];q=type===0?L('Buah apa yang paling banyak?','Which fruit has the most?'):L('Buah apa yang paling sedikit?','Which fruit has the least?');
+        opts=d.map(x=>({val:x.k,html:`<span class="wem sm">${x.k}</span>`}));correct=r.k;rt=`${r.k} = ${r.n}`;
+      }else if(type===2){
+        const r=d[rnd(d.length)];q=L(`Ada berapa ${r.k}?`,`How many ${r.k}?`);
+        opts=nearNums(r.n,1,8,4).map(v=>({val:v,html:v}));correct=r.n;rt=`${r.k} = ${r.n}`;
+      }else{
+        const [a,b]=[by[0],by[by.length-1]],diff=a.n-b.n;q=L(`Berapa lebih banyak ${a.k} daripada ${b.k}?`,`How many more ${a.k} than ${b.k}?`);
+        opts=nearNums(diff,0,8,4).map(v=>({val:v,html:v}));correct=diff;rt=`${a.n} − ${b.n} = ${diff}`;
+      }
+      quizRound({hearLabel:T('listen'),hearFn:()=>say(q),autoHear:true,promptHTML:`<div class="story">${q}</div>${chart(d)}`,options:opts,correct,rightText:()=>rt,
+        hint:L('Satu gambar = satu buah. Baris paling panjang = paling banyak.','One picture = one fruit. The longest row has the most.')});
+    };
+  }
+  nextRound();
+}
+
+/* ---------- ACTIVITY: Uang Rupiah (money) ---------- */
+const MONEY=[{v:100,c:'#c9ced6'},{v:200,c:'#dfe3e8'},{v:500,c:'#e9c96b'},{v:1000,c:'#d6b25a'},{v:2000,c:'#9aa6b8',n:1},{v:5000,c:'#b48b5c',n:1},{v:10000,c:'#a07ac0',n:1},{v:20000,c:'#6faa7e',n:1}];
+const rp=v=>'Rp'+v.toLocaleString('id-ID');
+const moneyHTML=m=>m.n?`<span class="note" style="--c:${m.c}"><b>${m.v.toLocaleString('id-ID')}</b><small>RUPIAH</small></span>`:`<span class="coin" style="--c:${m.c}"><b>${m.v}</b></span>`;
+const SHOP=[['🍭',['permen','candy']],['🍞',['roti','bread']],['🥛',['susu','milk']],['🍌',['pisang','banana']],['🧃',['jus','juice']],['🍦',['es krim','ice cream']],['✏️',['pensil','pencil']],['🎈',['balon','balloon']]];
+function runUang(mode){
+  mode=mode||prefs.uangMode||'know';prefs.uangMode=mode;save();
+  renderShell({tabs:[{k:'know',label:'🪙 '+L('Kenal uang','Know it')},{k:'count',label:'🧮 '+L('Hitung','Count')},{k:'shop',label:'🛒 '+L('Belanja','Shop')}],active:mode,onPick:runUang});
+  const sayRp=v=>say(`${v} rupiah`);
+  if(mode==='know'){
+    nextRound=()=>{
+      const m=MONEY[rnd(MONEY.length)],opts=shuffle([m,...shuffle(MONEY.filter(x=>x!==m)).slice(0,3)]);
+      quizRound({hearLabel:T('hearmore'),hearFn:()=>sayRp(m.v),autoHear:true,options:opts.map(x=>({val:x.v,html:moneyHTML(x)})),correct:m.v,
+        rightText:()=>rp(m.v),hint:L('Dengar nilainya, lalu ketuk uang yang benar.','Listen to the amount, then tap the right money.')});
+    };
+  }else if(mode==='count'){
+    nextRound=()=>{
+      const pool=MONEY.filter(m=>m.v>=500&&m.v<=5000),k=2+rnd(3),items=Array.from({length:k},()=>pool[rnd(pool.length)]).sort((a,b)=>b.v-a.v);
+      const total=items.reduce((s,m)=>s+m.v,0),set=new Set([total]);
+      [500,1000,-500,-1000,2000].forEach(d=>{if(set.size<4&&total+d>0)set.add(total+d)});
+      quizRound({hearLabel:T('listen'),hearFn:()=>say(L('Semuanya berapa rupiah?','How much money in all?')),autoHear:true,pickClass:'wide',
+        promptHTML:`<div class="wallet">${items.map(moneyHTML).join('')}</div>`,options:shuffle([...set]).map(v=>({val:v,html:`<span class="tw">${rp(v)}</span>`})),correct:total,
+        rightText:()=>`${items.map(m=>m.v.toLocaleString('id-ID')).join(' + ')} = ${rp(total)}`,speakRight:()=>sayRp(total),
+        hint:L('Mulai dari uang yang paling besar, lalu tambahkan sedikit-sedikit.','Start with the biggest money, then add the rest.')});
+    };
+  }else{
+    nextRound=()=>{
+      const [em,nm]=SHOP[rnd(SHOP.length)],name=tx(nm),price=[500,1000,1500,2000,2500,3000,3500,4000,5000,6000,7000][rnd(11)];
+      const wal=MONEY.filter(m=>[500,1000,2000,5000].includes(m.v));let paid=[],tried=false,done=false;
+      $('stage').innerHTML=`<div class="shopitem"><span class="wem">${em}</span><span class="tag2">${rp(price)}</span></div>
+        <div class="tray" id="tr"></div><div class="word" id="sum"></div>
+        <div class="wallet">${wal.map((m,i)=>`<button class="mbtn" data-i="${i}">${moneyHTML(m)}</button>`).join('')}</div>
+        <div class="row center"><button class="big" id="clr">↺</button><button class="big go" id="hear">🔊</button><button class="big yes" id="pay">💸 ${L('Bayar','Pay')}</button></div><div class="word" id="w"></div>`;
+      const paint=()=>{$('tr').innerHTML=paid.length?paid.map(moneyHTML).join(''):`<span class="hint">${L('Ketuk uang di bawah untuk membayar','Tap the money below to pay')}</span>`;$('sum').textContent=paid.length?rp(paid.reduce((s,m)=>s+m.v,0)):''};paint();
+      document.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>{if(done||paid.length>=10)return;paid.push(wal[+b.dataset.i]);sfx('tap');paint()});
+      $('clr').onclick=()=>{if(done)return;paid=[];$('w').textContent='';paint()};
+      const ask=L(`Harga ${name} ${price} rupiah. Bayar dengan uang pas ya.`,`The ${name} costs ${price} rupiah. Pay the exact amount.`);
+      $('hear').onclick=()=>say(ask);
+      $('pay').onclick=()=>{
+        if(done||!paid.length)return;const s=paid.reduce((a,m)=>a+m.v,0);
+        if(s===price){done=true;if(!tried)ok++;$('w').textContent=L('Uangnya pas! Terima kasih 😊','Exact money! Thank you 😊');praise();celebrate();addStar();drawScore();const own=nextRound;setTimeout(()=>{if(nextRound===own)nextRound()},1600)}
+        else{sfx('wrong');if(!tried){tried=true;bad++;drawScore()}$('w').textContent=s>price?L('Kelebihan. Kurangi ya','Too much. Take some back'):L('Masih kurang','Not enough yet')}
+      };
+      $('footHint').textContent=L('Bayar dengan uang pas: jumlahnya harus sama dengan harga.','Pay the exact amount: it must match the price.');
+      setTimeout(()=>say(ask),300);
+    };
+  }
+  nextRound();
+}
+
+/* ---------- ACTIVITY: Kosakata Inggris (English vocabulary, always spoken in English) ---------- */
+const VOCAB={
+  animals:[['cat','kucing','🐱'],['dog','anjing','🐶'],['bird','burung','🐦'],['fish','ikan','🐟'],['cow','sapi','🐄'],['horse','kuda','🐴'],['lion','singa','🦁'],['monkey','monyet','🐵'],['rabbit','kelinci','🐰'],['elephant','gajah','🐘']],
+  body:[['eye','mata','👁️'],['ear','telinga','👂'],['nose','hidung','👃'],['mouth','mulut','👄'],['hand','tangan','✋'],['foot','telapak kaki','🦶'],['tooth','gigi','🦷'],['arm','lengan','💪'],['leg','kaki','🦵']],
+  food:[['apple','apel','🍎'],['banana','pisang','🍌'],['bread','roti','🍞'],['milk','susu','🥛'],['egg','telur','🥚'],['rice','nasi','🍚'],['cake','kue','🍰'],['carrot','wortel','🥕'],['cheese','keju','🧀'],['water','air','💧']],
+  things:[['ball','bola','⚽'],['book','buku','📖'],['car','mobil','🚗'],['chair','kursi','🪑'],['bed','tempat tidur','🛏️'],['cup','cangkir','☕'],['key','kunci','🔑'],['clock','jam','⏰'],['shoe','sepatu','👟'],['hat','topi','🎩']]
+};
+const VCAT={animals:['Hewan','Animals'],body:['Tubuh','Body'],food:['Makanan','Food'],things:['Benda','Things']};
+function runKata(mode){
+  mode=mode||prefs.kataMode||'listen';prefs.kataMode=mode;save();
+  const cat=VOCAB[prefs.kataCat]?prefs.kataCat:'animals',list=VOCAB[cat];
+  renderShell({tabs:[{k:'listen',label:'👂 '+L('Dengar','Listen')},{k:'read',label:'🔤 '+L('Baca','Read')},{k:'card',label:'🎴 '+L('Kartu','Cards')}],active:mode,onPick:runKata,
+    settings:`<select id="kcat" aria-label="Kategori">${Object.keys(VOCAB).map(k=>`<option value="${k}" ${k===cat?'selected':''}>${tx(VCAT[k])}</option>`).join('')}</select>`});
+  $('kcat').onchange=e=>{prefs.kataCat=e.target.value;save();runKata(mode)};
+  const en=w=>say(w,'en');let deck=[];
+  const draw=()=>{if(!deck.length)deck=shuffle(list.slice());return deck.shift()};
+  const four=w=>{const s=new Set([w]);while(s.size<4)s.add(list[rnd(list.length)]);return shuffle([...s])};
+  if(mode==='listen'){
+    nextRound=()=>{const w=draw();
+      quizRound({hearLabel:T('hearmore'),hearFn:()=>en(w[0]),autoHear:true,options:four(w).map(x=>({val:x[0],html:`<span class="wem sm">${x[2]}</span>`})),correct:w[0],
+        rightText:()=>`${w[0]} = ${w[1]}`,speakRight:()=>en(w[0]),hint:L('Dengar kata bahasa Inggrisnya, lalu ketuk gambarnya.','Listen to the English word, then tap the picture.')});
+    };
+  }else if(mode==='read'){
+    nextRound=()=>{const w=draw();
+      quizRound({hearLabel:T('listen'),hearFn:()=>en(w[0]),pickClass:'wide',promptHTML:`<div class="wem">${w[2]}</div>`,
+        options:four(w).map(x=>({val:x[0],html:`<span class="tw">${x[0]}</span>`})),correct:w[0],rightText:()=>`${w[0]} = ${w[1]}`,speakRight:()=>en(w[0]),
+        hint:L('Ini apa dalam bahasa Inggris? Ketuk katanya.','What is this in English? Tap the word.')});
+    };
+  }else{
+    nextRound=()=>{const w=draw();
+      $('stage').innerHTML=`<div class="wem big2">${w[2]}</div><div class="rword">${w[0]}</div><div class="word">${w[1]}</div>
+        <div class="row center"><button class="big go" id="hear">🔊 ${T('listen')}</button><button class="big yes" id="nx">▶ ${L('Berikutnya','Next')}</button></div>`;
+      $('hear').onclick=()=>en(w[0]);
+      $('nx').onclick=()=>{ok++;addStar();drawScore();nextRound()};
+      $('footHint').textContent=L('Dengar, tirukan kata bahasa Inggrisnya, lalu lanjut.','Listen, say the word out loud, then go next.');
+      setTimeout(()=>en(w[0]),300);
+    };
+  }
+  nextRound();
+}
+
+/* ---------- ACTIVITY: Perasaan (feelings, uses the character poses) ---------- */
+const FEEL={senang:['Senang','Happy','😊'],sedih:['Sedih','Sad','😢'],berpikir:['Bingung','Puzzled','🤔'],merayakan:['Gembira sekali','Excited','🤩']};
+const FEELTIP={senang:['Senang itu menyenangkan! Bagikan senyummu.','Happy feels good! Share your smile.'],sedih:['Kalau sedih, boleh cerita ke ayah atau ibu ya.','When you feel sad, it is okay to tell a grown-up.'],berpikir:['Kalau bingung, tarik napas, lalu coba pelan-pelan.','When puzzled, take a breath and try slowly.'],merayakan:['Hore! Rayakan bersama teman.','Hooray! Celebrate with your friends.']};
+const SCEN=[
+  ['sedih','Es krim {c} jatuh ke tanah.','{c} dropped the ice cream on the ground.'],
+  ['merayakan','{c} menang lomba lari!','{c} won the running race!'],
+  ['senang','{c} main bersama teman.','{c} is playing with a friend.'],
+  ['berpikir','{c} mencari kunci yang hilang.','{c} is looking for a lost key.'],
+  ['sedih','Mainan {c} rusak.','{c}’s toy is broken.'],
+  ['merayakan','Hari ini ulang tahun {c}!','Today is {c}’s birthday!'],
+  ['berpikir','{c} mengerjakan teka-teki yang sulit.','{c} is solving a hard puzzle.'],
+  ['senang','{c} dapat pelukan dari ibu.','{c} got a hug from mom.'],
+  ['sedih','Hujan turun, {c} tidak bisa main di luar.','It is raining, so {c} can’t play outside.'],
+  ['berpikir','{c} belum tahu mau pilih kue yang mana.','{c} can’t decide which cake to pick.'],
+  ['merayakan','{c} berhasil naik sepeda sendiri!','{c} rode a bike alone for the first time!'],
+  ['senang','{c} membantu teman dan diberi ucapan terima kasih.','{c} helped a friend and got a thank you.']
+];
+function runRasa(mode){
+  mode=mode||prefs.rasaMode||'face';prefs.rasaMode=mode;save();
+  renderShell({tabs:[{k:'face',label:'😊 '+L('Tebak wajah','Faces')},{k:'story',label:'💬 '+L('Cerita','Stories')}],active:mode,onPick:runRasa});
+  const PK=Object.keys(FEEL),fl=p=>`${FEEL[p][2]} ${tx(FEEL[p])}`;
+  if(mode==='face'){
+    nextRound=()=>{
+      const c=CAST[rnd(4)],p=PK[rnd(4)];
+      quizRound({hearLabel:T('listen'),hearFn:()=>say(L(`Bagaimana perasaan ${CNAME[c]}?`,`How does ${CNAME[c]} feel?`)),autoHear:true,pickClass:'wide',
+        promptHTML:`<img class="fbig" src="${charSrc(c,p)}" alt="${CNAME[c]}">`,options:shuffle(PK).map(x=>({val:x,html:`<span class="tw">${fl(x)}</span>`})),correct:p,
+        rightText:()=>tx(FEELTIP[p]),speakRight:()=>say(tx(FEELTIP[p])),
+        hint:L('Lihat wajah dan badannya. Dia merasa apa?','Look at the face and body. How do they feel?')});
+    };
+  }else{
+    nextRound=()=>{
+      const c=CAST[rnd(4)],s=SCEN[rnd(SCEN.length)],text=(lang==='id'?s[1]:s[2]).replace('{c}',CNAME[c]);
+      const q=L(`Bagaimana perasaan ${CNAME[c]}?`,`How does ${CNAME[c]} feel?`);
+      quizRound({hearLabel:T('listen'),hearFn:()=>say(text+' '+q),autoHear:true,promptHTML:`<div class="story">${text}<br>${q}</div>`,
+        options:shuffle(PK).map(x=>({val:x,html:`<img class="fimg" src="${charSrc(c,x)}" alt="${tx(FEEL[x])}">`})),correct:s[0],
+        rightText:()=>`${fl(s[0])} · ${tx(FEELTIP[s[0]])}`,speakRight:()=>say(tx(FEEL[s[0]])+'. '+tx(FEELTIP[s[0]])),
+        hint:L('Dengar ceritanya, lalu ketuk wajah yang cocok.','Listen to the story, then tap the matching face.')});
+    };
+  }
+  nextRound();
+}
+
 /* ---------- registry + router ---------- */
 const ACTS={
-  angka:{emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
-  huruf:{emoji:'🔤',label:['Huruf','Letters'],sub:['A–Z & bunyi','A–Z & sounds'],color:'#ff5d73',run:runHuruf},
-  hitung:{emoji:'🍎',label:['Berhitung','Counting'],sub:['Hitung & bandingkan','Count & compare'],color:'#1fb589',run:runHitung},
-  bentuk:{emoji:'🔺',label:['Bentuk & Warna','Shapes & Colors'],sub:['Bentuk · Warna · Pola','Shapes · Colors · Patterns'],color:'#f5a623',run:runBentuk},
-  tambah:{emoji:'➕',label:['Tambah','Adding'],sub:['Penjumlahan bergambar','Picture sums'],color:'#9b59f6',run:runTambah},
-  sepuluh:{emoji:'🍒',label:['Pasangan 10','Make 10'],sub:['Pecah angka · Buat 10','Number bonds · Make 10'],color:'#e5486a',run:runSepuluh},
-  cepat:{emoji:'⏱️',label:['Latihan Cepat','Speed Drill'],sub:['10 soal · kejar rekor','10 sums · beat your best'],color:'#14a3b8',run:runCepat},
-  soal:{emoji:'🧩',label:['Soal Cerita','Word Problems'],sub:['Model batang','Bar model'],color:'#ef7d3a',run:runSoal},
-  memory:{emoji:'🧠',label:['Memory','Memory'],sub:['Cocokkan pasangan','Match the pairs'],color:'#e0518a',run:runMemory},
-  algo:{emoji:'🤖',label:['Algoritma','Algorithms'],sub:['Susun langkah · Cari salah','Plan steps · Find the bug'],color:'#4b63d8',run:runAlgo,art:'assets/char/kiko_berpikir.webp'}
+  angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
+  huruf:{grp:'r',emoji:'🔤',label:['Huruf','Letters'],sub:['A–Z & bunyi','A–Z & sounds'],color:'#ff5d73',run:runHuruf},
+  hitung:{grp:'m',emoji:'🍎',label:['Berhitung','Counting'],sub:['Hitung & bandingkan','Count & compare'],color:'#1fb589',run:runHitung},
+  bentuk:{grp:'l',emoji:'🔺',label:['Bentuk & Warna','Shapes & Colors'],sub:['Bentuk · Warna · Pola','Shapes · Colors · Patterns'],color:'#f5a623',run:runBentuk},
+  tambah:{grp:'m',emoji:'➕',label:['Tambah','Adding'],sub:['Penjumlahan bergambar','Picture sums'],color:'#9b59f6',run:runTambah},
+  sepuluh:{grp:'m',emoji:'🍒',label:['Pasangan 10','Make 10'],sub:['Pecah angka · Buat 10','Number bonds · Make 10'],color:'#e5486a',run:runSepuluh},
+  cepat:{grp:'m',emoji:'⏱️',label:['Latihan Cepat','Speed Drill'],sub:['10 soal · kejar rekor','10 sums · beat your best'],color:'#14a3b8',run:runCepat},
+  soal:{grp:'m',emoji:'🧩',label:['Soal Cerita','Word Problems'],sub:['Model batang','Bar model'],color:'#ef7d3a',run:runSoal},
+  memory:{grp:'l',emoji:'🧠',label:['Memory','Memory'],sub:['Cocokkan pasangan','Match the pairs'],color:'#e0518a',run:runMemory},
+  algo:{grp:'l',emoji:'🤖',label:['Algoritma','Algorithms'],sub:['Susun langkah · Cari salah','Plan steps · Find the bug'],color:'#4b63d8',run:runAlgo,art:'assets/char/kiko_berpikir.webp'},
+  nilai:{grp:'m',emoji:'🧱',label:['Puluhan & Satuan','Tens & Ones'],sub:['Balok 10 · Susun · Urai','Blocks · Build · Split'],color:'#2f6fed',run:runNilai,art:'assets/char/kiko_merayakan.webp'},
+  jam:{grp:'m',emoji:'🕐',label:['Jam','Clock'],sub:['Baca jam · Atur jarum','Read · Set the hands'],color:'#ff8a3d',run:runJam,art:'assets/char/taro_berpikir.webp'},
+  ukur:{grp:'m',emoji:'📏',label:['Ukur & Bandingkan','Measure'],sub:['Panjang · Berat · Ukur','Length · Weight · Measure'],color:'#1fb589',run:runUkur,art:'assets/char/mochi_berpikir.webp'},
+  uang:{grp:'m',emoji:'💰',label:['Uang Rupiah','Money'],sub:['Kenal · Hitung · Belanja','Know · Count · Shop'],color:'#d4a017',run:runUang,art:'assets/char/taro_merayakan.webp'},
+  data:{grp:'m',emoji:'📊',label:['Piktogram','Picture Graphs'],sub:['Hitung · Baca grafik','Count · Read charts'],color:'#e0518a',run:runData,art:'assets/char/mochi_merayakan.webp'},
+  baca:{grp:'r',emoji:'📖',label:['Suku Kata','Phonics'],sub:['Suku kata · Rangkai · Baca','Sounds · Build · Read'],color:'#ff5d73',run:runBaca,art:'assets/char/sora_berpikir.webp'},
+  kata:{grp:'r',emoji:'🗣️',label:['Kosakata Inggris','English Words'],sub:['Dengar · Baca · Kartu','Listen · Read · Cards'],color:'#9b59f6',run:runKata,art:'assets/char/sora_merayakan.webp'},
+  rasa:{grp:'l',emoji:'😊',label:['Perasaan','Feelings'],sub:['Tebak wajah · Cerita','Faces · Stories'],color:'#f5a623',run:runRasa,art:'assets/char/kiko_sedih.webp'}
 };
+const SECTS=[['m',['🔢 Matematika','🔢 Math']],['r',['📚 Membaca & Bahasa','📚 Reading & Language']],['l',['🧠 Logika & Lainnya','🧠 Logic & More']]];
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
 function renderHome(){
   stopMic();nextRound=null;curAct=null;
@@ -1098,8 +1539,8 @@ function renderHome(){
       </div>
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
-    <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
-    <p class="ver">Learn With Jean · v12</p>`;
+    ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
+    <p class="ver">Learn With Jean · v13</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));

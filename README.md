@@ -1,6 +1,6 @@
 # Learn With Jean
 
-Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar sentuh (iPad & tablet). Beranda berisi beberapa permainan; semua berbagi mesin yang sama (suara, animasi, skor, mode terang/gelap, dan pengenalan suara bila didukung).
+Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar sentuh (iPad & tablet). Beranda berisi 18 permainan dalam tiga bagian (Matematika, Membaca & Bahasa, Logika & Lainnya); semua berbagi mesin yang sama (suara, animasi, skor, mode terang/gelap, dan pengenalan suara bila didukung).
 
 **Mainkan:** https://zihar.github.io/learn-with-jean/
 
@@ -15,6 +15,14 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 - ⏱️ **Latihan Cepat** — 10 soal tambah/kurang dengan papan angka, timer, dan rekor pribadi.
 - 🧩 **Soal Cerita** — model batang: digabung, diambil, bandingkan (selisih), dan kelompok sama besar (awal perkalian).
 - 🤖 **Algoritma**: materi cerita (apa itu algoritma, langkah berurutan, rintangan, bug), lalu latihan menyusun panah langkah, menghindari batu, dan mencari panah yang salah.
+- 🧱 **Puluhan & Satuan**: balok puluhan dan satuan, susun, urai (sampai 99).
+- 🕐 **Jam**: baca jam analog dan atur jarumnya (jam tepat dan setengah).
+- 📏 **Ukur & Bandingkan**: paling panjang atau pendek, lebih berat atau ringan, ukur dengan klip.
+- 💰 **Uang Rupiah**: kenal koin dan uang kertas, hitung jumlahnya, belanja dengan uang pas.
+- 📊 **Piktogram**: hitung satu jenis benda, baca grafik gambar.
+- 📖 **Suku Kata / Phonics**: suku kata, rangkai kata, baca kata (bahasa Inggris: huruf awal dan kata pendek).
+- 🗣️ **Kosakata Inggris**: hewan, tubuh, makanan, benda; selalu diucapkan dalam bahasa Inggris.
+- 😊 **Perasaan**: tebak perasaan dari wajah karakter dan dari cerita.
 - 🧠 **Memory** — cocokkan pasangan kartu; tema hewan/buah/angka/huruf, 3–8 pasang.
 
 Aplikasi **dwibahasa (Inggris/Indonesia)**: pilihan bahasa di pojok kanan atas mengganti seluruh teks dan suara. Bawaannya **Inggris**. Bahasa, skor, dan preferensi tersimpan otomatis.
