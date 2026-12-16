@@ -472,6 +472,28 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .lvls button{flex:1 1 auto}
 #lv3{flex-wrap:nowrap;width:100%;box-sizing:border-box;gap:4px;padding-left:5px;padding-right:5px}
 #lv3 button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;font-size:clamp(9px,2.65vw,14px);white-space:nowrap}
+.rlist{display:grid;gap:12px;width:100%}
+.rcard{display:flex;gap:14px;align-items:center;text-align:left;padding:14px;border:0;border-radius:22px;background:#f4f1ff;box-shadow:0 4px 0 #e2dbf7;color:#2c2458;font:inherit;cursor:pointer}
+.rcard .re{font-size:46px;line-height:1}
+.rcard .rt{display:grid;gap:3px}
+.rcard b{font-size:18px}
+.rcard small{font-size:13px;opacity:.8}
+.rproj{display:grid;gap:14px;width:100%;text-align:left;grid-template-columns:minmax(0,1fr)}
+.rproj #rback{justify-self:start;font-size:15px}
+.rhead{text-align:center;color:#2c2458}
+.rhead span{font-size:64px}
+.rhead h2{margin:4px 0;font-size:24px}
+.rhead small{font-size:14px}
+.rbox{background:#f4f1ff;border-radius:20px;padding:12px 14px;color:#2c2458;min-width:0}
+.rbox.safe{background:#fff3cf}
+.rbox h3{margin:0 0 8px;font-size:17px}
+.rbox p{margin:0;line-height:1.5}
+.rrow{display:flex;gap:10px;align-items:flex-start;padding:10px;margin-top:6px;border-radius:14px;background:#fff;line-height:1.45;cursor:pointer}
+.rrow.on{background:#e3f8ee}
+.rrow input{width:26px;height:26px;margin:0;flex:none;accent-color:#1fb589}
+.rrow span{flex:1;min-width:0}
+.rsay{flex:none;border:0;background:#eef4ff;border-radius:12px;width:38px;height:38px;font-size:17px;cursor:pointer}
+#rcode{margin:0 0 10px;background:#211b45;color:#e9e4ff;border-radius:14px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;max-height:340px;-webkit-user-select:text;user-select:text}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -666,7 +688,7 @@ function sfx(name){
 const CAST=['kiko','mochi','sora','taro'];
 const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro'};
 /* which friend hosts each activity */
-const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro'};
+const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -842,11 +864,11 @@ function renderShell(o){
   ok=0;bad=0;
   $('screen').innerHTML=`
     ${o.tabs&&o.tabs.length?`<div class="row tabs" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
-    <div id="settings">${curAct!=='kode'?lv3HTML():''}${o.settings||''}</div>
+    <div id="settings">${!['kode','robot'].includes(curAct)?lv3HTML():''}${o.settings||''}</div>
     ${buddyHTML(hostOf(curAct),o.hint)}
     <section class="stage" id="stage"></section>
     <div class="stars" id="score"></div>`;
-  wireBuddy();if(curAct!=='kode')wireLv3();
+  wireBuddy();if(!['kode','robot'].includes(curAct))wireLv3();
   if(o.tabs)document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>o.onPick(b.dataset.k));
   scoreRenderer=drawScore;drawScore();
 }
@@ -2367,7 +2389,187 @@ function runKode(){
 }
 
 /* ---------- registry + router ---------- */
+/* ---------- ACTIVITY: Robotik Anak (TK / SD / SMA) ---------- */
+const RLV=[[0,'🌱 Beginner · TK'],[1,'🌿 Intermediate · SD'],[2,'🌳 Advanced · SMA']];
+/* every text is [Indonesian, English]; items: [emoji, id, en] */
+const ROB=[[
+ {k:'kardus',e:'📦',t:['Robot Kardus','Cardboard Robot'],time:['30 menit','30 min'],cost:['Rp10–25 ribu','Rp10–25k'],
+  learn:['Bagian tubuh robot, bentuk, dan sendi yang bisa bergerak.','Robot body parts, shapes, and joints that move.'],
+  safe:['Gunting dan melubangi kardus dilakukan orang dewasa.','A grown-up does the cutting and hole-making.'],
+  mat:[['📦','1 kotak besar (badan) + 1 kotak kecil (kepala)','1 big box (body) + 1 small box (head)'],['🧻','4 gulungan tisu (tangan & kaki)','4 paper rolls (arms & legs)'],['🧷','2 tali atau pita pendek untuk sendi tangan','2 short ribbons for the arm joints'],['🎨','Krayon atau stiker','Crayons or stickers'],['🩹','Selotip kertas','Paper tape'],['✂️','Gunting (dipegang orang dewasa)','Scissors (for the grown-up)']],
+  steps:[['Tempel kotak kecil di atas kotak besar. Itu kepalanya!','Tape the small box on top of the big one. That is the head!'],['Tempel dua gulungan di bawah sebagai kaki.','Tape two rolls underneath as legs.'],['Ikat dua gulungan di samping dengan pita, supaya tangannya bisa goyang.','Tie two rolls to the sides with ribbon so the arms can swing.'],['Gambar mata, mulut, dan tombol-tombol.','Draw eyes, a mouth, and buttons.'],['Beri nama robotmu dan gerakkan tangannya. Halo, robot!','Name your robot and wave its arms. Hello, robot!']]},
+ {k:'perintah',e:'🕹️',t:['Aku Jadi Robot','I Am the Robot'],time:['15 menit','15 min'],cost:['Rp5–15 ribu','Rp5–15k'],
+  learn:['Robot hanya bergerak kalau diberi perintah, satu per satu. Ini awal coding.','A robot only moves when told, one command at a time. This is where coding begins.'],
+  safe:['Bermain di lantai yang lapang dan tidak licin.','Play on an open floor that is not slippery.'],
+  mat:[['📄','8 lembar kertas atau karton','8 sheets of paper or card'],['🖍️','Spidol','Markers'],['🩹','Selotip kertas untuk kotak di lantai','Paper tape for a grid on the floor'],['🧸','1 boneka sebagai harta karun','1 soft toy as the treasure']],
+  steps:[['Gambar kartu panah: maju, belok kiri, belok kanan.','Draw arrow cards: forward, turn left, turn right.'],['Buat kotak-kotak di lantai dengan selotip, 4 × 4.','Make a 4 × 4 grid on the floor with tape.'],['Taruh boneka di satu kotak. Anak berdiri di kotak lain, jadi robot.','Put the toy in one square. The child stands in another and is the robot.'],['Mama atau papa menyusun kartu panah. Robot mengikuti satu per satu.','Mom or dad lines up the arrow cards. The robot follows them one by one.'],['Tukar peran! Sekarang anak yang memberi perintah sampai harta ketemu.','Swap! Now the child gives the commands until the treasure is found.']]},
+ {k:'penjepit',e:'🦀',t:['Capit Robot','Robot Gripper'],time:['20 menit','20 min'],cost:['Rp10–20 ribu','Rp10–20k'],
+  learn:['Cara robot mengambil benda: menjepit dan melepas.','How a robot picks things up: squeeze and release.'],
+  safe:['Orang dewasa yang mengikat karet. Jauhkan karet dari mulut.','A grown-up puts on the rubber bands. Keep them away from mouths.'],
+  mat:[['🪵','2 stik es krim lebar','2 wide craft sticks'],['➰','2 karet gelang','2 rubber bands'],['🧽','1 potong spons kecil (pengganjal)','1 small piece of sponge (spacer)'],['🎀','Kertas warna atau stiker','Colored paper or stickers']],
+  steps:[['Hias kedua stik jadi capit kepiting.','Decorate both sticks as crab claws.'],['Selipkan spons di antara stik, dekat salah satu ujung.','Put the sponge between the sticks, near one end.'],['Ikat ujung itu kuat-kuat dengan karet.','Band that end together tightly.'],['Tekan stiknya: capit menutup. Lepas: capit membuka.','Press the sticks: the claw closes. Let go: it opens.'],['Lomba memindahkan gumpalan kertas ke mangkuk!','Race to move paper balls into a bowl!']]}
+],[
+ {k:'dinamo',e:'🏎️',t:['Mobil Robot Dinamo','Motor Car Robot'],time:['1–2 jam','1–2 hours'],cost:['Rp45–80 ribu','Rp45–80k'],
+  learn:['Rangkaian listrik tertutup: baterai → saklar → dinamo → kembali ke baterai.','A closed circuit: battery → switch → motor → back to the battery.'],
+  safe:['Jangan sambungkan kabel merah langsung ke hitam. Lem tembak dipakai bersama orang dewasa.','Never join the red wire straight to the black one. Use the glue gun with an adult.'],
+  mat:[['⚙️','2 dinamo gearbox TT 3–6V + 2 roda','2 TT gear motors 3–6V + 2 wheels'],['🔋','Kotak baterai 3×AA dengan saklar + 3 baterai AA','3×AA battery box with switch + 3 AA batteries'],['🔌','4 kabel pendek','4 short wires'],['📦','Kardus tebal 15 × 10 cm (sasis)','Thick cardboard 15 × 10 cm (chassis)'],['🛞','1 roda bebas atau tutup botol (depan)','1 caster or bottle cap (front)'],['🔥','Lem tembak, selotip listrik','Glue gun, electrical tape']],
+  steps:[['Lem dua dinamo di kiri dan kanan belakang kardus, lalu pasang rodanya.','Glue the two motors to the back left and right of the card, then fit the wheels.'],['Pasang roda bebas di depan tengah.','Add the caster at the front middle.'],['Sambung kabel kedua dinamo secara paralel: merah ke merah, hitam ke hitam.','Wire both motors in parallel: red to red, black to black.'],['Sambungkan ke kotak baterai dan tutup sambungan dengan selotip listrik.','Connect to the battery box and cover the joints with electrical tape.'],['Nyalakan. Kalau satu roda berputar mundur, tukar dua kabel dinamo itu.','Switch on. If one wheel spins backwards, swap that motor’s two wires.'],['Uji: ukur berapa detik mobilmu menempuh 2 meter.','Test it: time how many seconds it takes to drive 2 meters.']]},
+ {k:'hidrolik',e:'🦾',t:['Lengan Robot Hidrolik','Hydraulic Robot Arm'],time:['2 jam','2 hours'],cost:['Rp35–60 ribu','Rp35–60k'],
+  learn:['Air meneruskan tekanan: dorong di satu suntikan, suntikan lain bergerak.','Water passes pressure on: push one syringe and the other one moves.'],
+  safe:['Pakai suntikan TANPA jarum. Jauhkan air dari alat listrik.','Use syringes WITHOUT needles. Keep water away from electrics.'],
+  mat:[['💉','4 suntikan 10 ml tanpa jarum','4 syringes, 10 ml, no needles'],['🧪','2 selang bening 40 cm yang pas di suntikan','2 clear tubes, 40 cm, that fit the syringes'],['📦','Kardus tebal','Thick cardboard'],['🪵','6 stik es krim','6 craft sticks'],['🔩','Baut kecil atau tusuk sate untuk engsel','Small bolts or skewers for hinges'],['💧','Air + pewarna makanan','Water + food coloring'],['🔥','Lem tembak, kabel ties','Glue gun, cable ties']],
+  steps:[['Potong kardus jadi alas, lengan bawah, dan lengan atas.','Cut the card into a base, a lower arm, and an upper arm.'],['Sambungkan ketiganya dengan engsel tusuk sate supaya bisa naik turun.','Join the three with skewer hinges so they can go up and down.'],['Isi satu suntikan dengan air berwarna, sambungkan selang ke suntikan kedua. Buang gelembung udaranya.','Fill one syringe with colored water and connect the tube to a second one. Push out the air bubbles.'],['Buat sepasang suntikan lagi dengan cara yang sama.','Make a second pair the same way.'],['Ikat satu suntikan di tiap sendi dengan kabel ties.','Cable-tie one syringe to each joint.'],['Dorong suntikan pengendali dan lihat lengannya bergerak. Coba angkat penghapus!','Push the control syringes and watch the arm move. Try lifting an eraser!']]},
+ {k:'gambar',e:'🖍️',t:['Robot Tukang Gambar','Scribble Bot'],time:['45 menit','45 min'],cost:['Rp30–55 ribu','Rp30–55k'],
+  learn:['Beban yang tidak seimbang di dinamo menimbulkan getaran, seperti getar di HP.','An off-balance weight on a motor makes vibration, just like a phone buzzing.'],
+  safe:['Pakai baterai AA, jangan baterai kancing. Ikat rambut panjang menjauh dari dinamo.','Use AA batteries, never button cells. Tie long hair back from the motor.'],
+  mat:[['🥤','1 gelas plastik','1 plastic cup'],['🖍️','3–4 spidol','3–4 markers'],['⚙️','1 dinamo DC 3V','1 DC motor, 3V'],['🔋','Kotak baterai 2×AA dengan saklar + baterai','2×AA battery box with switch + batteries'],['🧷','1 jepitan jemuran kecil (pemberat)','1 small clothes peg (the weight)'],['🩹','Selotip, kertas besar','Tape, big paper']],
+  steps:[['Selotip spidol di sekeliling gelas sebagai kaki, ujung spidol ke bawah.','Tape the markers around the cup as legs, tips down.'],['Tempel dinamo di atas gelas.','Tape the motor on top of the cup.'],['Jepitkan jemuran di as dinamo, agak ke pinggir.','Fix the peg on the motor shaft, off center.'],['Sambungkan dinamo ke kotak baterai.','Connect the motor to the battery box.'],['Buka tutup spidol, taruh di kertas besar, nyalakan!','Uncap the markers, put it on big paper, switch on!'],['Eksperimen: geser pemberatnya. Gambarnya berubah bagaimana?','Experiment: move the weight. How does the drawing change?']]}
+],[
+ {k:'hindar',e:'🚗',t:['Robot Penghindar Rintangan','Obstacle-Avoiding Robot'],time:['4–6 jam','4–6 hours'],cost:['Rp280–420 ribu','Rp280–420k'],
+  learn:['Sensor ultrasonik, mengukur jarak dari waktu pantul suara, dan logika if/else.','Ultrasonic sensing, distance from echo time, and if/else logic.'],
+  safe:['Cabut baterai saat merangkai, cek + dan − dua kali, dan angkat roda saat uji pertama.','Disconnect the battery while wiring, check + and − twice, and lift the wheels for the first test.'],
+  mat:[['🧠','Arduino Uno + kabel USB','Arduino Uno + USB cable'],['🚙','Kit sasis 2WD (2 dinamo TT, 2 roda, 1 caster)','2WD chassis kit (2 TT motors, 2 wheels, 1 caster)'],['🎛️','Driver motor L298N','L298N motor driver'],['📡','Sensor ultrasonik HC-SR04','HC-SR04 ultrasonic sensor'],['🔋','Kotak baterai 6×AA dengan saklar + baterai','6×AA battery box with switch + batteries'],['🔌','20 kabel jumper, obeng kecil','20 jumper wires, small screwdriver'],['💻','Laptop dengan Arduino IDE (gratis)','Laptop with Arduino IDE (free)']],
+  steps:[['Rakit sasis: dinamo, roda, caster. Pasang Arduino dan L298N di atasnya.','Build the chassis: motors, wheels, caster. Mount the Arduino and L298N.'],['L298N ke Arduino: ENA→5, IN1→7, IN2→8, IN3→9, IN4→10, ENB→6 (lepas jumper ENA & ENB).','L298N to Arduino: ENA→5, IN1→7, IN2→8, IN3→9, IN4→10, ENB→6 (remove the ENA & ENB jumpers).'],['Daya: baterai + ke 12V L298N, baterai − ke GND, 5V L298N ke 5V Arduino, GND disatukan. Cabut ini dulu setiap kali USB dicolok.','Power: battery + to L298N 12V, battery − to GND, L298N 5V to Arduino 5V, all grounds joined. Disconnect this whenever USB is plugged in.'],['HC-SR04: VCC→5V, GND→GND, TRIG→11, ECHO→12. Pasang menghadap ke depan.','HC-SR04: VCC→5V, GND→GND, TRIG→11, ECHO→12. Mount it facing forward.'],['Buka Arduino IDE, tempel kode di bawah, lalu Upload.','Open Arduino IDE, paste the code below, and Upload.'],['Uji dengan roda terangkat. Kalau satu roda terbalik, tukar dua kabel dinamonya.','Test with the wheels lifted. If a wheel runs backwards, swap its two motor wires.'],['Tantangan: ubah jarak 20 cm jadi 10 atau 35. Apa bedanya?','Challenge: change 20 cm to 10 or 35. What is different?']],
+  code:`const int ENA=5, IN1=7, IN2=8, IN3=9, IN4=10, ENB=6;
+const int TRIG=11, ECHO=12;
+
+void jalan(int kiri, int kanan) {   // -255 .. 255
+  digitalWrite(IN1, kiri > 0);  digitalWrite(IN2, kiri < 0);
+  digitalWrite(IN3, kanan > 0); digitalWrite(IN4, kanan < 0);
+  analogWrite(ENA, abs(kiri));  analogWrite(ENB, abs(kanan));
+}
+
+long jarakCm() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long t = pulseIn(ECHO, HIGH, 30000);
+  return t == 0 ? 400 : t / 58;
+}
+
+void setup() {
+  int keluar[] = {ENA, IN1, IN2, IN3, IN4, ENB, TRIG};
+  for (int p : keluar) pinMode(p, OUTPUT);
+  pinMode(ECHO, INPUT);
+}
+
+void loop() {
+  if (jarakCm() > 20) {
+    jalan(180, 180);                 // maju
+  } else {
+    jalan(0, 0);        delay(200);  // berhenti
+    jalan(-160, -160);  delay(400);  // mundur
+    jalan(160, -160);   delay(450);  // belok kanan
+  }
+  delay(60);
+}`},
+ {k:'garis',e:'〰️',t:['Robot Pengikut Garis','Line Follower'],time:['5–7 jam','5–7 hours'],cost:['Rp270–400 ribu','Rp270–400k'],
+  learn:['Sensor inframerah dan umpan balik: robot terus mengoreksi arahnya sendiri.','Infrared sensing and feedback: the robot keeps correcting its own path.'],
+  safe:['Cabut baterai saat merangkai dan jangan biarkan kabel menyentuh roda.','Disconnect the battery while wiring and keep wires clear of the wheels.'],
+  mat:[['🧠','Arduino Uno + kabel USB','Arduino Uno + USB cable'],['🚙','Kit sasis 2WD','2WD chassis kit'],['🎛️','Driver motor L298N','L298N motor driver'],['👁️','2 modul sensor IR TCRT5000','2 TCRT5000 IR sensor modules'],['🔋','Kotak baterai 6×AA dengan saklar + baterai','6×AA battery box with switch + batteries'],['🔌','20 kabel jumper','20 jumper wires'],['🛣️','Karton putih besar + lakban hitam 2 cm','Large white board + 2 cm black tape']],
+  steps:[['Rakit sasis, Arduino, dan L298N sama seperti robot penghindar rintangan (pin motor sama).','Build the chassis, Arduino, and L298N as in the obstacle robot (same motor pins).'],['Pasang 2 sensor IR di depan bawah, menghadap lantai, mengapit garis hitam.','Mount the 2 IR sensors at the front, facing the floor, one on each side of the black line.'],['Sensor kiri OUT→2, sensor kanan OUT→3, VCC→5V, GND→GND.','Left sensor OUT→2, right sensor OUT→3, VCC→5V, GND→GND.'],['Buat lintasan lengkung dari lakban hitam di karton putih.','Make a curvy track with black tape on the white board.'],['Putar trimpot sensor sampai lampunya berubah tepat saat lewat garis.','Turn each sensor’s trimpot until its LED changes right as it crosses the line.'],['Upload kode di bawah dan coba di lintasan.','Upload the code below and try it on the track.'],['Tantangan: cari kecepatan tertinggi yang masih tidak keluar garis.','Challenge: find the fastest speed that still stays on the line.']],
+  code:`const int ENA=5, IN1=7, IN2=8, IN3=9, IN4=10, ENB=6;
+const int KIRI=2, KANAN=3;
+const int HITAM=HIGH;   // ganti ke LOW kalau modulmu terbalik
+
+void jalan(int kiri, int kanan) {   // -255 .. 255
+  digitalWrite(IN1, kiri > 0);  digitalWrite(IN2, kiri < 0);
+  digitalWrite(IN3, kanan > 0); digitalWrite(IN4, kanan < 0);
+  analogWrite(ENA, abs(kiri));  analogWrite(ENB, abs(kanan));
+}
+
+void setup() {
+  int keluar[] = {ENA, IN1, IN2, IN3, IN4, ENB};
+  for (int p : keluar) pinMode(p, OUTPUT);
+  pinMode(KIRI, INPUT);
+  pinMode(KANAN, INPUT);
+}
+
+void loop() {
+  bool kiri  = digitalRead(KIRI)  == HITAM;
+  bool kanan = digitalRead(KANAN) == HITAM;
+
+  if (!kiri && !kanan)     jalan(150, 150);   // lurus
+  else if (kiri && !kanan) jalan(-110, 160);  // belok kiri
+  else if (!kiri && kanan) jalan(160, -110);  // belok kanan
+  else                     jalan(0, 0);       // dua-duanya hitam: berhenti
+}`},
+ {k:'servo',e:'🤖',t:['Lengan Robot Servo','Servo Robot Arm'],time:['6–8 jam','6–8 hours'],cost:['Rp230–380 ribu','Rp230–380k'],
+  learn:['Motor servo, sinyal analog, dan memetakan nilai 0–1023 ke sudut 0–180°.','Servo motors, analog input, and mapping 0–1023 to an angle of 0–180°.'],
+  safe:['Beri servo daya 5V terpisah, jangan lebih. Jangan paksa servo yang macet.','Give the servos their own 5V supply, no more. Never force a stuck servo.'],
+  mat:[['🧠','Arduino Uno + kabel USB','Arduino Uno + USB cable'],['🦾','3 servo SG90','3 SG90 servos'],['🎚️','3 potensiometer 10kΩ','3 potentiometers, 10kΩ'],['🔋','Adaptor atau modul daya 5V 2A','5V 2A adapter or power module'],['🔌','Breadboard + 30 kabel jumper','Breadboard + 30 jumper wires'],['📐','Akrilik, stik, atau rangka cetak 3D','Acrylic, sticks, or a 3D-printed frame']],
+  steps:[['Rakit rangka: satu servo untuk putar alas, satu untuk angkat, satu untuk capit.','Build the frame: one servo to turn the base, one to lift, one for the gripper.'],['Kabel sinyal servo ke pin 3, 5, dan 6.','Servo signal wires to pins 3, 5, and 6.'],['Kabel merah servo ke 5V adaptor, cokelat ke GND. Satukan GND adaptor dengan GND Arduino.','Servo red to the adapter’s 5V, brown to GND. Join the adapter GND to the Arduino GND.'],['Kaki tengah potensiometer ke A0, A1, A2. Kaki pinggir ke 5V Arduino dan GND.','Potentiometer middle pins to A0, A1, A2. Outer pins to Arduino 5V and GND.'],['Upload kode di bawah.','Upload the code below.'],['Putar potensiometer dan atur batas sudut supaya lengan tidak menabrak rangkanya.','Turn the pots and adjust the angle limits so the arm never hits its frame.'],['Tantangan: buat lengan merekam gerakan lalu mengulanginya sendiri.','Challenge: make the arm record a motion and replay it by itself.']],
+  code:`#include <Servo.h>
+
+Servo servo[3];
+const int PIN_SERVO[3] = {3, 5, 6};
+const int PIN_POT[3]   = {A0, A1, A2};
+const int BATAS_MIN[3] = {10, 30, 40};
+const int BATAS_MAX[3] = {170, 150, 120};
+float sudut[3] = {90, 90, 80};
+
+void setup() {
+  for (int i = 0; i < 3; i++) {
+    servo[i].attach(PIN_SERVO[i]);
+    servo[i].write(sudut[i]);
+  }
+}
+
+void loop() {
+  for (int i = 0; i < 3; i++) {
+    int target = map(analogRead(PIN_POT[i]), 0, 1023,
+                     BATAS_MIN[i], BATAS_MAX[i]);
+    sudut[i] += (target - sudut[i]) * 0.15;  // gerak halus
+    servo[i].write(sudut[i]);
+  }
+  delay(15);
+}`}
+]];
+if(!prefs.robot||typeof prefs.robot!=='object')prefs.robot={};
+function runRobot(k){
+  const lv=LV(),list=ROB[lv],p=list.find(x=>x.k===k);
+  renderShell({active:'',onPick:()=>{},
+    settings:levels('rlv',RLV,lv,3),
+    hint:p?L('Centang bahan yang sudah ada, lalu ikuti langkahnya satu per satu.','Tick what you already have, then follow the steps one by one.')
+          :L('Pilih jenjangmu, lalu pilih robot yang mau dibuat!','Pick your level, then pick a robot to build!')});
+  wireLevels('rlv',RLV,3,v=>{prefs.lv3.robot=v;save();runRobot()});
+  $('score').style.display='none';
+  const st=x=>prefs.robot[x.k]||(prefs.robot[x.k]={m:[],s:[],done:false});
+  if(!p){
+    $('stage').innerHTML=`<div class="rlist">${list.map(x=>{const n=st(x).s.length;return `<button class="rcard" data-k="${x.k}">
+      <span class="re">${x.e}</span><span class="rt"><b>${tx(x.t)}</b><small>⏱ ${tx(x.time)} · 💰 ± ${tx(x.cost)}</small>
+      <small>${st(x).done?'✅ '+L('Selesai dibuat','Finished'):n?`${n} / ${x.steps.length} ${L('langkah','steps')}`:'🧰 '+x.mat.length+' '+L('bahan','materials')}</small></span></button>`}).join('')}</div>`;
+    document.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>{sfx('tap');runRobot(b.dataset.k);document.querySelector('main').scrollTop=0});
+    nextRound=()=>{};return;
+  }
+  const s=st(p),li=(arr,key,txt)=>arr.map((x,i)=>`<label class="rrow${s[key].includes(i)?' on':''}"><input type="checkbox" data-t="${key}" data-i="${i}" ${s[key].includes(i)?'checked':''}><span>${txt(x,i)}</span>${key==='s'?`<button type="button" class="rsay" data-i="${i}" aria-label="${L('Bacakan','Read aloud')}">🔊</button>`:''}</label>`).join('');
+  $('stage').innerHTML=`<div class="rproj">
+    <button class="big" id="rback">◀ ${L('Semua robot','All robots')}</button>
+    <div class="rhead"><span>${p.e}</span><h2>${tx(p.t)}</h2><small>⏱ ${tx(p.time)} · 💰 ${L('kira-kira','about')} ${tx(p.cost)}</small></div>
+    <div class="rbox"><h3>💡 ${L('Yang dipelajari','What you learn')}</h3><p>${tx(p.learn)}</p></div>
+    <div class="rbox"><h3>🧰 ${L('Bahan yang dibutuhkan','What you need')}</h3>${li(p.mat,'m',x=>`${x[0]} ${x[lang==='id'?1:2]}`)}</div>
+    <div class="rbox safe"><h3>⚠️ ${L('Aman dulu','Safety first')}</h3><p>${tx(p.safe)}</p></div>
+    <div class="rbox"><h3>👣 ${L('Langkah membuat','How to build it')}</h3>${li(p.steps,'s',(x,i)=>`<b>${i+1}.</b> ${tx(x).replace(/</g,'&lt;')}`)}</div>
+    ${p.code?`<div class="rbox"><h3>💻 ${L('Kode Arduino','Arduino code')}</h3><pre id="rcode"></pre><button class="big go" id="rcopy">📋 ${L('Salin kode','Copy code')}</button></div>`:''}
+    <div class="word" id="rdone">${s.done?'🏆 '+L('Robot ini sudah kamu selesaikan!','You finished this robot!'):''}</div>
+  </div>`;
+  if(p.code){$('rcode').textContent=p.code;
+    $('rcopy').onclick=async()=>{let good=false;try{await navigator.clipboard.writeText(p.code);good=true}catch(e){const r=document.createRange();r.selectNodeContents($('rcode'));const g=getSelection();g.removeAllRanges();g.addRange(r)}
+      $('rcopy').textContent=good?'✔ '+L('Tersalin','Copied'):L('Kode sudah diblok, salin manual','Selected, copy it manually')};}
+  $('rback').onclick=()=>{stopVoice();runRobot();document.querySelector('main').scrollTop=0};
+  document.querySelectorAll('.rsay').forEach(b=>b.onclick=e=>{e.preventDefault();say(tx(p.steps[+b.dataset.i]))});
+  document.querySelectorAll('.rrow input').forEach(c=>c.onchange=()=>{
+    const a=s[c.dataset.t],i=+c.dataset.i,j=a.indexOf(i);
+    if(c.checked&&j<0)a.push(i);if(!c.checked&&j>=0)a.splice(j,1);
+    c.closest('.rrow').classList.toggle('on',c.checked);sfx('tap');
+    if(c.dataset.t==='s'&&!s.done&&a.length===p.steps.length){s.done=true;praise();celebrate();addStar();$('rdone').textContent='🏆 '+L('Hore, robotmu jadi!','Hooray, your robot is done!')}
+    save();
+  });
+  nextRound=()=>{};
+}
+
 const ACTS={
+  robot:{grp:'l',emoji:'🦾',label:['Robotik Anak','Robotics'],sub:['TK · SD · SMA · Bahan & langkah','3 levels · Materials & steps'],color:'#0f8b8d',run:runRobot,art:'assets/char/kiko_merayakan.webp'},
   angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
   huruf:{grp:'r',emoji:'🔤',label:['Huruf','Letters'],sub:['A–Z & bunyi','A–Z & sounds'],color:'#ff5d73',run:runHuruf},
   hitung:{grp:'m',emoji:'🍎',label:['Berhitung','Counting'],sub:['Hitung & bandingkan','Count & compare'],color:'#1fb589',run:runHitung},
@@ -2417,7 +2619,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v26</p>`;
+    <p class="ver">Learn With Jean · v27</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('album').onclick=openAlbum;
   $('mascot').onclick=()=>{
