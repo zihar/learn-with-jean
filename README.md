@@ -16,7 +16,7 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 - 🧩 **Soal Cerita** — model batang: digabung, diambil, bandingkan (selisih), dan kelompok sama besar (awal perkalian).
 - 🧠 **Memory** — cocokkan pasangan kartu; tema hewan/buah/angka/huruf, 3–8 pasang.
 
-Pilihan bahasa suara **Indonesia/Inggris**, skor, dan preferensi tersimpan otomatis.
+Aplikasi **dwibahasa (Inggris/Indonesia)**: pilihan bahasa di pojok kanan atas mengganti seluruh teks dan suara. Bawaannya **Inggris**. Bahasa, skor, dan preferensi tersimpan otomatis.
 
 ## Fitur suara (mikrofon)
 

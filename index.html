@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -62,7 +62,7 @@ select{font-size:16px;font-weight:600;box-shadow:0 3px 0 #0001;border-radius:16p
 button:focus-visible,select:focus-visible{outline:4px solid var(--purple);outline-offset:3px}
 .chip{min-height:48px;min-width:48px;padding:0 14px;border-radius:50%;background:#fff;font-size:20px;box-shadow:0 4px 0 #d9c9ff}
 .chip:active{transform:translateY(3px);box-shadow:0 1px 0 #d9c9ff}
-.tabs{background:#ffffffcc;border-radius:22px;padding:6px;gap:6px;box-shadow:0 5px 0 #e4d8ff}
+.tabs{position:relative;z-index:2;background:#ffffffcc;border-radius:22px;padding:6px;gap:6px;box-shadow:0 5px 0 #e4d8ff}
 .tabs button{flex:1;min-height:50px;border-radius:16px;background:transparent;font-size:16px;font-weight:600;padding:0 8px}
 .tabs button.on{background:var(--blue);color:#fff;box-shadow:0 3px 0 #2a5fb8}
 #settings:empty{display:none}
@@ -93,10 +93,10 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--purple);outlin
 .actcard .starbadge{margin-top:6px;font-size:15px;font-weight:700;color:var(--ink);background:#fff;border-radius:999px;padding:3px 12px;box-shadow:0 2px 0 #0000001f}
 /* ---- stage ---- */
 .stage{background:var(--paper);border-radius:36px;padding:22px;display:grid;gap:18px;justify-items:center;box-shadow:0 12px 0 #e4d8ff;position:relative;min-height:44dvh}
-.num{font-family:var(--disp);font-size:clamp(120px,38vw,250px);line-height:.9;font-weight:800;color:var(--blue);min-height:1em;display:grid;place-items:center;text-shadow:0 6px 0 #d6e6ff}
+.num{pointer-events:none;font-family:var(--disp);font-size:clamp(120px,38vw,250px);line-height:.9;font-weight:800;color:var(--blue);min-height:1em;display:grid;place-items:center;text-shadow:0 6px 0 #d6e6ff}
 .num.pop{animation:pop .42s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
-.letter{font-family:var(--disp);font-size:clamp(108px,33vw,230px);line-height:.95;font-weight:800;color:var(--blue);text-align:center;text-shadow:0 6px 0 #d6e6ff}
+.letter{pointer-events:none;font-family:var(--disp);font-size:clamp(108px,33vw,230px);line-height:.95;font-weight:800;color:var(--blue);text-align:center;text-shadow:0 6px 0 #d6e6ff}
 .letter small{display:block;font-size:.42em;color:var(--coral);text-shadow:0 4px 0 #ffd9df;margin-top:6px}
 .exline{font-size:clamp(20px,5vw,28px);font-weight:600}
 .exline .em{font-size:1.5em;vertical-align:middle}
@@ -211,9 +211,9 @@ svg.shape{width:84px;height:84px;display:block}
   <button class="chip" id="back" hidden aria-label="Beranda">◀</button>
   <h1 id="title">Learn With Jean</h1>
   <button class="chip" id="sound" aria-label="Nyalakan atau matikan efek suara">🔊</button>
-  <select id="lang" aria-label="Bahasa suara">
-    <option value="id">Suara: Indonesia</option>
-    <option value="en">Voice: English</option>
+  <select id="lang" aria-label="Language / Bahasa">
+    <option value="en">🌐 English</option>
+    <option value="id">🌐 Bahasa Indonesia</option>
   </select>
 </header>
 <div id="screen"></div>
@@ -225,7 +225,7 @@ const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let lang='id',ok=0,bad=0,nextRound=null,curAct=null,scoreRenderer=()=>{};
+let lang='en',ok=0,bad=0,nextRound=null,curAct=null,scoreRenderer=()=>{};
 
 /* ---------- prefs ---------- */
 let prefs={};
@@ -282,6 +282,8 @@ const UILANG={
   en:{correct:'✅ Correct!',try:'try again',heard:'Heard',count:'How many?',more:'Which has more?',plus:'plus',again:'🔁 Play again',nice:'Nice!',benar:'Right',belum:'Not yet',sisa:'Left',listen:'Listen',hearmore:'Listen again',sebut:'🎤 Say it',jawab:'🎤 Answer by voice',mic:'● Listening…'}
 };
 const T=k=>UILANG[lang][k];
+const L=(id,en)=>lang==='id'?id:en;
+const tx=v=>Array.isArray(v)?L(v[0],v[1]):v;
 
 /* ---------- speech in (Web Speech API; Safari iOS/Chrome over HTTPS) ---------- */
 let dictation=null,onHeard=null,onPartial=null,onMicState=null;
@@ -377,6 +379,7 @@ const MEM_THEMES={
  angka:['1','2','3','4','5','6','7','8','9','10'],
  huruf:['A','B','C','D','E','F','G','H','I','J']
 };
+const MEM_NAMES={hewan:['Hewan','Animals'],buah:['Buah','Fruit'],angka:['Angka','Numbers'],huruf:['Huruf','Letters']};
 const shapeName=s=>lang==='id'?s.id:s.en;
 const colorName=c=>lang==='id'?c.id:c.en;
 const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="true">${s.svg(c)}</svg>`;
@@ -454,11 +457,11 @@ function drawRound(target,speakFn,hintTxt){
   let pen=PENS.includes(pen0)?pen0:PENS[0];
   $('stage').innerHTML=`
     <div class="drawwrap"><canvas id="pad"></canvas></div>
-    <div class="row center pens" id="pens">${PENS.map(c=>`<button class="pen${c===pen?' on':''}" data-c="${c}" style="background:${c}" aria-label="Warna"></button>`).join('')}</div>
+    <div class="row center pens" id="pens">${PENS.map(c=>`<button class="pen${c===pen?' on':''}" data-c="${c}" style="background:${c}" aria-label="${L('Warna','Color')}"></button>`).join('')}</div>
     <div class="row center">
       <button class="big go" id="hear">🔊 ${T('listen')}</button>
-      <button class="big" id="clear">🧽 Hapus</button>
-      <button class="big yes" id="done">✅ Selesai</button>
+      <button class="big" id="clear">🧽 ${L('Hapus','Clear')}</button>
+      <button class="big yes" id="done">✅ ${L('Selesai','Done')}</button>
     </div>
     <div class="word" id="w"></div>`;
   if(hintTxt!=null)$('footHint').textContent=hintTxt;
@@ -487,7 +490,7 @@ function runAngka(mode){
   let deck=[],cur=0;
   const draw=()=>{if(!deck.length){deck=shuffle(Array.from({length:max-min+1},(_,i)=>i+min));if(deck.length>1&&deck[0]===cur)deck.push(deck.shift())}cur=deck.shift()};
   renderShell({
-    tabs:[{k:'card',label:'🔢 Kartu'},{k:'quiz',label:'👂 Dengar'},{k:'draw',label:'✏️ Gambar'}],
+    tabs:[{k:'card',label:'🔢 '+L('Kartu','Cards')},{k:'quiz',label:'👂 '+L('Dengar','Listen')},{k:'draw',label:'✏️ '+L('Gambar','Draw')}],
     active:mode,onPick:runAngka,
     settings:`<select id="range" aria-label="Rentang">${['1-10','11-20','1-20','1-30','1-50','1-100','1-120'].map(r=>`<option value="${r}" ${r===rangeV?'selected':''}>${r.replace('-',' – ')}</option>`).join('')}</select>`
   });
@@ -501,10 +504,10 @@ function runAngka(mode){
           ${micOn?`<button class="big go" id="mic">${T('sebut')}</button>`:''}
         </div>
         <div class="row center">
-          <button class="big yes" id="yes">👍 Bisa!</button>
-          <button class="big no" id="no">🔁 Belum</button>
+          <button class="big yes" id="yes">👍 ${L('Bisa!','Got it!')}</button>
+          <button class="big no" id="no">🔁 ${T('belum')}</button>
         </div>`;
-      $('footHint').textContent=micOn?'Lihat angkanya, tekan 🎤 lalu sebutkan — dicek otomatis. (👍/🔁 untuk tandai manual.)':'Minta anak menyebut angkanya, lalu 👍 Bisa / 🔁 Belum.';
+      $('footHint').textContent=micOn?L('Lihat angkanya, tekan 🎤 lalu sebutkan — dicek otomatis. (👍/🔁 untuk tandai manual.)','Look at the number, tap 🎤 and say it — checked automatically. (👍/🔁 to mark by hand.)'):L('Minta anak menyebut angkanya, lalu 👍 Bisa / 🔁 Belum.','Ask your child to say the number, then 👍 Got it / 🔁 Not yet.');
       $('hear').onclick=()=>{$('w').textContent=word(cur);say(cur)};
       $('yes').onclick=()=>{ok++;addStar();drawScore();celebrate();nextRound()};
       $('no').onclick=()=>{bad++;$('w').textContent=word(cur);say(cur);drawScore();setTimeout(nextRound,1600)};
@@ -520,10 +523,10 @@ function runAngka(mode){
       quizRound({hearLabel:T('hearmore'),hearFn:()=>say(cur),autoHear:true,
         options:opts.map(v=>({val:v,html:v})),correct:cur,
         speakRight:()=>{praise()},rightText:()=>word(cur),
-        hint:'Dengarkan angkanya, lalu ketuk yang benar.'});
+        hint:L('Dengarkan angkanya, lalu ketuk yang benar.','Listen to the number, then tap the right one.')});
     };
   }else{
-    nextRound=()=>{draw();drawRound(cur,()=>say(cur),'Dengar angkanya, lalu gambar sendiri. Selesai untuk melihat.')};
+    nextRound=()=>{draw();drawRound(cur,()=>say(cur),L('Dengar angkanya, lalu gambar sendiri. Selesai untuk melihat.','Listen, then draw the number yourself. Tap Done to see it.'))};
   }
   nextRound();
 }
@@ -534,7 +537,7 @@ function runHuruf(mode){
   let deck=[],cur='A';
   const draw=()=>{if(!deck.length){deck=shuffle(LETTERS.slice());if(deck[0]===cur)deck.push(deck.shift())}cur=deck.shift()};
   const ex=L=>{const e=LW[L]?LW[L][lang]:null;return e?`${e[0]} <span class="em">${e[1]}</span>`:''};
-  renderShell({tabs:[{k:'card',label:'🔤 Kartu'},{k:'quiz',label:'👂 Dengar'},{k:'draw',label:'✏️ Gambar'}],active:mode,onPick:runHuruf});
+  renderShell({tabs:[{k:'card',label:'🔤 '+L('Kartu','Cards')},{k:'quiz',label:'👂 '+L('Dengar','Listen')},{k:'draw',label:'✏️ '+L('Gambar','Write')}],active:mode,onPick:runHuruf});
   if(mode==='card'){
     nextRound=()=>{draw();const e=LW[cur]?LW[cur][lang]:null;
       $('stage').innerHTML=`
@@ -542,10 +545,10 @@ function runHuruf(mode){
         <div class="exline" id="w">${cur} ${lang==='id'?'untuk':'for'} ${ex(cur)}</div>
         <div class="row center">
           <button class="big go" id="hear">🔊 ${T('listen')}</button>
-          <button class="big yes" id="yes">👍 Bisa!</button>
-          <button class="big no" id="no">🔁 Belum</button>
+          <button class="big yes" id="yes">👍 ${L('Bisa!','Got it!')}</button>
+          <button class="big no" id="no">🔁 ${T('belum')}</button>
         </div>`;
-      $('footHint').textContent='Minta anak menyebut hurufnya, lalu Bisa/Belum. Dengar untuk mendengar huruf & contohnya.';
+      $('footHint').textContent=L('Minta anak menyebut hurufnya, lalu Bisa/Belum. Dengar untuk mendengar huruf & contohnya.','Ask your child to say the letter, then Got it / Not yet. Listen plays the letter and its word.');
       const speak=()=>{say(cur);if(e)setTimeout(()=>say((lang==='id'?cur+' untuk ':cur+' for ')+e[0]),700)};
       $('hear').onclick=speak;
       $('yes').onclick=()=>{ok++;addStar();drawScore();celebrate();nextRound()};
@@ -556,10 +559,10 @@ function runHuruf(mode){
     nextRound=()=>{draw();const set=new Set([cur]);while(set.size<4)set.add(LETTERS[rnd(26)]);const opts=shuffle([...set]);
       quizRound({hearLabel:T('hearmore'),hearFn:()=>say(cur),autoHear:true,
         options:opts.map(v=>({val:v,html:v})),correct:cur,
-        rightText:()=>cur,hint:'Dengar hurufnya, lalu ketuk yang benar.'});
+        rightText:()=>cur,hint:L('Dengar hurufnya, lalu ketuk yang benar.','Listen to the letter, then tap the right one.')});
     };
   }else{
-    nextRound=()=>{draw();drawRound(cur,()=>say(cur),'Dengar hurufnya, lalu tulis sendiri. Selesai untuk melihat.')};
+    nextRound=()=>{draw();drawRound(cur,()=>say(cur),L('Dengar hurufnya, lalu tulis sendiri. Selesai untuk melihat.','Listen, then write the letter yourself. Tap Done to see it.'))};
   }
   nextRound();
 }
@@ -569,8 +572,8 @@ function runHitung(mode){
   mode=mode||prefs.hitungMode||'count';prefs.hitungMode=mode;save();
   const maxV=prefs.hitungMax||10;
   renderShell({
-    tabs:[{k:'count',label:'🍎 Hitung'},{k:'more',label:'⚖️ Lebih banyak'}],active:mode,onPick:runHitung,
-    settings:mode==='count'?`<select id="hmax" aria-label="Sampai">${[5,10,15,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>sampai ${v}</option>`).join('')}</select>`:''
+    tabs:[{k:'count',label:'🍎 '+L('Hitung','Count')},{k:'more',label:'⚖️ '+L('Lebih banyak','Which is more')}],active:mode,onPick:runHitung,
+    settings:mode==='count'?`<select id="hmax" aria-label="Sampai">${[5,10,15,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>${L('sampai','up to')} ${v}</option>`).join('')}</select>`:''
   });
   if($('hmax'))$('hmax').onchange=e=>{prefs.hitungMax=+e.target.value;save();runHitung(mode)};
   if(mode==='count'){
@@ -579,7 +582,7 @@ function runHitung(mode){
       quizRound({hearLabel:T('count'),hearFn:()=>say(T('count')),micValue:target,
         promptHTML:`<div class="objs">${Array.from({length:target},()=>`<span>${obj}</span>`).join('')}</div>`,
         options:opts.map(v=>({val:v,html:v})),correct:target,rightText:()=>word(target),
-        hint:'Hitung bendanya, lalu ketuk/ucapkan jumlahnya.'});
+        hint:L('Hitung bendanya, lalu ketuk/ucapkan jumlahnya.','Count the things, then tap or say how many.')});
     };
   }else{
     nextRound=()=>{const obj=OBJS[rnd(OBJS.length)];let a=1+rnd(9),b=1+rnd(9);if(a===b)b=b<9?b+1:b-1;
@@ -587,7 +590,7 @@ function runHitung(mode){
       const left={val:0,html:panel(a)},right={val:1,html:panel(b)};
       quizRound({hearLabel:T('more'),hearFn:()=>say(T('more')),autoHear:true,pickClass:'two',
         options:[left,right],correct:a>b?0:1,rightText:()=>T('nice'),
-        hint:'Ketuk kelompok yang jumlahnya lebih banyak.'});
+        hint:L('Ketuk kelompok yang jumlahnya lebih banyak.','Tap the group that has more.')});
     };
   }
   nextRound();
@@ -596,20 +599,20 @@ function runHitung(mode){
 /* ---------- ACTIVITY: Bentuk & Warna ---------- */
 function runBentuk(mode){
   mode=mode||prefs.bentukMode||'shape';prefs.bentukMode=mode;save();
-  renderShell({tabs:[{k:'shape',label:'🔺 Bentuk'},{k:'color',label:'🎨 Warna'},{k:'pattern',label:'🧩 Pola'}],active:mode,onPick:runBentuk});
+  renderShell({tabs:[{k:'shape',label:'🔺 '+L('Bentuk','Shapes')},{k:'color',label:'🎨 '+L('Warna','Colors')},{k:'pattern',label:'🧩 '+L('Pola','Patterns')}],active:mode,onPick:runBentuk});
   if(mode==='shape'){
     nextRound=()=>{const target=SHAPES[rnd(SHAPES.length)];const set=new Set([target]);while(set.size<4)set.add(SHAPES[rnd(SHAPES.length)]);
       const opts=shuffle([...set]);const col='#2f6fed';
       quizRound({hearLabel:T('hearmore'),hearFn:()=>say(shapeName(target)),autoHear:true,
         options:opts.map(s=>({val:s.id,html:shapeSVG(s,col)})),correct:target.id,
-        rightText:()=>shapeName(target),hint:'Dengar nama bentuknya, lalu ketuk yang cocok.'});
+        rightText:()=>shapeName(target),hint:L('Dengar nama bentuknya, lalu ketuk yang cocok.','Listen to the shape name, then tap the match.')});
     };
   }else if(mode==='color'){
     nextRound=()=>{const target=COLORS[rnd(COLORS.length)];const set=new Set([target]);while(set.size<4)set.add(COLORS[rnd(COLORS.length)]);
       const opts=shuffle([...set]);
       quizRound({hearLabel:T('hearmore'),hearFn:()=>say(colorName(target)),autoHear:true,
         options:opts.map(c=>({val:c.id,html:`<span class="swatch" style="background:${c.hex}"></span>`})),correct:target.id,
-        rightText:()=>colorName(target),hint:'Dengar nama warnanya, lalu ketuk yang cocok.'});
+        rightText:()=>colorName(target),hint:L('Dengar nama warnanya, lalu ketuk yang cocok.','Listen to the color name, then tap the match.')});
     };
   }else{
     nextRound=()=>{
@@ -625,9 +628,9 @@ function runBentuk(mode){
       const prompt=`<div class="seq">${shown.map(x=>`<span class="cell">${cell(x)}</span>`).join('')}<span class="cell q">?</span></div>`;
       const set=new Set([answer]);while(set.size<Math.min(3,pal.length))set.add(pal[rnd(pal.length)]);
       const opts=shuffle([...set]);
-      quizRound({hearLabel:(lang==='id'?'Lanjutkan':'What is next'),hearFn:()=>say(lang==='id'?'Apa berikutnya?':'What comes next?'),
+      quizRound({hearLabel:(lang==='id'?'Lanjutkan':'What comes next?'),hearFn:()=>say(lang==='id'?'Apa berikutnya?':'What comes next?'),
         promptHTML:prompt,options:opts.map(x=>({val:useShape?x.id:x.id,html:cell(x)})),correct:useShape?answer.id:answer.id,
-        rightText:()=>T('nice'),hint:'Lihat polanya, lalu ketuk yang berikutnya.'});
+        rightText:()=>T('nice'),hint:L('Lihat polanya, lalu ketuk yang berikutnya.','Look at the pattern, then tap what comes next.')});
     };
   }
   nextRound();
@@ -637,7 +640,7 @@ function runBentuk(mode){
 function runTambah(){
   const maxV=prefs.tambahMax||10;
   renderShell({active:'',onPick:()=>{},
-    settings:`<select id="tmax" aria-label="Sampai">${[5,10,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>sampai ${v}</option>`).join('')}</select>`});
+    settings:`<select id="tmax" aria-label="Sampai">${[5,10,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>${L('sampai','up to')} ${v}</option>`).join('')}</select>`});
   $('tmax').onchange=e=>{prefs.tambahMax=+e.target.value;save();runTambah()};
   const obj=()=>OBJS[rnd(OBJS.length)];
   nextRound=()=>{
@@ -647,7 +650,7 @@ function runTambah(){
     const opts=nearNums(sum,1,maxV,Math.min(4,maxV));
     quizRound({hearLabel:T('listen'),hearFn:()=>say(`${word(a)} ${T('plus')} ${word(b)}`),autoHear:true,micValue:sum,
       promptHTML:prompt,options:opts.map(v=>({val:v,html:v})),correct:sum,
-      rightText:()=>`${a} + ${b} = ${sum}`,hint:'Hitung semuanya, lalu ketuk/ucapkan jumlahnya.'});
+      rightText:()=>`${a} + ${b} = ${sum}`,hint:L('Hitung semuanya, lalu ketuk/ucapkan jumlahnya.','Count them all, then tap or say the total.')});
   };
   nextRound();
 }
@@ -662,8 +665,8 @@ function bondHTML(top,l,r){
 function runSepuluh(mode){
   mode=mode||prefs.sepMode||'bond';prefs.sepMode=mode;save();
   const lvl=prefs.sepLvl||'10',ID=lang==='id';
-  renderShell({tabs:[{k:'bond',label:'🍒 Pasangan'},{k:'ten',label:'🔟 Buat 10'}],active:mode,onPick:runSepuluh,
-    settings:mode==='bond'?`<select id="slvl" aria-label="Angka">${[['5','sampai 5'],['10','sampai 10'],['t','pasangan 10']].map(([v,l])=>`<option value="${v}" ${v===lvl?'selected':''}>${l}</option>`).join('')}</select>`:''});
+  renderShell({tabs:[{k:'bond',label:'🍒 '+L('Pasangan','Bonds')},{k:'ten',label:'🔟 '+L('Buat 10','Make 10')}],active:mode,onPick:runSepuluh,
+    settings:mode==='bond'?`<select id="slvl" aria-label="Angka">${[['5',L('sampai 5','up to 5')],['10',L('sampai 10','up to 10')],['t',L('pasangan 10','bonds of 10')]].map(([v,l])=>`<option value="${v}" ${v===lvl?'selected':''}>${l}</option>`).join('')}</select>`:''});
   if($('slvl'))$('slvl').onchange=e=>{prefs.sepLvl=e.target.value;save();runSepuluh(mode)};
   const pick=(c,lo,hi)=>nearNums(c,lo,hi,4).map(v=>({val:v,html:v}));
   if(mode==='bond'){
@@ -709,8 +712,8 @@ function runCepat(op){
   const maxV=prefs.cepatMax||10,N=10,ID=lang==='id';
   if(!prefs.cepatBest||typeof prefs.cepatBest!=='object')prefs.cepatBest={};
   const key=op+maxV;
-  renderShell({tabs:[{k:'add',label:'➕ Tambah'},{k:'sub',label:'➖ Kurang'},{k:'mix',label:'🔀 Campur'}],active:op,onPick:runCepat,
-    settings:`<select id="cmax" aria-label="Sampai">${[5,10,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>sampai ${v}</option>`).join('')}</select>`,
+  renderShell({tabs:[{k:'add',label:'➕ '+L('Tambah','Add')},{k:'sub',label:'➖ '+L('Kurang','Subtract')},{k:'mix',label:'🔀 '+L('Campur','Mix')}],active:op,onPick:runCepat,
+    settings:`<select id="cmax" aria-label="Sampai">${[5,10,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>${L('sampai','up to')} ${v}</option>`).join('')}</select>`,
     hint:ID?'10 soal, secepatnya. Rekor tercatat kalau semuanya benar.':'10 quick sums. A record counts when all are right.'});
   $('cmax').onchange=e=>{prefs.cepatMax=+e.target.value;save();runCepat(op)};
   const fmt=s=>s.toFixed(1)+(ID?' detik':' s');
@@ -732,7 +735,7 @@ function runCepat(op){
     let i=0,typed='',right=0,busy=false;const t0=performance.now();
     $('stage').innerHTML=`<div class="clock"><span id="cprog">1/${N}</span><span>⏱️ <b id="ctime">0.0</b></span></div>
       <div class="drill" id="cq"></div>
-      <div class="keypad" id="kp">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Hapus">⌫</button><button data-d="0">0</button><button data-d="ok" class="kok" aria-label="Jawab">✔</button></div>`;
+      <div class="keypad" id="kp">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="${L('Hapus','Delete')}">⌫</button><button data-d="0">0</button><button data-d="ok" class="kok" aria-label="${L('Jawab','Answer')}">✔</button></div>`;
     const tick=setInterval(()=>{const el=$('ctime');if(!el||curAct!=='cepat'){clearInterval(tick);return}el.textContent=((performance.now()-t0)/1000).toFixed(1)},100);
     const show=cls=>{$('cq').innerHTML=`<span>${qs[i].t}</span><span>=</span><span class="ans ${cls||''}">${typed||'&nbsp;'}</span>`};
     const onKey=e=>{if(!$('cq')){document.removeEventListener('keydown',onKey);return}
@@ -774,8 +777,8 @@ function runCepat(op){
 function runSoal(mode){
   mode=mode||prefs.soalMode||'add';prefs.soalMode=mode;save();
   const maxV=prefs.soalMax||10;
-  renderShell({tabs:[{k:'add',label:'➕ Digabung'},{k:'sub',label:'➖ Diambil'},{k:'cmp',label:'⚖️ Banding'},{k:'grp',label:'🍱 Kelompok'}],active:mode,onPick:runSoal,
-    settings:`<select id="smax" aria-label="Sampai">${[10,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>sampai ${v}</option>`).join('')}</select>`});
+  renderShell({tabs:[{k:'add',label:'➕ '+L('Digabung','Join')},{k:'sub',label:'➖ '+L('Diambil','Take away')},{k:'cmp',label:'⚖️ '+L('Banding','Compare')},{k:'grp',label:'🍱 '+L('Kelompok','Groups')}],active:mode,onPick:runSoal,
+    settings:`<select id="smax" aria-label="Sampai">${[10,20].map(v=>`<option value="${v}" ${v===maxV?'selected':''}>${L('sampai','up to')} ${v}</option>`).join('')}</select>`});
   $('smax').onchange=e=>{prefs.soalMax=+e.target.value;save();runSoal(mode)};
   const obj=()=>OBJS[rnd(OBJS.length)];
   const cells=(n,cls,em)=>Array.from({length:n},()=>`<span class="cell ${cls}">${em}</span>`).join('');
@@ -836,12 +839,12 @@ function runMemory(){
   const pairs=prefs.memPairs||6;const theme=prefs.memTheme||'hewan';
   $('screen').innerHTML=`
     <div id="settings" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      <select id="mpairs" aria-label="Pasangan">${[3,6,8].map(v=>`<option value="${v}" ${v===pairs?'selected':''}>${v} pasang</option>`).join('')}</select>
-      <select id="mtheme" aria-label="Tema">${Object.keys(MEM_THEMES).map(k=>`<option value="${k}" ${k===theme?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select>
+      <select id="mpairs" aria-label="Pasangan">${[3,6,8].map(v=>`<option value="${v}" ${v===pairs?'selected':''}>${v} ${L('pasang','pairs')}</option>`).join('')}</select>
+      <select id="mtheme" aria-label="Tema">${Object.keys(MEM_THEMES).map(k=>`<option value="${k}" ${k===theme?'selected':''}>${tx(MEM_NAMES[k])}</option>`).join('')}</select>
     </div>
     <section class="stage" id="stage"></section>
     <div class="stars" id="score"></div>
-    <p class="hint" id="footHint">Buka dua kartu yang sama. Temukan semua pasangannya!</p>`;
+    <p class="hint" id="footHint">${L('Buka dua kartu yang sama. Temukan semua pasangannya!','Turn over two matching cards. Find all the pairs!')}</p>`;
   $('mpairs').onchange=e=>{prefs.memPairs=+e.target.value;save();runMemory()};
   $('mtheme').onchange=e=>{prefs.memTheme=e.target.value;save();runMemory()};
   const syms=shuffle(MEM_THEMES[theme]).slice(0,pairs);
@@ -850,7 +853,7 @@ function runMemory(){
   let moves=0,found=0,first=null,lock=false;
   $('stage').innerHTML=`<div class="mem" id="mem" style="--cols:${cols}">${cards.map((s,i)=>`<button class="mcard" data-i="${i}"><span class="mface">${esc(s)}</span></button>`).join('')}</div>
     <div class="row center"><button class="big yes" id="again">${T('again')}</button></div>`;
-  const stat=()=>{const el=$('score');if(el)el.innerHTML=`<span class="pill star">⭐ <b>${starsOf('memory')}</b></span><span class="pill">Langkah <b>${moves}</b></span><span class="pill ok">Pasangan <b>${found}/${pairs}</b></span>`};
+  const stat=()=>{const el=$('score');if(el)el.innerHTML=`<span class="pill star">⭐ <b>${starsOf('memory')}</b></span><span class="pill">${L('Langkah','Moves')} <b>${moves}</b></span><span class="pill ok">${L('Pasangan','Pairs')} <b>${found}/${pairs}</b></span>`};
   scoreRenderer=stat;stat();
   $('again').onclick=runMemory;
   const btns=[...document.querySelectorAll('.mcard')];
@@ -863,7 +866,7 @@ function runMemory(){
       first.b.classList.add('done');b.classList.add('done');found++;addStar();stat();
       if(/^[0-9A-Za-z]+$/.test(sym))say(sym);
       first=null;
-      if(found===pairs){sfx('win');celebrate();setTimeout(()=>{say(PRAISE[lang][0]);},200);$('footHint').textContent='🎉 '+T('nice')+' Semua pasangan ketemu!';}
+      if(found===pairs){sfx('win');celebrate();setTimeout(()=>{say(PRAISE[lang][0]);},200);$('footHint').textContent='🎉 '+T('nice')+' '+L('Semua pasangan ketemu!','All pairs found!');}
     }else{
       sfx('wrong');
       lock=true;const a=first;first=null;
@@ -874,16 +877,17 @@ function runMemory(){
 
 /* ---------- registry + router ---------- */
 const ACTS={
-  angka:{emoji:'🔢',label:'Angka',sub:'Kartu · Dengar · Gambar',color:'#2f6fed',title:'🔢 Angka',run:runAngka},
-  huruf:{emoji:'🔤',label:'Huruf',sub:'A–Z & bunyi',color:'#ff5d73',title:'🔤 Huruf',run:runHuruf},
-  hitung:{emoji:'🍎',label:'Berhitung',sub:'Hitung & bandingkan',color:'#1fb589',title:'🍎 Berhitung',run:runHitung},
-  bentuk:{emoji:'🔺',label:'Bentuk & Warna',sub:'Bentuk · Warna · Pola',color:'#f5a623',title:'🔺 Bentuk & Warna',run:runBentuk},
-  tambah:{emoji:'➕',label:'Tambah',sub:'Penjumlahan bergambar',color:'#9b59f6',title:'➕ Tambah',run:runTambah},
-  sepuluh:{emoji:'🍒',label:'Pasangan 10',sub:'Pecah angka · Buat 10',color:'#e5486a',title:'🍒 Pasangan 10',run:runSepuluh},
-  cepat:{emoji:'⏱️',label:'Latihan Cepat',sub:'10 soal · kejar rekor',color:'#14a3b8',title:'⏱️ Latihan Cepat',run:runCepat},
-  soal:{emoji:'🧩',label:'Soal Cerita',sub:'Model batang',color:'#ef7d3a',title:'🧩 Soal Cerita',run:runSoal},
-  memory:{emoji:'🧠',label:'Memory',sub:'Cocokkan pasangan',color:'#e0518a',title:'🧠 Memory',run:runMemory}
+  angka:{emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
+  huruf:{emoji:'🔤',label:['Huruf','Letters'],sub:['A–Z & bunyi','A–Z & sounds'],color:'#ff5d73',run:runHuruf},
+  hitung:{emoji:'🍎',label:['Berhitung','Counting'],sub:['Hitung & bandingkan','Count & compare'],color:'#1fb589',run:runHitung},
+  bentuk:{emoji:'🔺',label:['Bentuk & Warna','Shapes & Colors'],sub:['Bentuk · Warna · Pola','Shapes · Colors · Patterns'],color:'#f5a623',run:runBentuk},
+  tambah:{emoji:'➕',label:['Tambah','Adding'],sub:['Penjumlahan bergambar','Picture sums'],color:'#9b59f6',run:runTambah},
+  sepuluh:{emoji:'🍒',label:['Pasangan 10','Make 10'],sub:['Pecah angka · Buat 10','Number bonds · Make 10'],color:'#e5486a',run:runSepuluh},
+  cepat:{emoji:'⏱️',label:['Latihan Cepat','Speed Drill'],sub:['10 soal · kejar rekor','10 sums · beat your best'],color:'#14a3b8',run:runCepat},
+  soal:{emoji:'🧩',label:['Soal Cerita','Word Problems'],sub:['Model batang','Bar model'],color:'#ef7d3a',run:runSoal},
+  memory:{emoji:'🧠',label:['Memory','Memory'],sub:['Cocokkan pasangan','Match the pairs'],color:'#e0518a',run:runMemory}
 };
+const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
 const MASCOT='<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 61,38 95,38 68,58 78,92 50,71 22,92 32,58 5,38 39,38" fill="#3b82f6"/><circle cx="41" cy="47" r="6.5" fill="#fff"/><circle cx="59" cy="47" r="6.5" fill="#fff"/><circle cx="42.5" cy="48.5" r="3" fill="#2c2458"/><circle cx="60.5" cy="48.5" r="3" fill="#2c2458"/><path d="M40 59 Q50 69 60 59" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
 function renderHome(){
   stopMic();nextRound=null;curAct=null;
@@ -893,34 +897,36 @@ function renderHome(){
   let ti=0;while(ti<tiers.length-1&&total>=tiers[ti+1])ti++;
   const top=ti===tiers.length-1,prev=tiers[ti],nx=top?tiers[ti]:tiers[ti+1];
   const pct=top?100:Math.round((total-prev)/(nx-prev)*100);
-  const goal=top?'🏆 Juara! Semua medali terkumpul':`${nx-total} bintang lagi menuju ${ico[ti+1]}`;
+  const goal=top?L('🏆 Juara! Semua medali terkumpul','🏆 Champion! Every medal collected'):L(`${nx-total} bintang lagi menuju ${ico[ti+1]}`,`${nx-total} more stars to ${ico[ti+1]}`);
   $('screen').innerHTML=`
     <div class="hero">
       <div class="mascot">${MASCOT}</div>
       <div class="meter">
-        <div class="mtop"><b>⭐ ${total}</b><span class="msub">bintang terkumpul</span></div>
+        <div class="mtop"><b>⭐ ${total}</b><span class="msub">${L('bintang terkumpul','stars collected')}</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="goal">${goal}</div>
       </div>
     </div>
-    <p class="tag">Mau belajar apa hari ini, Jean? 🎈</p>
-    <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><span class="sticker">${a.emoji}</span><span class="acl">${a.label}</span><span class="acs">${a.sub}</span><span class="starbadge">⭐ ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
-    <p class="ver">Learn With Jean · v8</p>`;
+    <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
+    <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><span class="sticker">${a.emoji}</span><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">⭐ ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
+    <p class="ver">Learn With Jean · v9</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
 }
 function go(view){
   if(view==='home'||!ACTS[view]){location.hash='home';renderHome();return}
   location.hash=view;stopMic();nextRound=null;curAct=view;sfx('tap');
-  $('back').hidden=false;$('title').textContent=ACTS[view].title;
+  $('back').hidden=false;$('title').textContent=actTitle(view);
   ACTS[view].run();
 }
 $('back').onclick=()=>go('home');
 function setSoundIcon(){const b=$('sound');if(b)b.textContent=muted?'🔇':'🔊'}
 $('sound').onclick=()=>{muted=!muted;prefs.muted=muted;save();setSoundIcon();if(!muted){AC();sfx('tap')}};
 setSoundIcon();
+function setChrome(){document.documentElement.lang=lang;$('back').setAttribute('aria-label',L('Beranda','Home'));$('sound').setAttribute('aria-label',L('Nyalakan atau matikan efek suara','Sound effects on/off'))}
+setChrome();
 $('lang').value=lang;
-$('lang').onchange=e=>{lang=e.target.value;prefs.lang=lang;save();const h=(location.hash||'').replace('#','');go(ACTS[h]?h:'home')};
-window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(h&&ACTS[h]){if($('title').textContent!==ACTS[h].title)go(h)}else if(h==='home'||!h){if(!$('back').hidden)renderHome()}});
+$('lang').onchange=e=>{lang=e.target.value;prefs.lang=lang;save();setChrome();const h=(location.hash||'').replace('#','');go(ACTS[h]?h:'home')};
+window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(h&&ACTS[h]){if($('title').textContent!==actTitle(h))go(h)}else if(h==='home'||!h){if(!$('back').hidden)renderHome()}});
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 const start=(location.hash||'').replace('#','');
 ACTS[start]?go(start):renderHome();
