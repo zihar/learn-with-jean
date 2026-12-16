@@ -23,7 +23,9 @@ Hasil riset (16 Des 2026): isi aplikasi dibandingkan dengan Kurikulum Merdeka Fa
 
 Semua menu di atas yang dicentang dibuat di v12–v13; gamifikasi di v15.
 
+Di luar daftar ini, v18–v23 menambah: 💡 Asah Otak, 💻 Coding Anak, 🔊 Phonics & Pelafalan (ID/EN/pinyin), 👑 Cerita Princess, 🇰🇷 Bahasa Korea, kata Mandarin di kartu Huruf, dan tutorial pembuka.
+
 ## Menunggu
 
 - [ ] Sesuaikan aktivitas dengan buku Sakamoto setelah ada contoh bukunya (anak baru mulai les).
-- [ ] Ilustrasi menu untuk menu baru (gaya sama dengan `assets/menu/`): Algoritma, Jam, Puluhan & Satuan, Ukur & Bandingkan, Uang Rupiah, Piktogram, Suku Kata, Kosakata Inggris, Perasaan. Sementara kartunya memakai pose karakter.
+- [ ] Ilustrasi menu untuk menu baru (gaya sama dengan `assets/menu/`): Algoritma, Jam, Puluhan & Satuan, Ukur & Bandingkan, Uang Rupiah, Piktogram, Suku Kata, Kosakata Inggris, Perasaan, Coding Anak, Phonics & Pelafalan, Bahasa Korea. Sementara kartunya memakai pose karakter.

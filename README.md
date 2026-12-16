@@ -1,13 +1,13 @@
 # Learn With Jean
 
-Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar sentuh (iPad & tablet). Beranda berisi 18 permainan dalam tiga bagian (Matematika, Membaca & Bahasa, Logika & Lainnya); semua berbagi mesin yang sama (suara, animasi, skor, mode terang/gelap, dan pengenalan suara bila didukung).
+Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar sentuh (iPad & tablet). Beranda berisi 23 permainan dalam tiga bagian (Matematika, Membaca & Bahasa, Logika & Lainnya); semua berbagi mesin yang sama (suara, animasi, skor, mode terang/gelap, dan pengenalan suara bila didukung).
 
 **Mainkan:** https://zihar.github.io/learn-with-jean/
 
 ## Permainan
 
 - 🔢 **Angka** — Kartu angka (sebut, cek suara opsional), Dengar & pilih, Gambar angka. Rentang 1–120.
-- 🔤 **Huruf** — Kartu huruf A–Z dengan contoh kata & gambar, Dengar & pilih, Telusuri huruf.
+- 🔤 **Huruf** — Kartu huruf A–Z dengan contoh kata & gambar (kata bisa ditampilkan dalam bahasa Indonesia, Inggris, atau Mandarin), Dengar & pilih, Telusuri huruf.
 - 🍎 **Berhitung** — hitung benda lalu pilih jumlahnya; mode "lebih banyak" untuk membandingkan.
 - 🔺 **Bentuk & Warna** — kenali bentuk, kenali warna, dan "lanjutkan pola".
 - ➕ **Tambah** — penjumlahan bergambar untuk anak SD awal (sampai 20).
@@ -24,6 +24,13 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 - 🗣️ **Kosakata Inggris**: hewan, tubuh, makanan, benda; selalu diucapkan dalam bahasa Inggris.
 - 😊 **Perasaan**: tebak perasaan dari wajah karakter dan dari cerita.
 - 🧠 **Memory** — cocokkan pasangan kartu; tema hewan/buah/angka/huruf, 3–8 pasang.
+- 💡 **Asah Otak**: pola, logika, bentuk, angka, dan memori (lihat sebentar, lalu jawab).
+- 💻 **Coding Anak**: 4 level (panah, maju & belok, pengulangan, kumpulkan bintang), 5 soal per level.
+- 🔊 **Phonics & Pelafalan**: bunyi huruf, gabung bunyi, bunyi khusus, dan latihan mengucapkan dengan koreksi per bagian kata. Bahasa Indonesia, Inggris, dan pinyin Mandarin (termasuk nada).
+- 👑 **Cerita Princess**: 4 cerita pendek bergambar dengan satu pertanyaan, dalam bahasa Indonesia, Inggris, atau Mandarin.
+- 🇰🇷 **Bahasa Korea**: Hangul, kata, salam, dan latihan mendengar.
+
+Saat pertama dibuka, tutorial singkat memperkenalkan beranda; tombol **?** di atas memutarnya lagi.
 
 Aplikasi **dwibahasa (Inggris/Indonesia)**: pilihan bahasa di pojok kanan atas mengganti seluruh teks dan suara. Bawaannya **Inggris**. Bahasa, skor, dan preferensi tersimpan otomatis.
 
@@ -31,12 +38,12 @@ Aplikasi **dwibahasa (Inggris/Indonesia)**: pilihan bahasa di pojok kanan atas m
 
 Empat teman memandu anak: **Kiko** (anjing shiba), **Mochi** (lobak detektif), **Sora**, dan **Taro**. Setiap aktivitas punya satu karakter pemandu (sesuai ilustrasi di kartu menunya) yang memberi instruksi lewat balon kata dan bereaksi atas jawaban: merayakan saat benar, sedih saat salah. Setiap 10 bintang, karakter itu muncul membawa hadiah (kado, peti harta, medali, atau piala). Di beranda, ketuk karakternya untuk ganti teman.
 
-Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 ekspresi per karakter: senang, berpikir, sedih, merayakan), `ui/` (ikon), dan `bg.jpg` (latar sekolah sakura).
+Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 ekspresi per karakter: senang, berpikir, sedih, merayakan), `ui/` (ikon), `pic/` (ilustrasi Asah Otak dan Cerita Princess), dan `bg.jpg` (latar sekolah sakura).
 
 ## Hadiah & tantangan
 
 - 🪙 **Koin**: setiap bintang memberi 1 koin, dan setiap 10 bintang ada bonus 5 koin. Di beranda, buka **Koleksi stiker** lalu tukar 10 koin untuk membuka peti harta dan mendapat stiker baru (30 stiker).
-- 🔒 **Level bertahap**: level yang lebih sulit (rentang angka, "sampai 20", jam setengah, dan lain-lain) terbuka setiap 15 bintang di aktivitas itu. Level yang pernah dipilih tetap terbuka.
+- 🔒 **Level bertahap**: level yang lebih sulit (rentang angka, "sampai 20", jam setengah, dan lain-lain) terbuka setiap 15 bintang di aktivitas itu (di Coding Anak, setiap 5 bintang). Level yang pernah dipilih tetap terbuka.
 - ❤️ **Nyawa**: Latihan Cepat punya 3 nyawa; kalau habis, permainan selesai dan bisa diulang.
 - 💡 **Petunjuk**: di soal pilihan ganda, ketuk lampu; karakter berpikir lalu menghapus jawaban yang salah sampai tersisa dua pilihan (sekali per soal).
 
