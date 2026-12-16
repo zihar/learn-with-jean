@@ -14,6 +14,7 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 - 🍒 **Pasangan 10** — *number bond* (memecah angka, kotak sepuluh) dan **Buat 10** langkah demi langkah (cara ceri: 8 + 5 → 8 + 2 + 3).
 - ⏱️ **Latihan Cepat** — 10 soal tambah/kurang dengan papan angka, timer, dan rekor pribadi.
 - 🧩 **Soal Cerita** — model batang: digabung, diambil, bandingkan (selisih), dan kelompok sama besar (awal perkalian).
+- 🤖 **Algoritma**: materi cerita (apa itu algoritma, langkah berurutan, rintangan, bug), lalu latihan menyusun panah langkah, menghindari batu, dan mencari panah yang salah.
 - 🧠 **Memory** — cocokkan pasangan kartu; tema hewan/buah/angka/huruf, 3–8 pasang.
 
 Aplikasi **dwibahasa (Inggris/Indonesia)**: pilihan bahasa di pojok kanan atas mengganti seluruh teks dan suara. Bawaannya **Inggris**. Bahasa, skor, dan preferensi tersimpan otomatis.

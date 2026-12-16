@@ -190,6 +190,32 @@ svg.shape{width:84px;height:84px;display:block}
 .playbtn{background:none;box-shadow:none;padding:0;min-height:0;width:132px;height:132px;border-radius:50%;animation:bob 2.4s ease-in-out infinite}
 .playbtn img{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 0 #0000002a)}
 .playbtn:active{transform:scale(.94)}
+/* algoritma */
+.agrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:430px;margin:0 auto}
+.acell{aspect-ratio:1;border-radius:16px;background:#eafaf1;box-shadow:inset 0 -4px 0 #cdeee0;display:grid;place-items:center;position:relative;font-size:clamp(26px,7vw,42px)}
+.acell img{width:82%;height:82%;object-fit:contain}
+.acell .me{position:absolute;inset:0;margin:auto;width:96%;height:96%;z-index:2}
+.acell.trail{background:#fff3c4}
+.aprog{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:66px;width:100%;max-width:520px;margin:14px auto;padding:8px;border:3px dashed #cfc3f5;border-radius:20px;background:#fff}
+.aprog button{width:48px;height:48px;border-radius:14px;background:#9b59f6;color:#fff;font-size:26px;font-weight:800;box-shadow:0 4px 0 #6f36c4;padding:0}
+.aprog button.now{background:#f5a623;box-shadow:0 4px 0 #b97908;transform:scale(1.15)}
+.aprog button.err{background:#ff5d73;box-shadow:0 4px 0 #c43a4d}
+.aprog .ph{font-size:14px;opacity:.55;font-weight:600}
+.apad{display:flex;gap:10px;justify-content:center}
+.apad button{width:64px;height:64px;border-radius:20px;background:#2f6fed;color:#fff;font-size:34px;font-weight:800;box-shadow:0 6px 0 #1c4bab;padding:0}
+.aact{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.apad button:disabled,.aact button:disabled,.aprog button:disabled{opacity:.6}
+.alesson{display:grid;gap:14px;justify-items:center;width:100%;max-width:520px;margin:0 auto;text-align:center}
+.alesson .who{width:190px;height:190px;object-fit:contain}
+.alesson h3{margin:0;font-family:var(--disp);font-size:24px}
+.alesson .read{margin:0;font-size:19px;line-height:1.6;text-align:left;background:#fff8dc;border-radius:20px;padding:16px 18px}
+.alesson .ask{margin:0;font-size:19px;font-weight:700}
+.alesson .opt{width:100%;padding:13px 16px;border-radius:18px;background:#eef3ff;box-shadow:0 4px 0 #cfdcfa;font-size:17px;font-weight:600;text-align:left}
+.alesson .opt.right{background:#d8f5e8;box-shadow:0 4px 0 #1fb589}
+.alesson .opt.wrong{background:#ffe3e7;box-shadow:0 4px 0 #ff5d73}
+.alesson .why{margin:0;font-size:17px;line-height:1.55;text-align:left;background:#eafaf1;border-radius:20px;padding:14px 18px}
+.alesson .why:empty{display:none}
+.alesson .dots{font-size:13px;font-weight:600;opacity:.6}
 /* draw */
 .drawwrap{position:relative;width:100%;aspect-ratio:4/3;max-height:50dvh;border-radius:26px;background:repeating-linear-gradient(0deg,transparent 0 46px,#e9ddff 46px 47px),var(--soft);overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 4px #fff}
 #pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
@@ -363,7 +389,7 @@ function sfx(name){
 const CAST=['kiko','mochi','sora','taro'];
 const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro'};
 /* which friend hosts each activity */
-const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko'};
+const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -934,6 +960,110 @@ function runMemory(){
   });
 }
 
+/* ---------- ACTIVITY: Algoritma ---------- */
+const ADIR={u:['↑',0,-1],l:['←',-1,0],d:['↓',0,1],r:['→',1,0]};
+
+const AHOST={read:'sora',walk:'kiko',rock:'taro',bug:'mochi'};
+const ALESSON=[
+ {c:'sora',t:['Apa itu algoritma?','What is an algorithm?'],
+  r:['Setiap pagi Sora gosok gigi. Pertama, dia ambil sikat. Kedua, dia kasih pasta gigi. Ketiga, dia gosok giginya. Terakhir, dia kumur. Langkah-langkah yang berurutan seperti ini namanya algoritma.','Every morning Sora brushes her teeth. First, she takes her brush. Second, she adds toothpaste. Third, she brushes. Last, she rinses. Steps in order like this are called an algorithm.'],
+  q:['Kalau Sora kumur dulu, baru kasih pasta gigi, apa yang terjadi?','If Sora rinses first and adds toothpaste last, what happens?'],
+  o:[['Giginya tetap bersih','Her teeth are still clean'],['Giginya belum disikat pakai pasta','Her teeth never get brushed with toothpaste'],['Sikatnya hilang','Her brush disappears']],a:1,
+  w:['Coba pikirkan: pasta gigi baru berguna kalau ada SEBELUM menggosok. Jadi urutan itu penting.','Think about it: toothpaste only helps if it comes BEFORE brushing. So the order matters.']},
+ {c:'kiko',t:['Satu-satu, berurutan','One step at a time'],
+  r:['Kiko mau ambil tulang. Tulangnya ada 2 kotak di kanan, lalu 1 kotak ke bawah. Kiko tidak bisa lompat. Dia harus jalan satu kotak, satu kotak.','Kiko wants his bone. It is 2 squares to the right, then 1 square down. Kiko cannot jump. He must walk one square at a time.'],
+  q:['Perintah mana yang membawa Kiko ke tulangnya?','Which steps take Kiko to his bone?'],
+  o:[['→  ↓','→  ↓'],['→  →  ↓','→  →  ↓'],['↓  ↓  →','↓  ↓  →']],a:1,
+  w:['Ada 2 kotak ke kanan, jadi panah kanannya harus 2. Lalu 1 kotak ke bawah, jadi panah bawahnya 1.','It is 2 squares right, so we need 2 right arrows. Then 1 square down, so 1 down arrow.']},
+ {c:'taro',t:['Kalau ada rintangan','When something is in the way'],
+  r:['Taro mau ke sekolah. Jalan paling dekat lurus ke depan, tapi ada batu besar di situ. Taro berhenti dan berpikir. Dia lihat ada jalan memutar lewat taman.','Taro is going to school. The shortest way is straight ahead, but a big rock is there. Taro stops and thinks. He sees a way around, through the park.'],
+  q:['Apa yang sebaiknya Taro lakukan?','What should Taro do?'],
+  o:[['Terus jalan menabrak batu','Keep walking into the rock'],['Pulang dan tidak sekolah','Go home and skip school'],['Lewat taman, walau lebih jauh','Go through the park, even if it is longer']],a:2,
+  w:['Jalan terdekat tidak selalu bisa dipakai. Algoritma yang baik itu yang SAMPAI, walau langkahnya lebih banyak.','The shortest way does not always work. A good algorithm is one that GETS THERE, even with more steps.']},
+ {c:'mochi',t:['Jadi detektif bug','Be a bug detective'],
+  r:['Mochi bikin roti. Dia tulis: 1. ambil roti, 2. makan roti, 3. oles selai. Lho, rotinya habis tapi selainya masih ada! Ada langkah yang salah. Kesalahan seperti ini namanya bug.','Mochi makes a snack. She writes: 1. get bread, 2. eat bread, 3. spread jam. Oh no, the bread is gone but the jam is still here! A step is wrong. A mistake like this is called a bug.'],
+  q:['Bagaimana cara memperbaikinya?','How do we fix it?'],
+  o:[['Tukar langkah 2 dan 3','Swap steps 2 and 3'],['Beli selai baru','Buy new jam'],['Hapus semua langkah','Delete every step']],a:0,
+  w:['Kita tidak perlu mulai dari nol. Cari satu langkah yang salah, betulkan, lalu coba lagi. Itu namanya debugging.','We do not have to start over. Find the step that is wrong, fix it, and try again. That is called debugging.']}
+];
+function runAlgoRead(){
+  let i=0;
+  const show=()=>{
+    const p=ALESSON[i];let done=false,tried=false;
+    $('footHint').textContent=L('Kita baca bareng dulu, lalu pikirkan jawabannya ya.','Let’s read together first, then think about the answer.');
+    $('stage').innerHTML=`<div class="alesson"><span class="dots">${L('Cerita','Story')} ${i+1} / ${ALESSON.length}</span>
+      <img class="who" src="${charSrc(p.c,'berpikir')}" alt="${CNAME[p.c]}"><h3>${tx(p.t)}</h3>
+      <p class="read">${tx(p.r)}</p><button class="big go" id="hear">🔊 ${L('Bacakan','Read to me')}</button>
+      <p class="ask">🤔 ${tx(p.q)}</p>${p.o.map((o,j)=>`<button class="opt" data-j="${j}">${tx(o)}</button>`).join('')}
+      <p class="why" id="why"></p><button class="big go" id="nx" hidden>${i<ALESSON.length-1?L('Cerita berikutnya ▶','Next story ▶'):L('Ayo latihan ▶','Let’s practise ▶')}</button></div>`;
+    $('hear').onclick=()=>say(tx(p.r)+' '+tx(p.q));
+    $('nx').onclick=()=>{if(i<ALESSON.length-1){i++;show();document.querySelector('main').scrollTop=0}else runAlgo('walk')};
+    document.querySelectorAll('.alesson .opt').forEach(b=>b.onclick=()=>{
+      if(done)return;const im=document.querySelector('.alesson .who');
+      if(+b.dataset.j===p.a){done=true;b.classList.add('right');im.src=charSrc(p.c,'merayakan');if(!tried)ok++;celebrate();addStar();drawScore();
+        $('why').textContent='💡 '+tx(p.w);say(tx(p.w));$('nx').hidden=false}
+      else{sfx('wrong');b.classList.add('wrong');b.disabled=true;im.src=charSrc(p.c,'sedih');if(!tried){tried=true;bad++;drawScore()}say(T('try'))}
+    });
+  };
+  show();
+}
+function runAlgo(mode){
+  mode=mode||prefs.algoMode||'read';prefs.algoMode=mode;save();HOST.algo=AHOST[mode];preloadChar(HOST.algo);
+  renderShell({tabs:[{k:'read',label:'📖 '+L('Materi','Lesson')},{k:'walk',label:'👣 '+L('Jalan','Walk')},{k:'rock',label:'🪨 '+L('Rintangan','Obstacles')},{k:'bug',label:'🐞 '+L('Cari Salah','Find the bug')}],active:mode,onPick:runAlgo});
+  if(mode==='read'){nextRound=null;runAlgoRead();return}
+  const N=5,c=hostOf('algo');
+  const solve=(s,g,rocks)=>{const q=[[s,[]]],seen=new Set([s]);while(q.length){const [p,path]=q.shift();if(p===g)return path;for(const k in ADIR){const x=p%N+ADIR[k][1],y=(p/N|0)+ADIR[k][2],n=y*N+x;if(x<0||y<0||x>=N||y>=N||rocks.has(n)||seen.has(n))continue;seen.add(n);q.push([n,path.concat(k)])}}return null};
+  nextRound=()=>{
+    let s,g,rocks,sol;
+    do{s=rnd(N*N);g=rnd(N*N);rocks=new Set();
+      if(mode!=='walk')while(rocks.size<(mode==='rock'?6:3)){const r=rnd(N*N);if(r!==s&&r!==g)rocks.add(r)}
+      sol=s===g?null:solve(s,g,rocks);
+    }while(!sol||sol.length<3||sol.length>(mode==='walk'?6:9));
+    let prog=[],busy=false,missed=false,pos=s;
+    if(mode==='bug'){prog=sol.slice();const i=rnd(prog.length),o=Object.keys(ADIR).filter(k=>k!==prog[i]);prog[i]=o[rnd(3)]}
+    const hint={walk:L('Susun panahnya supaya aku sampai ke bintang, lalu tekan Jalankan!','Line up the arrows so I reach the star, then press Run!'),
+      rock:L('Awas batu! Cari jalan memutar ya.','Watch out for rocks! Find a way around.'),
+      bug:L('Ada satu panah yang salah. Coba jalankan, lalu ketuk panah yang salah untuk menggantinya.','One arrow is wrong. Run it, then tap the wrong arrow to change it.')}[mode];
+    $('footHint').textContent=hint;
+    $('stage').innerHTML=`<div class="agrid" id="ag"></div><div class="aprog" id="ap"></div>
+      ${mode==='bug'?'':`<div class="apad">${Object.entries(ADIR).map(([k,d])=>`<button data-d="${k}" aria-label="${k}">${d[0]}</button>`).join('')}</div>`}
+      <div class="aact"><button class="big" id="hear">🔊</button>${mode==='bug'?'':'<button class="big" id="del">⌫</button>'}<button class="big go" id="run">▶ ${L('Jalankan','Run')}</button></div>
+      <div class="word" id="w"></div>`;
+    const owner=nextRound,alive=()=>nextRound===owner&&$('ag');
+    const grid=(trail)=>{$('ag').innerHTML=Array.from({length:N*N},(_,i)=>`<div class="acell${trail.has(i)?' trail':''}">${rocks.has(i)?'🪨':''}${i===g&&i!==pos?`<img src="${uiSrc('bintang')}" alt="⭐">`:''}${i===pos?`<img class="me" src="${charSrc(c,'senang')}" alt="${CNAME[c]}">`:''}</div>`).join('')};
+    const draw=(now,err)=>{$('ap').innerHTML=prog.length?prog.map((k,i)=>`<button data-i="${i}" class="${i===err?'err':i===now?'now':''}" ${busy?'disabled':''}>${ADIR[k][0]}</button>`).join(''):`<span class="ph">${L('Perintahmu muncul di sini','Your steps appear here')}</span>`;
+      document.querySelectorAll('#ap button').forEach(b=>b.onclick=()=>{if(busy)return;const i=+b.dataset.i,ks=Object.keys(ADIR);if(mode==='bug')prog[i]=ks[(ks.indexOf(prog[i])+1)%4];else prog.splice(i,1);sfx('tap');draw()})};
+    const lock=v=>{busy=v;document.querySelectorAll('.apad button,#run,#del').forEach(b=>b.disabled=v)};
+    const wait=ms=>new Promise(r=>setTimeout(r,ms));
+    async function run(){
+      if(busy||!prog.length)return;
+      lock(true);$('w').textContent='';pos=s;const trail=new Set();grid(trail);
+      let err=-1;
+      for(let i=0;i<prog.length;i++){
+        draw(i);await wait(480);if(!alive())return;
+        const d=ADIR[prog[i]],x=pos%N+d[1],y=(pos/N|0)+d[2],n=y*N+x;
+        if(x<0||y<0||x>=N||y>=N||rocks.has(n)){err=i;break}
+        trail.add(pos);pos=n;sfx('tap');grid(trail);
+        if(pos===g)break;
+      }
+      if(pos===g&&err<0){
+        $('w').textContent=T('correct');if(!missed)ok++;react('good');praise();celebrate();addStar();drawScore();
+        await wait(1700);if(alive())nextRound();return;
+      }
+      sfx('wrong');react('bad');if(!missed){missed=true;bad++;drawScore()}
+      const m=err>=0?L('Ups, di langkah '+(err+1)+' aku menabrak. Yuk perbaiki!','Oops, I bumped at step '+(err+1)+'. Let’s fix it!'):L('Aku belum sampai ke bintang. Cek lagi langkahnya!','I’m not at the star yet. Check the steps!');
+      $('footHint').textContent=m;say(m);
+      await wait(1200);if(!alive())return;
+      pos=s;grid(new Set());lock(false);draw(-1,err);
+    }
+    document.querySelectorAll('.apad button').forEach(b=>b.onclick=()=>{if(busy||prog.length>=12)return;prog.push(b.dataset.d);sfx('tap');draw()});
+    if($('del'))$('del').onclick=()=>{if(busy)return;prog.pop();draw()};
+    $('run').onclick=run;$('hear').onclick=()=>say($('footHint').textContent);
+    grid(new Set());draw();
+  };
+  nextRound();
+}
+
 /* ---------- registry + router ---------- */
 const ACTS={
   angka:{emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
@@ -944,7 +1074,8 @@ const ACTS={
   sepuluh:{emoji:'🍒',label:['Pasangan 10','Make 10'],sub:['Pecah angka · Buat 10','Number bonds · Make 10'],color:'#e5486a',run:runSepuluh},
   cepat:{emoji:'⏱️',label:['Latihan Cepat','Speed Drill'],sub:['10 soal · kejar rekor','10 sums · beat your best'],color:'#14a3b8',run:runCepat},
   soal:{emoji:'🧩',label:['Soal Cerita','Word Problems'],sub:['Model batang','Bar model'],color:'#ef7d3a',run:runSoal},
-  memory:{emoji:'🧠',label:['Memory','Memory'],sub:['Cocokkan pasangan','Match the pairs'],color:'#e0518a',run:runMemory}
+  memory:{emoji:'🧠',label:['Memory','Memory'],sub:['Cocokkan pasangan','Match the pairs'],color:'#e0518a',run:runMemory},
+  algo:{emoji:'🤖',label:['Algoritma','Algorithms'],sub:['Susun langkah · Cari salah','Plan steps · Find the bug'],color:'#4b63d8',run:runAlgo,art:'assets/char/kiko_berpikir.webp'}
 };
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
 function renderHome(){
@@ -967,8 +1098,8 @@ function renderHome(){
       </div>
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
-    <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="assets/menu/${k}.webp" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
-    <p class="ver">Learn With Jean · v11</p>`;
+    <div class="home">${Object.entries(ACTS).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>
+    <p class="ver">Learn With Jean · v12</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
