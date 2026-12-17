@@ -542,6 +542,27 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .lvls.pics button.lock{opacity:1}
 .lvls.pics button.lock .lvic{filter:grayscale(.8);opacity:.55}
 .lvls.pics button.lock img.lk{position:absolute;top:36px;left:50%;margin-left:6px;width:28px;height:28px}
+.fklamp{width:min(230px,62vw);aspect-ratio:1;border-radius:50%;border:12px solid #2c2458;background:#cfc8e6;box-shadow:inset 0 -14px 0 #0000001a;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.fklamp[data-s=wait]{background:#f0435b}
+.fklamp[data-s=fake]{background:#f5b800}
+.fklamp[data-s=go]{background:#1fb589}
+.fksky{position:relative;width:100%;height:min(400px,48vh);border-radius:20px;background:linear-gradient(#cfeaff,#f3fbff);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.fkbal{position:absolute;top:100%;width:21%;max-width:84px;aspect-ratio:.82;padding:0;border:0;border-radius:50% 50% 48% 48%;background:radial-gradient(circle at 33% 28%,#ffffffb0 0 11%,transparent 12%),var(--col);box-shadow:inset -8px -10px 0 #0000001a;cursor:pointer;animation:fkrise linear forwards}
+@keyframes fkrise{to{top:-30%}}
+.fkbal.pop{opacity:0;scale:1.5;transition:opacity .22s,scale .22s}
+.fkbal.nope{opacity:.3}
+.fkdot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px}
+.fktarget{font-size:clamp(72px,24vw,110px);line-height:1.1}
+.fkbin{min-height:64px;min-width:0;padding:8px 4px;border:3px solid #e2dbf7;border-radius:18px;background:#fff;color:#2c2458;font:inherit;font-weight:800;font-size:clamp(13px,3.8vw,17px);display:grid;gap:2px;place-items:center;align-content:center;cursor:pointer;touch-action:manipulation;transition:background .15s,border-color .15s}
+.fkbin span{font-size:38px;line-height:1}
+.fkbin.yes{background:#d7f5e6;border-color:#1fb589}
+.fkbin.no{background:#ffe1e4;border-color:#ff5d73}
+.fkslots{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:6px;width:100%;max-width:400px}
+.fkslot{aspect-ratio:1;border-radius:14px;border:3px dashed #c3bbdf;display:grid;place-items:center;color:#b7b0c9;font-weight:800}
+.fkslot.got{border:3px solid #1fb589;background:#e3f8ee;font-size:clamp(22px,7.5vw,38px)}
+.fkstory{background:#f4f1ff;border-radius:20px;padding:12px 14px;color:#2c2458;text-align:center;width:100%;box-sizing:border-box;line-height:1.5}
+.fkstory p{margin:0 0 6px}
+.fkstory b{display:block;margin-top:8px;font-size:19px}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -736,7 +757,7 @@ function sfx(name){
 const CAST=['kiko','mochi','sora','taro'];
 const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro'};
 /* which friend hosts each activity */
-const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko',tulis:'sora',fokus:'taro'};
+const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko',tulis:'sora',fokus:'taro',tangkas:'taro',nalar:'mochi'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -795,7 +816,7 @@ function levels(id,items,cur,free){
   const ci=items.findIndex(it=>it[0]===cur);
   if(ci>=0&&!lvOpen(act,items,free,ci)){prefs.unl[act+':'+cur]=1;save()}
   /* difficulty levels get a Sora icon in place of the leading emoji */
-  const pics=['lv3','flv','rlv','klv'].includes(id),EM=['🌱','🌿','🌳','👑'];
+  const pics=['lv3','flv','tlv','nlv','rlv','klv'].includes(id),EM=['🌱','🌿','🌳','👑'];
   return `<div class="lvls${pics?' pics':''}" id="${id}" role="group" aria-label="Level">${items.map((it,i)=>{const o=lvOpen(act,items,free,i);
     let txt=String(it[1]),ic='';
     if(pics){const e=EM.findIndex(x=>txt.startsWith(x));if(e>=0)txt=txt.slice(EM[e].length).trim();
@@ -917,11 +938,11 @@ function renderShell(o){
   ok=0;bad=0;
   $('screen').innerHTML=`
     ${o.tabs&&o.tabs.length?`<div class="row tabs" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
-    <div id="settings">${!['kode','robot','fokus'].includes(curAct)?lv3HTML():''}${o.settings||''}</div>
+    <div id="settings">${!['kode','robot','fokus','tangkas','nalar'].includes(curAct)?lv3HTML():''}${o.settings||''}</div>
     ${buddyHTML(hostOf(curAct),o.hint)}
     <section class="stage" id="stage"></section>
     <div class="stars" id="score"></div>`;
-  wireBuddy();if(!['kode','robot','fokus'].includes(curAct))wireLv3();
+  wireBuddy();if(!['kode','robot','fokus','tangkas','nalar'].includes(curAct))wireLv3();
   if(o.tabs)document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>o.onPick(b.dataset.k));
   scoreRenderer=drawScore;drawScore();
 }
@@ -2814,7 +2835,152 @@ function runFokus(mode){
   nextRound=G[mode];nextRound();
 }
 
+/* ---------- ACTIVITIES: Tangkas & Cepat, Latih Nalar (3 mini games x 4 levels each) ---------- */
+function trainer(act,id,mode,tabs,hints,games,rerun){
+  mode=mode||prefs[act+'Mode']||tabs[0].k;if(!games[mode])mode=tabs[0].k;prefs[act+'Mode']=mode;save();
+  const lv=[0,1,2,3].includes(prefs[act+'Lv'])?prefs[act+'Lv']:0;
+  renderShell({tabs,active:mode,onPick:rerun,settings:levels(id,FLV,lv,2),hint:hints[mode]});
+  wireLevels(id,FLV,2,v=>{prefs[act+'Lv']=v;save();rerun(mode)});
+  let gen=0;
+  const t={lv,by:a=>a[lv],
+    paint(html){const g=++gen;$('stage').innerHTML=`<div class="fk">${html}</div>`;const root=$('stage').firstElementChild;
+      return {root,live:()=>g===gen&&root.isConnected&&curAct===act,later(fn,ms){setTimeout(()=>{if(this.live())fn()},ms)}}},
+    win(){ok++;addStar();drawScore();praise();celebrate()},
+    miss(){bad++;drawScore();sfx('wrong')},
+    again(fn){const b=$('fkgo');b.hidden=false;b.textContent='↺ '+L('Main lagi','Play again');b.onclick=fn},
+    play(){games[mode](t)}};
+  nextRound=()=>t.play();nextRound();
+}
+const TANGKAS={
+  reaksi(t){
+    const N=5,limit=t.by([1300,1000,750,580]);
+    const c=t.paint(`<div class="fkstat" id="fks">0 / ${N}</div><button class="fklamp" id="fklamp" aria-label="${L('Lampu','Light')}"></button>
+      <button class="big go" id="fkgo">▶ ${L('Mulai','Start')}</button><div class="word" id="fkw" aria-live="polite"></div>`);
+    const lamp=$('fklamp'),w=$('fkw');let i=0,faults=0,times=[],state='idle',t0=0,tok=0;
+    const set=(k,txt)=>{state=k;lamp.dataset.s=k;w.textContent=txt};
+    const arm=()=>{const my=++tok;set('wait',L('Tunggu hijau…','Wait for green…'));
+      const green=()=>{if(my!==tok)return;t0=performance.now();set('go',L('Ketuk!','Tap!'))};
+      if(t.lv>=2&&Math.random()<.6)c.later(()=>{if(my!==tok)return;set('fake',L('Kuning, tahan…','Yellow, hold…'));
+        c.later(()=>{if(my!==tok)return;set('wait',L('Tunggu hijau…','Wait for green…'));c.later(green,700+rnd(1300))},800)},700+rnd(900));
+      else c.later(green,1200+rnd(2200))};
+    lamp.onpointerdown=()=>{
+      if(state==='wait'||state==='fake'){tok++;faults++;sfx('wrong');set('rest',L('Eits, belum hijau!','Oops, not green yet!'));c.later(arm,1200)}
+      else if(state==='go'){times.push(performance.now()-t0);i++;sfx('tap');$('fks').textContent=`${i} / ${N}`;
+        if(i<N){set('rest',`⚡ ${(times[i-1]/1000).toFixed(2)} ${L('detik','s')}`);c.later(arm,1100)}
+        else{const avg=times.reduce((a,b)=>a+b)/N,s=(avg/1000).toFixed(2),pass=avg<=limit&&faults<=2;
+          set('idle',pass?'🎉 '+L(`Rata-rata ${s} detik. Tangkas!`,`Average ${s}s. So quick!`):L(`Rata-rata ${s} detik, salah ketuk ${faults}×. Coba lagi ya!`,`Average ${s}s, ${faults} early taps. Try again!`));
+          if(pass)t.win();else t.miss();t.again(t.play)}}};
+    $('fkgo').onclick=()=>{$('fkgo').hidden=true;arm()};
+  },
+  balon(t){
+    const goal=t.by([8,12,16,20]),dur=t.by([6500,5500,4500,3600]),gapMs=t.by([850,700,580,470]);
+    const C=[['merah','red','#f0435b'],['biru','blue','#2f6fed'],['hijau','green','#1fb589'],['kuning','yellow','#f5b800'],['ungu','purple','#9b59f6']].slice(0,t.by([2,3,4,5]));
+    const tg=C[rnd(C.length)];
+    const c=t.paint(`<div class="fkstat"><span class="fkdot" style="background:${tg[2]}"></span> ${L('Pecahkan yang '+tg[0],'Pop the '+tg[1]+' ones')} · <span id="fks">0 / ${goal}</span> · ⏱ <span id="fkt">30</span></div>
+      <div class="fksky" id="fksky"></div><button class="big go" id="fkgo">▶ ${L('Mulai','Start')}</button><div class="word" id="fkw" aria-live="polite"></div>`);
+    const sky=$('fksky');let n=0,left=30,run=false;
+    const end=()=>{run=false;sky.innerHTML='';const pass=n>=goal;
+      $('fkw').textContent=pass?'🎉 '+L(`${n} balon pecah!`,`${n} balloons popped!`):L(`Dapat ${n}, targetnya ${goal}. Coba lagi ya!`,`You got ${n}, the goal is ${goal}. Try again!`);
+      if(pass)t.win();else t.miss();t.again(t.play)};
+    const spawn=()=>{if(!run)return;const k=Math.random()<.5?tg:C[rnd(C.length)],b=document.createElement('button');
+      b.className='fkbal';b.dataset.hit=k===tg?1:0;b.setAttribute('aria-label',L(k[0],k[1]));
+      b.style.cssText=`--col:${k[2]};left:${rnd(78)}%;animation-duration:${dur}ms`;
+      b.onpointerdown=()=>{if(!run||b.disabled)return;b.disabled=true;
+        if(k===tg){n++;sfx('tap');b.classList.add('pop')}else{n=Math.max(0,n-1);sfx('wrong');b.classList.add('nope')}
+        $('fks').textContent=`${n} / ${goal}`;c.later(()=>b.remove(),250)};
+      c.later(()=>b.remove(),dur);sky.appendChild(b);c.later(spawn,gapMs)};
+    const tick=()=>{if(--left<=0){$('fkt').textContent=0;end();return}$('fkt').textContent=left;c.later(tick,1000)};
+    $('fkgo').onclick=()=>{$('fkgo').hidden=true;run=true;spawn();c.later(tick,1000)};
+  },
+  kilat(t){
+    const goal=t.by([10,12,14,16]),k=t.by([3,4,6,9]);
+    const S=t.by([['🍎','🚗','🐶','⚽','🌼','🐟'],['🐶','🐱','🐰','🐻','🐼','🦊','🐯'],['🍎','🍅','🍒','🍓','🍑','🍊','🍉','🌶️'],['🕐','🕑','🕒','🕓','🕔','🕕','🕖','🕗','🕘','🕙','🕚']]);
+    const c=t.paint(`<div class="fkstat"><span id="fks">0 / ${goal}</span> · ⏱ <span id="fkt">30</span></div>
+      <div class="fktarget" id="fktg">❓</div><div class="fkgrid" id="fkop" style="--c:${k===4?2:3}"></div>
+      <button class="big go" id="fkgo">▶ ${L('Mulai','Start')}</button><div class="word" id="fkw" aria-live="polite"></div>`);
+    let n=0,left=30,run=false,last='';
+    const deal=()=>{const o=shuffle(S).slice(0,k);let a;do{a=o[rnd(k)]}while(a===last);last=a;$('fktg').textContent=a;
+      $('fkop').innerHTML=o.map(x=>`<button class="fkc on">${x}</button>`).join('');
+      $('fkop').querySelectorAll('button').forEach(b=>b.onpointerdown=()=>{if(!run)return;
+        if(b.textContent===a){n++;sfx('tap');$('fks').textContent=`${n} / ${goal}`;deal()}else{sfx('wrong');b.classList.add('no');n=Math.max(0,n-1);$('fks').textContent=`${n} / ${goal}`}})};
+    const tick=()=>{if(--left<=0){$('fkt').textContent=0;run=false;$('fkop').innerHTML='';const pass=n>=goal;
+        $('fkw').textContent=pass?'🎉 '+L(`${n} benar dalam 30 detik!`,`${n} right in 30 seconds!`):L(`Dapat ${n}, targetnya ${goal}. Coba lagi ya!`,`You got ${n}, the goal is ${goal}. Try again!`);
+        if(pass)t.win();else t.miss();t.again(t.play);return}
+      $('fkt').textContent=left;c.later(tick,1000)};
+    $('fkgo').onclick=()=>{$('fkgo').hidden=true;run=true;deal();c.later(tick,1000)};
+  }
+};
+const NALAR={
+  kelompok(t){
+    const base=[['🐾',['Hewan','Animals'],['🐶','🐱','🐘','🐰','🦁','🐄','🐵']],['🍽️',['Makanan','Food'],['🍎','🍌','🍞','🍚','🥕','🍰','🧀']],['🚦',['Kendaraan','Vehicles'],['🚗','🚌','🚲','🚂','🚒','🚕']],['👕',['Pakaian','Clothes'],['👕','👖','👗','🧦','🧥','👒']]];
+    const hard=[['🌊',['Di air','In water'],['🐟','🐙','🐳','🦀','🚢','🦈']],['🌳',['Di darat','On land'],['🐘','🚗','🐄','🚲','🦁','🚂']],['☁️',['Di udara','In the air'],['🦅','🚁','🦋','🪁','🐝','🛩️']]];
+    const cats=t.lv===3?hard:base.slice(0,t.lv+2),N=10;
+    const items=shuffle(cats.flatMap((x,ci)=>x[2].map(e=>[e,ci]))).slice(0,N);
+    const c=t.paint(`<div class="fkstat" id="fks"></div><div class="fktarget" id="fktg"></div>
+      <div class="fkgrid" style="--c:${cats.length===3?3:2}">${cats.map((x,i)=>`<button class="fkbin on" data-i="${i}"><span>${x[0]}</span>${tx(x[1])}</button>`).join('')}</div>
+      <button class="big go" id="fkgo" hidden></button><div class="word" id="fkw" aria-live="polite">${L('Ini masuk kelompok mana?','Which group does this go in?')}</div>`);
+    let i=0,good=0,tried=false;
+    const show=()=>{tried=false;$('fks').textContent=`${i+1} / ${N}`;$('fktg').textContent=items[i][0]};show();
+    c.root.querySelectorAll('.fkbin').forEach(b=>b.onclick=()=>{if(i>=N)return;
+      if(+b.dataset.i===items[i][1]){if(!tried)good++;sfx('tap');i++;
+        if(i<N)show();else{const pass=good>=8;$('fktg').textContent=pass?'🏆':'💪';
+          $('fkw').textContent=pass?'🎉 '+L(`${good} dari ${N} langsung benar!`,`${good} of ${N} right first try!`):L(`${good} dari ${N} langsung benar. Coba sampai 8 ya!`,`${good} of ${N} right first try. Try for 8!`);
+          if(pass)t.win();else t.miss();t.again(t.play)}
+      }else{tried=true;sfx('wrong');b.classList.add('no');c.later(()=>b.classList.remove('no'),450)}});
+  },
+  cerita(t){
+    const S=t.by([
+      [['🥚','🐣','🐔'],['🌱','🌿','🌻'],['👶','🧒','🧑'],['🌅','☀️','🌙']],
+      [['🥚','🐣','🐥','🐔'],['🌰','🌱','🌿','🌳'],['👶','🧒','🧑','👴'],['☁️','🌧️','🌦️','🌈']],
+      [['🌰','🌱','🌿','🌳','🍎'],['🛌','🪥','👕','🎒','🏫'],['🌾','🌬️','🥣','🔥','🍞']],
+      [['🛒','🥚','🥣','🔥','🎂','😋'],['🌰','🌱','🌳','🌸','🍎','🧃'],['⏰','🛁','👕','🍳','🎒','🏫']]]);
+    const seq=S[rnd(S.length)],n=seq.length;let mix;do{mix=shuffle(seq.slice())}while(mix.join()===seq.join());
+    const c=t.paint(`<div class="fkslots" style="--c:${n}">${seq.map((_,i)=>`<span class="fkslot">${i+1}</span>`).join('')}</div>
+      <div class="fkgrid" style="--c:3">${mix.map(e=>`<button class="fkc on">${e}</button>`).join('')}</div>
+      <div class="word" id="fkw" aria-live="polite">${L('Mana yang terjadi duluan? Ketuk berurutan.','What happens first? Tap them in order.')}</div>`);
+    const slots=c.root.querySelectorAll('.fkslot');let i=0,wrong=0;
+    c.root.querySelectorAll('.fkc').forEach(b=>b.onclick=()=>{if(i>=n||b.classList.contains('yes'))return;
+      if(b.textContent===seq[i]){b.classList.add('yes');slots[i].textContent=seq[i];slots[i].classList.add('got');sfx('tap');
+        if(++i===n){if(wrong<=t.by([1,1,2,2])){t.win();$('fkw').textContent='🎉 '+L('Urutannya masuk akal!','That makes sense!')}
+          else{t.miss();$('fkw').textContent=L('Selesai! Coba lagi dengan salah lebih sedikit ya.','Done! Try again with fewer mistakes.')}
+          c.later(t.play,2500)}
+      }else{wrong++;sfx('wrong');b.classList.add('no');c.later(()=>b.classList.remove('no'),450)}});
+  },
+  siapa(t){
+    const R=[['lebih tinggi dari','paling tinggi','paling pendek','is taller than','the tallest','the shortest'],['lebih cepat dari','paling cepat','paling lambat','is faster than','the fastest','the slowest'],['lebih tua dari','paling tua','paling muda','is older than','the oldest','the youngest']];
+    const r=R[rnd(3)],n=t.by([2,3,4,5]),who=shuffle(['Sora','Kiko','Taro','Mochi','Jean']).slice(0,n);
+    const low=t.lv>=1&&Math.random()<.4,ans=who[low?n-1:0];
+    let p=who.slice(1).map((x,i)=>L(`${who[i]} ${r[0]} ${x}.`,`${who[i]} ${r[3]} ${x}.`));
+    if(t.lv>=2)p=shuffle(p);
+    const q=L(`Siapa yang ${r[low?2:1]}?`,`Who is ${r[low?5:4]}?`);
+    const c=t.paint(`<div class="fkstory">${p.map(x=>`<p>${x}</p>`).join('')}<b>${q}</b></div>
+      <button class="big go" id="fkhear">🔊 ${L('Bacakan','Read to me')}</button>
+      <div class="fkgrid" style="--c:${n>3?3:n}">${shuffle(who.slice()).map(x=>`<button class="fkbin on">${x}</button>`).join('')}</div>
+      <div class="word" id="fkw" aria-live="polite"></div>`);
+    c.root.dataset.ans=ans;
+    $('fkhear').onclick=()=>say(p.join(' ')+' '+q);
+    let tried=false,done=false;
+    c.root.querySelectorAll('.fkbin').forEach(b=>b.onclick=()=>{if(done)return;
+      if(b.textContent===ans){done=true;b.classList.add('yes');if(tried){sfx('tap');$('fkw').textContent=L('Betul!','Correct!')}else{t.win();$('fkw').textContent='🎉 '+L('Nalarmu jalan!','Great thinking!')}c.later(t.play,2000)}
+      else{b.classList.add('no');if(!tried){tried=true;t.miss()}else sfx('wrong');c.later(()=>b.classList.remove('no'),450)}});
+  }
+};
+function runTangkas(mode){
+  trainer('tangkas','tlv',mode,[{k:'reaksi',label:'🚦 '+L('Reaksi','Reaction')},{k:'balon',label:'🎈 '+L('Balon','Balloons')},{k:'kilat',label:'⚡ '+L('Kilat','Flash match')}],
+    {reaksi:L('Tunggu lampunya hijau, baru ketuk secepat kilat!','Wait for the light to turn green, then tap as fast as you can!'),
+     balon:L('Pecahkan balon dengan warna yang diminta. Salah warna, nilainya berkurang.','Pop the balloons in the color asked for. A wrong color takes a point away.'),
+     kilat:L('Cari gambar yang sama persis, sebanyak mungkin dalam 30 detik!','Find the picture that matches, as many as you can in 30 seconds!')},TANGKAS,runTangkas);
+}
+function runNalar(mode){
+  trainer('nalar','nlv',mode,[{k:'kelompok',label:'🧺 '+L('Kelompok','Sort')},{k:'cerita',label:'🎞️ '+L('Urutan','Sequence')},{k:'siapa',label:'🤔 '+L('Siapa','Who')}],
+    {kelompok:L('Lihat gambarnya, pikirkan dia termasuk kelompok apa.','Look at the picture and think which group it belongs to.'),
+     cerita:L('Pikirkan apa yang terjadi duluan, lalu apa sesudahnya.','Think about what happens first, and what comes after.'),
+     siapa:L('Dengar atau baca petunjuknya, lalu pikirkan jawabannya.','Listen to or read the clues, then work out the answer.')},NALAR,runNalar);
+}
+
 const ACTS={
+  tangkas:{grp:'l',emoji:'⚡',label:['Tangkas & Cepat','Quick & Nimble'],sub:['Reaksi · Balon · Kilat','Reaction · Balloons · Flash'],color:'#ff8a3d',run:runTangkas,art:'assets/char/taro_merayakan.webp'},
+  nalar:{grp:'l',emoji:'🧐',label:['Latih Nalar','Reasoning'],sub:['Kelompok · Urutan · Siapa','Sort · Sequence · Who'],color:'#7b4fb3',run:runNalar,art:'assets/char/mochi_berpikir.webp'},
   fokus:{grp:'l',emoji:'🎯',label:['Latih Fokus','Focus Games'],sub:['4 permainan · sampai Expert','4 games · up to Expert'],color:'#14a3b8',run:runFokus,art:'assets/char/taro_berpikir.webp'},
   tulis:{grp:'r',emoji:'✍️',label:['Tulis Mandarin','Write Chinese'],sub:['Huruf · Kata anak · 汉字','Characters · Kids’ words'],color:'#e03e3e',run:runTulis,art:'assets/char/sora_senang.webp'},
   angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
@@ -2867,7 +3033,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v33</p>`;
+    <p class="ver">Learn With Jean · v34</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('album').onclick=openAlbum;
   $('mascot').onclick=()=>{
