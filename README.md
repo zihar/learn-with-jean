@@ -53,7 +53,8 @@ Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 
 - ❤️ **Nyawa**: Latihan Cepat punya 3 nyawa; kalau habis, permainan selesai dan bisa diulang.
 - 💡 **Petunjuk**: di soal pilihan ganda, ketuk lampu; karakter berpikir lalu menghapus jawaban yang salah sampai tersisa dua pilihan (sekali per soal).
 - 🐢 **Balapan Kura-kura**: di sebagian besar soal ada timer; Kura-kura berlari secepat jawaban sebelumnya. Kalau lebih cepat, muncul pujian dan bunyi; menang beruntun dihitung.
-- 👤 **Profil anak**: nama, avatar (karakter atau hewan), dan PIN 4 angka, disimpan hanya di perangkat ini. Level di atas Beginner perlu masuk dulu. Lupa PIN bisa di-reset orang tua lewat soal perkalian.
+- 👤 **Profil anak**: nama dan avatar (karakter atau hewan), disimpan hanya di perangkat ini, tanpa PIN. Level tetap terbuka lewat bintang.
+- 👨‍👩‍👧 **Gerbang orang tua**: sebelum membuat sertifikat untuk dibagikan, orang dewasa menjawab satu soal perkalian.
 - 🏆 **Sertifikat**: gambar sertifikat (format postingan atau story; bahasa Indonesia, Inggris, atau Mandarin) berisi nama, avatar, total bintang, 3 aktivitas teratas, dan QR berisi link ajakan. Bisa dibagikan atau disimpan. Link ajakan saat ini hanya menampilkan sambutan; belum ada yang mencatat siapa mengajak siapa.
 
 ## Suara

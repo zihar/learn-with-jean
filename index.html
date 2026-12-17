@@ -912,7 +912,7 @@ function levels(id,items,cur,free){
   if(ci>=0&&!lvOpen(act,items,free,ci)){prefs.unl[act+':'+cur]=1;save()}
   /* difficulty levels get a Sora icon in place of the leading emoji */
   const pics=['lv3','flv','tlv','nlv','rlv','klv'].includes(id),EM=['🌱','🌿','🌳','👑'];
-  return `<div class="lvls${pics?' pics':''}" id="${id}" role="group" aria-label="Level">${items.map((it,i)=>{const o=lvOpen(act,items,free,i)&&!needLogin(id,i);
+  return `<div class="lvls${pics?' pics':''}" id="${id}" role="group" aria-label="Level">${items.map((it,i)=>{const o=lvOpen(act,items,free,i);
     let txt=String(it[1]),ic='';
     if(pics){const e=EM.findIndex(x=>txt.startsWith(x));if(e>=0)txt=txt.slice(EM[e].length).trim();
       ic=`<img class="lvic" src="assets/levels/${e>=0?e:Math.min(i,3)}.webp" alt="" draggable="false" onerror="this.remove()">`;}
@@ -922,7 +922,6 @@ function wireLevels(id,items,free,onPick){
   const act=curAct;if(lvlLive&&lvlLive.id===id)lvlLive.onPick=onPick;
   document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{
     const i=+b.dataset.i;
-    if(needLogin(id,i)){openProfile({why:true,then:()=>{ACTS[act].run();document.querySelector(`#${id} button[data-i="${i}"]`)?.click()}});return}
     if(lvOpen(act,items,free,i)){if(!b.classList.contains('on'))onPick(items[i][0]);return}
     b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
     const left=lvNeed(i,free,act)-starsOf(act);
@@ -1024,7 +1023,7 @@ const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="tru
 function drawScore(){const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf(curAct)}</b></span><span class="pill coin"><img class="ico" src="${uiSrc('koin')}" alt="${L('koin','coins')}"> <b>${prefs.coins}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill bad">${T('belum')} <b>${bad}</b></span>`}
 if(!prefs.lv3||typeof prefs.lv3!=='object')prefs.lv3={};
 const LV3=[[0,'🌱 Beginner'],[1,'🌿 Intermediate'],[2,'🌳 Advanced']];
-const LV=()=>loggedIn()&&[0,1,2].includes(prefs.lv3[curAct])?prefs.lv3[curAct]:0;
+const LV=()=>[0,1,2].includes(prefs.lv3[curAct])?prefs.lv3[curAct]:0;
 const byLv=a=>a[LV()];
 const lv3HTML=()=>levels('lv3',LV3,LV(),2);
 const wireLv3=()=>wireLevels('lv3',LV3,2,v=>{prefs.lv3[curAct]=v;save();ACTS[curAct].run()});
@@ -2502,7 +2501,7 @@ const CCMD={U:['⬆️',['atas','up']],D:['⬇️',['bawah','down']],L:['⬅️'
 const CREL={L:['↩️',['belok kiri','turn left']],F:['⬆️',['maju','forward']],R:['↪️',['belok kanan','turn right']]};
 function runKode(){
   nextRound=null;renderShell({});
-  let lv=loggedIn()?Math.min(CLV.length-1,Math.max(0,prefs.kodeLv|0)):0,pi=0,gen=0;
+  let lv=Math.min(CLV.length-1,Math.max(0,prefs.kodeLv|0)),pi=0,gen=0;
   const load=()=>{
     const V=CLV[lv],P=V.p[pi],N=5,cells=P.g.join(''),start=cells.indexOf('S'),set=V.rel?CREL:CCMD;
     let prog=[],mul=1,running=false,pos,dir,stars,tried=false,won=false;
@@ -2843,7 +2842,7 @@ function runTulis(mode){
 const FLV=[[0,'🌱 Beginner'],[1,'🌿 Intermediate'],[2,'🌳 Advanced'],[3,'👑 Expert']];
 function runFokus(mode){
   mode=mode||prefs.fokusMode||'tangkap';prefs.fokusMode=mode;save();
-  const lv=loggedIn()&&[0,1,2,3].includes(prefs.fokusLv)?prefs.fokusLv:0,by=a=>a[lv];
+  const lv=[0,1,2,3].includes(prefs.fokusLv)?prefs.fokusLv:0,by=a=>a[lv];
   const HINT={tangkap:L('Ketuk bintang ⭐ saja. Kalau yang muncul bukan bintang, tahan jarimu!','Tap only the star ⭐. If it is not a star, hold your finger back!'),
     beda:L('Ada satu gambar yang beda sendiri. Cari pelan-pelan!','One picture is different. Look carefully!'),
     urut:L('Ketuk angka berurutan, mulai dari 1.','Tap the numbers in order, starting from 1.'),
@@ -2936,7 +2935,7 @@ function runFokus(mode){
 /* ---------- ACTIVITIES: Tangkas & Cepat, Latih Nalar (3 mini games x 4 levels each) ---------- */
 function trainer(act,id,mode,tabs,hints,games,rerun){
   mode=mode||prefs[act+'Mode']||tabs[0].k;if(!games[mode])mode=tabs[0].k;prefs[act+'Mode']=mode;save();
-  const lv=loggedIn()&&[0,1,2,3].includes(prefs[act+'Lv'])?prefs[act+'Lv']:0;
+  const lv=[0,1,2,3].includes(prefs[act+'Lv'])?prefs[act+'Lv']:0;
   renderShell({tabs,active:mode,onPick:rerun,settings:levels(id,FLV,lv,2),hint:hints[mode]});
   wireLevels(id,FLV,2,v=>{prefs[act+'Lv']=v;save();rerun(mode)});
   let gen=0;
@@ -3223,11 +3222,23 @@ function qtDone(){
 /* ---------- child profile + login (kept on this device only). Levels above Beginner need the child to be logged in ---------- */
 const AVS=[...CAST,...'cat dog bird fish cow horse lion monkey rabbit elephant'.split(' ')];
 const avSrc=a=>CAST.includes(a)?charSrc(a,'senang'):`assets/animals/${AVS.includes(a)?a:'cat'}.webp`;
-const loggedIn=()=>!!(prefs.prof&&prefs.prof.in);
+/* profile = name + avatar on this device, no PIN: levels unlock with stars; grown-up steps use parentGate().
+   Profiles from v38–v40 had a PIN and a logged-in flag; both are dropped. */
+if(prefs.prof&&typeof prefs.prof==='object'){delete prefs.prof.pin;delete prefs.prof.in}
+const loggedIn=()=>!!(prefs.prof&&prefs.prof.name);
 const kidName=()=>loggedIn()?prefs.prof.name:'Jean';
-const pinHash=p=>{let h=2166136261;for(const c of 'lwj:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
-const LV_GATED=['lv3','flv','tlv','nlv','rlv','klv'];
-const needLogin=(id,i)=>i>=1&&LV_GATED.includes(id)&&!loggedIn();
+/* grown-up check before anything that leaves the app (sharing the certificate) */
+function parentGate(then){
+  document.querySelectorAll('.pmodal').forEach(e=>e.remove());
+  const a=13+rnd(7),b=6+rnd(4),ov=document.createElement('div');ov.className='pmodal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  ov.innerHTML=`<div class="pcard"><button class="px" aria-label="${L('Tutup','Close')}">✕</button><h2>👨‍👩‍👧 ${L('Untuk Ayah & Bunda','For grown-ups')}</h2>
+    <p class="pwhy">${L('Bagian ini untuk orang dewasa.','This part is for grown-ups.')}</p>
+    <label>${a} × ${b} = ?<input id="pans" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+    <button class="big go" id="pgo">${L('Lanjut','Continue')}</button><p class="perr" role="alert"></p></div>`;
+  document.body.appendChild(ov);
+  const q=x=>ov.querySelector(x),go_=()=>{if(+q('#pans').value!==a*b){q('#pans').value='';q('.perr').textContent=L('Jawabannya belum tepat.','That answer isn’t right.');sfx('wrong');return}ov.remove();then()};
+  q('.px').onclick=()=>ov.remove();q('#pgo').onclick=go_;q('#pans').onkeydown=e=>{if(e.key==='Enter')go_()};
+}
 function openProfile(o){
   o=o||{};document.querySelectorAll('.pmodal').forEach(e=>e.remove());
   const ov=document.createElement('div');ov.className='pmodal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
@@ -3236,57 +3247,30 @@ function openProfile(o){
   const paint=html=>{ov.innerHTML=`<div class="pcard"><button class="px" aria-label="${L('Tutup','Close')}">✕</button>${html}<p class="perr" role="alert"></p></div>`;ov.querySelector('.px').onclick=close};
   const err=t=>{ov.querySelector('.perr').textContent=t;sfx('wrong')};
   const q=s=>ov.querySelector(s);
-  const why=o.why?`<p class="pwhy">🔒 ${L('Masuk dulu ya, supaya bisa naik ke Intermediate dan seterusnya.','Log in first to move up to Intermediate and beyond.')}</p>`:'';
   const done=()=>{save();close();sfx('win');celebrate();if(o.then)o.then();else if(!curAct)renderHome()};
-  const pinBox=(id,label)=>`<label>${label}<input id="${id}" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>`;
   function edit(isNew){
     const p=prefs.prof||{};let av=AVS.includes(p.av)?p.av:'sora';
-    paint(`<h2>${isNew?L('Buat karaktermu','Create your character'):L('Ubah karaktermu','Change your character')}</h2>${why}
+    paint(`<h2>${isNew?L('Buat karaktermu','Create your character'):L('Ubah karaktermu','Change your character')}</h2>
       <img class="pbig" id="pbig" src="${avSrc(av)}" alt="">
       <div class="pavs">${AVS.map(a=>`<button type="button" data-a="${a}" class="${a===av?'on':''}" aria-label="${a}"><img src="${avSrc(a)}" alt=""></button>`).join('')}</div>
       <label>${L('Namamu','Your name')}<input id="pname" maxlength="20" autocomplete="off" placeholder="${L('contoh: Jean','e.g. Jean')}"></label>
-      ${isNew?pinBox('ppin',L('PIN 4 angka (minta bantuan Ayah/Bunda)','4-digit PIN (ask a grown-up to help)')):''}
-      <button class="big go" id="psave">${isNew?'🎉 '+L('Simpan & masuk','Save & log in'):'✔ '+L('Simpan','Save')}</button>`);
+      <button class="big go" id="psave">${isNew?'🎉 '+L('Simpan','Save'):'✔ '+L('Simpan','Save')}</button>`);
     q('#pname').value=p.name||'';
     ov.querySelectorAll('.pavs button').forEach(b=>b.onclick=()=>{av=b.dataset.a;sfx('tap');q('#pbig').src=avSrc(av);ov.querySelectorAll('.pavs button').forEach(x=>x.classList.toggle('on',x===b))});
     q('#psave').onclick=()=>{const name=q('#pname').value.trim();
       if(!name)return err(L('Isi namamu dulu ya.','Type your name first.'));
-      if(isNew){const pin=q('#ppin').value;if(!/^\d{4}$/.test(pin))return err(L('PIN-nya 4 angka ya.','The PIN needs 4 digits.'));prefs.prof={name,av,pin:pinHash(pin),in:true}}
-      else Object.assign(prefs.prof,{name,av});
+      prefs.prof=Object.assign(prefs.prof||{},{name,av});
       done()};
-  }
-  function login(){
-    const p=prefs.prof;
-    paint(`<h2>${L('Halo lagi!','Welcome back!')}</h2>${why}
-      <img class="pbig" src="${avSrc(p.av)}" alt=""><b class="pnm">${esc(p.name)}</b>
-      ${pinBox('ppin',L('Masukkan PIN','Enter your PIN'))}
-      <button class="big go" id="pgo">🔓 ${L('Masuk','Log in')}</button>
-      <button class="plink" id="pforgot">${L('Lupa PIN? (Ayah/Bunda)','Forgot the PIN? (grown-ups)')}</button>`);
-    const go_=()=>{if(pinHash(q('#ppin').value)!==p.pin){q('#ppin').value='';return err(L('PIN belum pas, coba lagi.','That PIN isn’t right, try again.'))}p.in=true;done()};
-    q('#pgo').onclick=go_;q('#ppin').onkeydown=e=>{if(e.key==='Enter')go_()};
-    q('#pforgot').onclick=reset;
-  }
-  function reset(){
-    const a=13+rnd(7),b=6+rnd(4);
-    paint(`<h2>${L('Untuk Ayah & Bunda','For grown-ups')}</h2>
-      <label>${L('Jawab dulu','Answer this')}: ${a} × ${b} = ?<input id="pans" inputmode="numeric" maxlength="3" autocomplete="off"></label>
-      ${pinBox('ppin',L('PIN baru (4 angka)','New PIN (4 digits)'))}
-      <button class="big go" id="pgo">${L('Ganti PIN & masuk','Change PIN & log in')}</button>`);
-    q('#pgo').onclick=()=>{if(+q('#pans').value!==a*b)return err(L('Jawabannya belum tepat.','That answer isn’t right.'));
-      const pin=q('#ppin').value;if(!/^\d{4}$/.test(pin))return err(L('PIN-nya 4 angka ya.','The PIN needs 4 digits.'));
-      prefs.prof.pin=pinHash(pin);prefs.prof.in=true;done()};
   }
   function me(){
     const p=prefs.prof,total=Object.keys(ACTS).reduce((s,k)=>s+starsOf(k),0);
     paint(`<h2>${L('Profilku','My profile')}</h2>
       <img class="pbig" src="${avSrc(p.av)}" alt=""><b class="pnm">${esc(p.name)}</b>
       <div class="pstats"><span>${STAR} ${total}</span><span><img src="${uiSrc('koin')}" alt="">${prefs.coins}</span></div>
-      <button class="big go" id="pedit">✏️ ${L('Ubah karakter & nama','Change character & name')}</button>
-      <button class="big" id="pout">👋 ${L('Keluar','Log out')}</button>`);
+      <button class="big go" id="pedit">✏️ ${L('Ubah karakter & nama','Change character & name')}</button>`);
     q('#pedit').onclick=()=>edit(false);
-    q('#pout').onclick=()=>{p.in=false;save();close();renderHome()};
   }
-  if(!prefs.prof||!prefs.prof.pin)edit(true);else if(!prefs.prof.in)login();else me();
+  if(!loggedIn())edit(true);else me();
 }
 
 /* ---------- shareable achievement certificate, drawn on a canvas on the device ---------- */
@@ -3349,8 +3333,9 @@ async function drawCert(story,name,lg){
   x.fillText(new Date().toLocaleDateString(T('id-ID','en-GB','zh-CN'),{day:'numeric',month:'long',year:'numeric'}),110,1245);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
-function openCert(){
+function openCert(ok){
   if(!loggedIn())return openProfile({then:openCert});
+  if(!ok)return parentGate(()=>openCert(true));
   document.querySelectorAll('.pmodal').forEach(e=>e.remove());
   const ov=document.createElement('div');ov.className='pmodal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
   ov.innerHTML=`<div class="pcard"><button class="px" aria-label="${L('Tutup','Close')}">✕</button>
@@ -3403,7 +3388,7 @@ function renderHome(){
   const pct=top?100:Math.round((total-prev)/(nx-prev)*100);
   const goal=top?L('🏆 Juara! Semua medali terkumpul','🏆 Champion! Every medal collected'):L(`${nx-total} bintang lagi menuju ${ico[ti+1]}`,`${nx-total} more stars to ${ico[ti+1]}`);
   $('screen').innerHTML=`
-    <button class="profbtn" id="profbtn">${loggedIn()?`<img src="${avSrc(prefs.prof.av)}" alt=""><span><b>${esc(kidName())}</b><small>${L('Profilku','My profile')}</small></span>`:`<i>👤</i><span><b>${prefs.prof&&prefs.prof.pin?L('Masuk','Log in'):L('Buat karaktermu','Create your character')}</b><small>${L('Masuk untuk naik ke Intermediate','Log in to reach Intermediate')}</small></span>`}</button>
+    <button class="profbtn" id="profbtn">${loggedIn()?`<img src="${avSrc(prefs.prof.av)}" alt=""><span><b>${esc(kidName())}</b><small>${L('Profilku','My profile')}</small></span>`:`<i>👤</i><span><b>${L('Buat karaktermu','Create your character')}</b><small>${L('Pilih avatar & nama','Pick an avatar & name')}</small></span>`}</button>
     <button class="certbtn" id="certbtn"><i>🏆</i><span><b>${L('Sertifikat pencapaian','Achievement certificate')}</b><small>${L('Bagikan ke WhatsApp, IG, Facebook','Share to WhatsApp, IG, Facebook')}</small></span></button>
     <div class="hero">
       <div class="mascot" id="mascot" role="button" aria-label="${L('Ganti teman','Switch friend')}"><img src="${charSrc(buddy,'senang')}" alt="${CNAME[buddy]}"></div>
@@ -3420,7 +3405,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v42</p>`;
+    <p class="ver">Learn With Jean · v43</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
