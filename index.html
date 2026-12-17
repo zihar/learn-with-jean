@@ -563,6 +563,28 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .fkstory{background:#f4f1ff;border-radius:20px;padding:12px 14px;color:#2c2458;text-align:center;width:100%;box-sizing:border-box;line-height:1.5}
 .fkstory p{margin:0 0 6px}
 .fkstory b{display:block;margin-top:8px;font-size:19px}
+.dailycard{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:10px 14px;border:0;border-radius:24px;background:linear-gradient(120deg,#ffe58a,#ffc56b);box-shadow:0 5px 0 #e9a23b;color:#4a3000;font:inherit;text-align:left;cursor:pointer}
+.dailycard img{width:74px;height:74px;object-fit:contain}
+.dailycard span{flex:1;display:grid;gap:3px;min-width:0}
+.dailycard b{font-size:19px}
+.dailycard small{font-size:13px}
+.dailycard i{font-style:normal;background:#fff;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;flex:none}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.cats button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:#ffffffe6;box-shadow:0 3px 0 #e4d8ff;color:#2c2458;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.cats button.on{background:var(--purple);color:#fff;box-shadow:0 3px 0 #7a4fd6}
+.plan{display:grid;gap:12px;width:100%;text-align:left;color:#2c2458;grid-template-columns:minmax(0,1fr)}
+.pstep{display:flex;align-items:center;gap:10px;padding:10px;border-radius:20px;background:#f4f1ff}
+.pstep.done{background:#e3f8ee}
+.pstep img{width:58px;height:66px;object-fit:contain;flex:none}
+.pinfo{flex:1;display:grid;gap:4px;min-width:0}
+.pinfo small{font-size:12.5px;line-height:1.35}
+.pbar2{height:10px;border-radius:999px;background:#fff;overflow:hidden}
+.pbar2 i{display:block;height:100%;background:#1fb589}
+.pstep .big{flex:none;min-width:48px;padding:0 12px}
+.ptips{background:#fff3cf;border-radius:20px;padding:12px 14px}
+.ptips h3{margin:0 0 4px;font-size:17px}
+.ptips p{display:flex;gap:10px;margin:10px 0 0;font-size:14px;line-height:1.45}
+.ptips p span{font-size:22px;flex:none}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -754,10 +776,10 @@ function sfx(name){
 }
 
 /* ---------- characters: Kiko, Mochi, Sora, Taro ---------- */
-const CAST=['kiko','mochi','sora','taro'];
-const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro'};
+const CAST=['kiko','mochi','sora','taro','leo'];
+const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro',leo:'Leo'};
 /* which friend hosts each activity */
-const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko',tulis:'sora',fokus:'taro',tangkas:'taro',nalar:'mochi'};
+const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko',tulis:'sora',fokus:'leo',tangkas:'leo',harian:'leo',nalar:'mochi'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -938,11 +960,11 @@ function renderShell(o){
   ok=0;bad=0;
   $('screen').innerHTML=`
     ${o.tabs&&o.tabs.length?`<div class="row tabs" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
-    <div id="settings">${!['kode','robot','fokus','tangkas','nalar'].includes(curAct)?lv3HTML():''}${o.settings||''}</div>
+    <div id="settings">${!['kode','robot','fokus','tangkas','nalar','harian'].includes(curAct)?lv3HTML():''}${o.settings||''}</div>
     ${buddyHTML(hostOf(curAct),o.hint)}
     <section class="stage" id="stage"></section>
     <div class="stars" id="score"></div>`;
-  wireBuddy();if(!['kode','robot','fokus','tangkas','nalar'].includes(curAct))wireLv3();
+  wireBuddy();if(!['kode','robot','fokus','tangkas','nalar','harian'].includes(curAct))wireLv3();
   if(o.tabs)document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>o.onPick(b.dataset.k));
   scoreRenderer=drawScore;drawScore();
 }
@@ -1921,7 +1943,7 @@ function runRasa(mode){
   const PK=Object.keys(FEEL),fl=p=>`${FEEL[p][2]} ${tx(FEEL[p])}`;
   if(mode==='face'){
     nextRound=()=>{
-      const c=CAST[rnd(4)],p=PK[rnd(4)];
+      const c=CAST[rnd(CAST.length)],p=PK[rnd(4)];
       quizRound({hearLabel:T('listen'),hearFn:()=>say(L(`Bagaimana perasaan ${CNAME[c]}?`,`How does ${CNAME[c]} feel?`)),autoHear:true,pickClass:'wide',
         promptHTML:`<img class="fbig" src="${charSrc(c,p)}" alt="${CNAME[c]}">`,options:trimOpts(PK,x=>x===p,byLv([2,3,4])).map(x=>({val:x,html:`<span class="tw">${fl(x)}</span>`})),correct:p,
         rightText:()=>tx(FEELTIP[p]),speakRight:()=>say(tx(FEELTIP[p])),
@@ -1929,7 +1951,7 @@ function runRasa(mode){
     };
   }else{
     nextRound=()=>{
-      const c=CAST[rnd(4)],s=SCEN[rnd(SCEN.length)],text=(lang==='id'?s[1]:s[2]).replace('{c}',CNAME[c]);
+      const c=CAST[rnd(CAST.length)],s=SCEN[rnd(SCEN.length)],text=(lang==='id'?s[1]:s[2]).replace('{c}',CNAME[c]);
       const q=L(`Bagaimana perasaan ${CNAME[c]}?`,`How does ${CNAME[c]} feel?`);
       quizRound({hearLabel:T('listen'),hearFn:()=>say(text+' '+q),autoHear:true,promptHTML:`<div class="story">${text}<br>${q}</div>`,
         options:trimOpts(PK,x=>x===s[0],byLv([2,3,4])).map(x=>({val:x,html:`<img class="fimg" src="${charSrc(c,x)}" alt="${tx(FEEL[x])}">`})),correct:s[0],
@@ -2978,38 +3000,73 @@ function runNalar(mode){
      siapa:L('Dengar atau baca petunjuknya, lalu pikirkan jawabannya.','Listen to or read the clues, then work out the answer.')},NALAR,runNalar);
 }
 
+/* ---------- Latihan Hari Ini: 15-minute daily plan + tips for parents ---------- */
+const PLAN=[['fokus',['Fokus dulu, saat masih segar','Focus first, while fresh']],['nalar',['Lalu Nalar. Tanya: “kenapa kamu pilih itu?”','Then Reasoning. Ask: “why did you pick that?”']],['tangkas',['Terakhir Tangkas, yang paling seru','Finish with Quick & Nimble, the most fun']]];
+const PLAN_S=300;
+function daily(){const d=new Date().toLocaleDateString('en-CA');
+  if(!prefs.daily||prefs.daily.d!==d)prefs.daily={d,t:{},bonus:false};return prefs.daily}
+/* time counts only while one of the three games is open and the screen is visible */
+setInterval(()=>{if(document.hidden||!PLAN.some(x=>x[0]===curAct))return;
+  const t=daily().t,was=t[curAct]||0;if(was>=PLAN_S)return;
+  t[curAct]=Math.min(PLAN_S,was+5);save();
+  if(t[curAct]>=PLAN_S)toast('bintang',L('5 menit selesai! Lanjut ke langkah berikutnya ya.','5 minutes done! On to the next step.'));
+},5000);
+function runHarian(){
+  const D=daily(),done=PLAN.every(x=>(D.t[x[0]]||0)>=PLAN_S);
+  renderShell({active:'',onPick:()=>{},hint:done?L('Hebat! Latihan hari ini selesai semua.','Amazing! All of today’s practice is done.'):L('Aku Leo! Yuk latihan bareng aku, 15 menit saja.','I’m Leo! Let’s practice together, just 15 minutes.')});
+  $('score').style.display='none';
+  const tips=[['😴',['Tidur cukup: usia 3–5 tahun sekitar 10–13 jam, usia 6–12 tahun sekitar 9–12 jam.','Enough sleep: about 10–13 hours at age 3–5, and 9–12 hours at age 6–12.']],
+    ['⚽',['Main fisik setiap hari: lempar tangkap bola, lompat, lari.','Active play every day: catch, jumping, running.']],
+    ['📚',['Bacakan buku, lalu ngobrol soal ceritanya.','Read a book together, then talk about the story.']],
+    ['🧱',['Main puzzle atau balok bersama, tanpa layar.','Do puzzles or blocks together, away from screens.']],
+    ['💬',['Puji usahanya (“kamu tidak menyerah”), bukan hanya hasilnya.','Praise the effort (“you kept trying”), not only the result.']]];
+  $('stage').innerHTML=`<div class="plan">
+    ${PLAN.map(([k,d],i)=>{const s=D.t[k]||0,ok_=s>=PLAN_S,a=ACTS[k];return `<div class="pstep${ok_?' done':''}">
+      <img src="${a.art}" alt=""><div class="pinfo"><b>${ok_?'✅':i+1+'.'} ${a.emoji} ${tx(a.label)}</b><small>${tx(d)}</small>
+      <div class="pbar2"><i style="width:${s/PLAN_S*100}%"></i></div><small>${Math.floor(s/60)} / 5 ${L('menit','min')}</small></div>
+      <button class="big go" data-k="${k}">${ok_?'↺':'▶'}</button></div>`}).join('')}
+    <div class="ptips"><h3>👨‍👩‍👧 ${L('Untuk Ayah & Bunda','For parents')}</h3>
+      ${tips.map(([e,t])=>`<p><span>${e}</span>${tx(t)}</p>`).join('')}</div>
+  </div>`;
+  document.querySelectorAll('.pstep button').forEach(b=>b.onclick=()=>go(b.dataset.k));
+  if(done&&!D.bonus){D.bonus=true;save();addStar(5);celebrate();praise()}
+  nextRound=()=>{};
+}
+
 const ACTS={
-  tangkas:{grp:'l',emoji:'⚡',label:['Tangkas & Cepat','Quick & Nimble'],sub:['Reaksi · Balon · Kilat','Reaction · Balloons · Flash'],color:'#ff8a3d',run:runTangkas,art:'assets/char/taro_merayakan.webp'},
-  nalar:{grp:'l',emoji:'🧐',label:['Latih Nalar','Reasoning'],sub:['Kelompok · Urutan · Siapa','Sort · Sequence · Who'],color:'#7b4fb3',run:runNalar,art:'assets/char/mochi_berpikir.webp'},
-  fokus:{grp:'l',emoji:'🎯',label:['Latih Fokus','Focus Games'],sub:['4 permainan · sampai Expert','4 games · up to Expert'],color:'#14a3b8',run:runFokus,art:'assets/char/taro_berpikir.webp'},
-  tulis:{grp:'r',emoji:'✍️',label:['Tulis Mandarin','Write Chinese'],sub:['Huruf · Kata anak · 汉字','Characters · Kids’ words'],color:'#e03e3e',run:runTulis,art:'assets/char/sora_senang.webp'},
+  harian:{grp:'x',emoji:'📅',label:['Latihan Hari Ini','Today’s Practice'],sub:['15 menit bareng Leo','15 minutes with Leo'],color:'#f5a623',run:runHarian,art:'assets/char/leo_senang.webp'},
+  tangkas:{grp:'f',emoji:'⚡',label:['Tangkas & Cepat','Quick & Nimble'],sub:['Reaksi · Balon · Kilat','Reaction · Balloons · Flash'],color:'#ff8a3d',run:runTangkas,art:'assets/char/leo_merayakan.webp'},
+  nalar:{grp:'n',emoji:'🧐',label:['Latih Nalar','Reasoning'],sub:['Kelompok · Urutan · Siapa','Sort · Sequence · Who'],color:'#7b4fb3',run:runNalar,art:'assets/char/mochi_berpikir.webp'},
+  fokus:{grp:'f',emoji:'🎯',label:['Latih Fokus','Focus Games'],sub:['4 permainan · sampai Expert','4 games · up to Expert'],color:'#14a3b8',run:runFokus,art:'assets/char/leo_berpikir.webp'},
+  tulis:{grp:'b',emoji:'✍️',label:['Tulis Mandarin','Write Chinese'],sub:['Huruf · Kata anak · 汉字','Characters · Kids’ words'],color:'#e03e3e',run:runTulis,art:'assets/char/sora_senang.webp'},
   angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
   huruf:{grp:'r',emoji:'🔤',label:['Huruf','Letters'],sub:['A–Z & bunyi','A–Z & sounds'],color:'#ff5d73',run:runHuruf},
   hitung:{grp:'m',emoji:'🍎',label:['Berhitung','Counting'],sub:['Hitung & bandingkan','Count & compare'],color:'#1fb589',run:runHitung},
-  bentuk:{grp:'l',emoji:'🔺',label:['Bentuk & Warna','Shapes & Colors'],sub:['Bentuk · Warna · Pola','Shapes · Colors · Patterns'],color:'#f5a623',run:runBentuk},
+  bentuk:{grp:'n',emoji:'🔺',label:['Bentuk & Warna','Shapes & Colors'],sub:['Bentuk · Warna · Pola','Shapes · Colors · Patterns'],color:'#f5a623',run:runBentuk},
   tambah:{grp:'m',emoji:'➕',label:['Tambah','Adding'],sub:['Penjumlahan bergambar','Picture sums'],color:'#9b59f6',run:runTambah},
   sepuluh:{grp:'m',emoji:'🍒',label:['Pasangan 10','Make 10'],sub:['Pecah angka · Buat 10','Number bonds · Make 10'],color:'#e5486a',run:runSepuluh},
   cepat:{grp:'m',emoji:'⏱️',label:['Latihan Cepat','Speed Drill'],sub:['10 soal · kejar rekor','10 sums · beat your best'],color:'#14a3b8',run:runCepat},
   soal:{grp:'m',emoji:'🧩',label:['Soal Cerita','Word Problems'],sub:['Model batang','Bar model'],color:'#ef7d3a',run:runSoal},
-  memory:{grp:'l',emoji:'🧠',label:['Memory','Memory'],sub:['Cocokkan pasangan','Match the pairs'],color:'#e0518a',run:runMemory},
-  algo:{grp:'l',emoji:'🤖',label:['Algoritma','Algorithms'],sub:['Susun langkah · Cari salah','Plan steps · Find the bug'],color:'#4b63d8',run:runAlgo,art:'assets/char/kiko_berpikir.webp'},
+  memory:{grp:'f',emoji:'🧠',label:['Memory','Memory'],sub:['Cocokkan pasangan','Match the pairs'],color:'#e0518a',run:runMemory},
+  algo:{grp:'n',emoji:'🤖',label:['Algoritma','Algorithms'],sub:['Susun langkah · Cari salah','Plan steps · Find the bug'],color:'#4b63d8',run:runAlgo,art:'assets/char/kiko_berpikir.webp'},
   nilai:{grp:'m',emoji:'🧱',label:['Puluhan & Satuan','Tens & Ones'],sub:['Balok 10 · Susun · Urai','Blocks · Build · Split'],color:'#2f6fed',run:runNilai,art:'assets/char/kiko_merayakan.webp'},
   jam:{grp:'m',emoji:'🕐',label:['Jam','Clock'],sub:['Baca jam · Atur jarum','Read · Set the hands'],color:'#ff8a3d',run:runJam,art:'assets/char/taro_berpikir.webp'},
   ukur:{grp:'m',emoji:'📏',label:['Ukur & Bandingkan','Measure'],sub:['Panjang · Berat · Ukur','Length · Weight · Measure'],color:'#1fb589',run:runUkur,art:'assets/char/mochi_berpikir.webp'},
   uang:{grp:'m',emoji:'💰',label:['Uang Rupiah','Money'],sub:['Kenal · Hitung · Belanja','Know · Count · Shop'],color:'#d4a017',run:runUang,art:'assets/char/taro_merayakan.webp'},
   data:{grp:'m',emoji:'📊',label:['Piktogram','Picture Graphs'],sub:['Hitung · Baca grafik','Count · Read charts'],color:'#e0518a',run:runData,art:'assets/char/mochi_merayakan.webp'},
   baca:{grp:'r',emoji:'📖',label:['Suku Kata','Phonics'],sub:['Suku kata · Rangkai · Baca','Sounds · Build · Read'],color:'#ff5d73',run:runBaca,art:'assets/char/sora_berpikir.webp'},
-  kata:{grp:'r',emoji:'🗣️',label:['Kosakata Inggris','English Words'],sub:['Dengar · Baca · Kartu','Listen · Read · Cards'],color:'#9b59f6',run:runKata,art:'assets/char/sora_merayakan.webp'},
-  rasa:{grp:'l',emoji:'😊',label:['Perasaan','Feelings'],sub:['Tebak wajah · Cerita','Faces · Stories'],color:'#f5a623',run:runRasa,art:'assets/char/kiko_sedih.webp'},
-  kode:{grp:'l',emoji:'💻',label:['Coding Anak','Coding for Kids'],sub:['4 level · Belok · Pengulangan','4 levels · Turns · Loops'],color:'#4b63d8',run:runKode,art:'assets/char/taro_senang.webp'},
-  robot:{grp:'l',emoji:'🦾',label:['Robotik Anak','Robotics'],sub:['TK · SD · SMA · Bahan & langkah','3 levels · Materials & steps'],color:'#0f8b8d',run:runRobot,art:'assets/char/kiko_merayakan.webp'},
-  otak:{grp:'l',emoji:'💡',label:['Asah Otak','Brain Games'],sub:['Pola · Logika · Memori','Patterns · Logic · Memory'],color:'#7b4fb3',run:runOtak,art:PIC.logika},
+  kata:{grp:'b',emoji:'🗣️',label:['Kosakata Inggris','English Words'],sub:['Dengar · Baca · Kartu','Listen · Read · Cards'],color:'#9b59f6',run:runKata,art:'assets/char/sora_merayakan.webp'},
+  rasa:{grp:'s',emoji:'😊',label:['Perasaan','Feelings'],sub:['Tebak wajah · Cerita','Faces · Stories'],color:'#f5a623',run:runRasa,art:'assets/char/kiko_sedih.webp'},
+  kode:{grp:'t',emoji:'💻',label:['Coding Anak','Coding for Kids'],sub:['4 level · Belok · Pengulangan','4 levels · Turns · Loops'],color:'#4b63d8',run:runKode,art:'assets/char/taro_senang.webp'},
+  robot:{grp:'t',emoji:'🦾',label:['Robotik Anak','Robotics'],sub:['TK · SD · SMA · Bahan & langkah','3 levels · Materials & steps'],color:'#0f8b8d',run:runRobot,art:'assets/char/kiko_merayakan.webp'},
+  otak:{grp:'n',emoji:'💡',label:['Asah Otak','Brain Games'],sub:['Pola · Logika · Memori','Patterns · Logic · Memory'],color:'#7b4fb3',run:runOtak,art:PIC.logika},
   lafal:{grp:'r',emoji:'🔊',label:['Phonics & Pelafalan','Phonics & Pronunciation'],sub:['Indonesia · English · Pinyin','Indonesia · English · Pinyin'],color:'#14a3b8',run:runLafal,art:'assets/char/sora_merayakan.webp'},
   putri:{grp:'r',emoji:'👑',label:['Cerita Princess','Princess Stories'],sub:['Indonesia · English · 中文','Indonesia · English · 中文'],color:'#d65a9a',run:runPutri,art:PIC.sakura},
-  korea:{grp:'r',emoji:'🇰🇷',label:['Bahasa Korea','Korean'],sub:['Hangul · Kata · Salam','Hangul · Words · Greetings'],color:'#e5486a',run:runKorea,art:'assets/char/sora_senang.webp'}
+  korea:{grp:'b',emoji:'🇰🇷',label:['Bahasa Korea','Korean'],sub:['Hangul · Kata · Salam','Hangul · Words · Greetings'],color:'#e5486a',run:runKorea,art:'assets/char/sora_senang.webp'}
 };
-const SECTS=[['m',['🔢 Matematika','🔢 Math']],['r',['📚 Membaca & Bahasa','📚 Reading & Language']],['l',['🧠 Logika & Lainnya','🧠 Logic & More']]];
+const SECTS=[['m',['🔢 Matematika','🔢 Math']],['r',['📚 Membaca & Cerita','📚 Reading & Stories']],['b',['🌏 Bahasa Dunia','🌏 World Languages']],['n',['🧠 Logika & Nalar','🧠 Logic & Reasoning']],['f',['🎯 Fokus & Ketangkasan','🎯 Focus & Quickness']],['t',['🤖 Coding & Robotik','🤖 Coding & Robotics']],['s',['💛 Sosial & Emosi','💛 Feelings']]];
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
+let homeCat='';
 function renderHome(){
   stopMic();nextRound=null;curAct=null;
   $('back').hidden=true;$('title').innerHTML='Learn With Jean<span class="dot">!</span>';
@@ -3032,9 +3089,13 @@ function renderHome(){
       </div>
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
-    ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v34</p>`;
+    <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
+    <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
+    ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
+    <p class="ver">Learn With Jean · v35</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
+  $('dailycard').onclick=()=>go('harian');
+  document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
   $('album').onclick=openAlbum;
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
