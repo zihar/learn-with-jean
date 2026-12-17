@@ -515,6 +515,9 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .hznow circle{fill:#1fb589;stroke:#fff;stroke-width:10}
 .hznow text{fill:#fff;font-size:58px;font-weight:800;text-anchor:middle;dominant-baseline:central}
 #hzdemo{fill:#ff8a3d;stroke:#fff;stroke-width:10;transition:cx .22s linear,cy .22s linear}
+.wimg{display:block;margin:0 auto;width:min(170px,44vw);height:auto;aspect-ratio:1;object-fit:contain}
+.wimg.sm{width:100%;max-width:138px}
+.wimg.big2{width:min(260px,66vw)}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -1809,6 +1812,8 @@ const VOCAB={
   food:[['apple','apel','🍎'],['banana','pisang','🍌'],['bread','roti','🍞'],['milk','susu','🥛'],['egg','telur','🥚'],['rice','nasi','🍚'],['cake','kue','🍰'],['carrot','wortel','🥕'],['cheese','keju','🧀'],['water','air','💧']],
   things:[['ball','bola','⚽'],['book','buku','📖'],['car','mobil','🚗'],['chair','kursi','🪑'],['bed','tempat tidur','🛏️'],['cup','cangkir','☕'],['key','kunci','🔑'],['clock','jam','⏰'],['shoe','sepatu','👟'],['hat','topi','🎩']]
 };
+/* animal words are drawn as Sora-style characters; the emoji stays as fallback if the image fails */
+const wpic=(x,cls)=>VOCAB.animals.includes(x)?`<img class="wimg ${cls}" src="assets/animals/${x[0]}.webp" alt="${x[2]}" draggable="false" onerror="this.outerHTML='<span class=&quot;wem ${cls}&quot;>${x[2]}</span>'">`:`<span class="wem ${cls}">${x[2]}</span>`;
 const VCAT={animals:['Hewan','Animals'],body:['Tubuh','Body'],food:['Makanan','Food'],things:['Benda','Things']};
 function runKata(mode){
   mode=mode||prefs.kataMode||'listen';prefs.kataMode=mode;save();
@@ -1821,18 +1826,18 @@ function runKata(mode){
   const four=w=>{const s=new Set([w]);while(s.size<4)s.add(list[rnd(list.length)]);return shuffle([...s])};
   if(mode==='listen'){
     nextRound=()=>{const w=draw();
-      quizRound({hearLabel:T('hearmore'),hearFn:()=>en(w[0]),autoHear:true,options:four(w).map(x=>({val:x[0],html:`<span class="wem sm">${x[2]}</span>`})),correct:w[0],
+      quizRound({hearLabel:T('hearmore'),hearFn:()=>en(w[0]),autoHear:true,options:four(w).map(x=>({val:x[0],html:wpic(x,'sm')})),correct:w[0],
         rightText:()=>`${w[0]} = ${w[1]}`,speakRight:()=>en(w[0]),hint:L('Dengar kata bahasa Inggrisnya, lalu ketuk gambarnya.','Listen to the English word, then tap the picture.')});
     };
   }else if(mode==='read'){
     nextRound=()=>{const w=draw();
-      quizRound({hearLabel:T('listen'),hearFn:()=>en(w[0]),pickClass:'wide',promptHTML:`<div class="wem">${w[2]}</div>`,
+      quizRound({hearLabel:T('listen'),hearFn:()=>en(w[0]),pickClass:'wide',promptHTML:wpic(w,''),
         options:four(w).map(x=>({val:x[0],html:`<span class="tw">${x[0]}</span>`})),correct:w[0],rightText:()=>`${w[0]} = ${w[1]}`,speakRight:()=>en(w[0]),
         hint:L('Ini apa dalam bahasa Inggris? Ketuk katanya.','What is this in English? Tap the word.')});
     };
   }else{
     nextRound=()=>{const w=draw();
-      $('stage').innerHTML=`<div class="wem big2">${w[2]}</div><div class="rword">${w[0]}</div><div class="word">${w[1]}</div>
+      $('stage').innerHTML=`${wpic(w,'big2')}<div class="rword">${w[0]}</div><div class="word">${w[1]}</div>
         <div class="row center"><button class="big go" id="hear">🔊 ${T('listen')}</button><button class="big yes" id="nx">▶ ${L('Berikutnya','Next')}</button></div>`;
       $('hear').onclick=()=>en(w[0]);
       $('nx').onclick=()=>{ok++;addStar();drawScore();nextRound()};
@@ -2736,7 +2741,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v29</p>`;
+    <p class="ver">Learn With Jean · v30</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('album').onclick=openAlbum;
   $('mascot').onclick=()=>{
