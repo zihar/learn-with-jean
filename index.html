@@ -647,9 +647,11 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .certbtn span{display:grid}
 .certbtn b{font-size:16px}
 .certbtn small{font-size:12px;opacity:.75}
-.certimg{display:block;max-width:100%;max-height:44dvh;min-height:120px;border-radius:14px;box-shadow:0 3px 14px #2c245833}
+.certimg{display:block;max-width:100%;max-height:38dvh;min-height:120px;border-radius:14px;box-shadow:0 3px 14px #2c245833}
 .certfmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .certfmt button{display:grid;min-height:52px;place-content:center;border:3px solid #e2dbf7;border-radius:16px;background:#fff;color:#2c2458;font:inherit;font-weight:800;cursor:pointer}
+.certlang{grid-template-columns:repeat(3,minmax(0,1fr))}
+.certlang button{font-size:13px;min-height:44px!important;padding:0 2px}
 .certfmt button.on{border-color:#7a4fd6;background:#f3eeff}
 .certfmt small,.pcard label small{font-size:11.5px;font-weight:500;opacity:.75}
 .pcard .big:disabled{opacity:.5}
@@ -3297,37 +3299,39 @@ function refLink(){
   setTimeout(()=>toast(charSrc('leo','senang'),L('Kamu diajak teman. Ayo belajar bareng!','A friend invited you. Let’s learn together!')),900);
 })();
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-async function drawCert(story,name){
+const CERT_ZH={harian:'今日练习',tangkas:'敏捷与速度',nalar:'推理训练',fokus:'专注训练',tulis:'写汉字',angka:'数字',huruf:'字母',hitung:'数数',bentuk:'形状和颜色',tambah:'加法',sepuluh:'凑十',cepat:'快速练习',soal:'应用题',memory:'记忆游戏',algo:'算法',nilai:'十位和个位',jam:'认时钟',ukur:'测量与比较',uang:'印尼盾',data:'象形统计图',baca:'音节',kata:'英语词汇',rasa:'情绪',kode:'少儿编程',robot:'少儿机器人',otak:'益智游戏',lafal:'拼读与发音',putri:'公主故事',korea:'韩语'};
+async function drawCert(story,name,lg){
+  const T=(id,en,zh)=>({id,en,zh})[lg],AN=k=>lg==='zh'?(CERT_ZH[k]||ACTS[k].label[1]):ACTS[k].label[lg==='en'?1:0];
   const W=1080,H=story?1920:1350,c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d'),p=prefs.prof,oy=story?285:0;
   try{await document.fonts.ready}catch(e){}
   if(!window.qrcode)await new Promise(r=>{const e=document.createElement('script');e.src='assets/qr.js';e.onload=e.onerror=r;document.head.appendChild(e)});
   const [av,leo]=await Promise.all([loadImg(avSrc(p.av)),loadImg(charSrc('leo','merayakan'))]);
-  const F=(s,w)=>`${w||800} ${s}px Fredoka, "Trebuchet MS", system-ui, sans-serif`;
+  const F=(s,w)=>`${w||800} ${s}px Fredoka, "Trebuchet MS", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif`;
   const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
   const txt=(t,y,s,col,w,max)=>{x.font=F(s,w);while(s>22&&x.measureText(t).width>(max||860))x.font=F(--s,w);x.fillStyle=col;x.textAlign='center';x.fillText(t,W/2,y)};
   const pic=(im,a,b,s)=>{if(!im)return;const k=s/Math.max(im.width,im.height);x.drawImage(im,a+(s-im.width*k)/2,b+(s-im.height*k)/2,im.width*k,im.height*k)};
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ffd9e6');g.addColorStop(.5,'#e8defc');g.addColorStop(1,'#cfeaff');
   x.fillStyle=g;x.fillRect(0,0,W,H);
-  if(story){txt('🌸 ✨ 🌸',190,90,'#000');txt(L('Aku bangga!','So proud!'),H-150,64,'#7a4fd6')}
+  if(story){txt('🌸 ✨ 🌸',190,90,'#000');txt(T('Aku bangga!','So proud!','我很棒！'),H-150,64,'#7a4fd6')}
   x.translate(0,oy);
   rr(40,40,1000,1270,60);x.fillStyle='#fffdf6';x.fill();x.lineWidth=12;x.strokeStyle='#f5b931';x.stroke();
   rr(70,70,940,1210,42);x.lineWidth=4;x.setLineDash([16,14]);x.strokeStyle='#f3cf78';x.stroke();x.setLineDash([]);
   txt('🌸  Learn With Jean  🌸',160,38,'#b05a86',700);
-  txt(L('SERTIFIKAT','CERTIFICATE'),260,100,'#2c2458');
-  txt(L('P R E S T A S I','O F   A C H I E V E M E N T'),320,38,'#7a4fd6',700);
+  txt(T('SERTIFIKAT','CERTIFICATE','奖 状'),260,100,'#2c2458');
+  txt(T('P R E S T A S I','O F   A C H I E V E M E N T','学 习 成 就 证 书'),320,38,'#7a4fd6',700);
   x.beginPath();x.arc(W/2,530,170,0,7);x.fillStyle='#fff0b8';x.fill();x.lineWidth=10;x.strokeStyle='#f5b931';x.stroke();
   pic(av,W/2-145,385,290);
-  txt(L('dengan bangga diberikan kepada','proudly presented to'),760,34,'#6b6390',600);
+  txt(T('dengan bangga diberikan kepada','proudly presented to','光荣授予'),760,34,'#6b6390',600);
   txt(name,850,92,'#e0457b');
-  txt(L('atas semangat dan usahanya belajar setiap hari','for learning with effort and a happy heart'),915,32,'#6b6390',600);
+  txt(T('atas semangat dan usahanya belajar setiap hari','for learning with effort and a happy heart','表扬你每天认真努力、快乐学习'),915,32,'#6b6390',600);
   const acts=Object.keys(ACTS).map(k=>[k,starsOf(k)]).filter(a=>a[1]>0),total=acts.reduce((s,a)=>s+a[1],0);
   rr(290,955,500,90,45);x.fillStyle='#fff3c4';x.fill();
-  txt(`⭐ ${total} ${L('bintang terkumpul','stars earned')}`,1015,42,'#a86b00',800,460);
+  txt(`⭐ ${total} ${T('bintang terkumpul','stars earned','颗星星')}`,1015,42,'#a86b00',800,460);
   const top=acts.filter(a=>ACTS[a[0]].grp!=='x').sort((a,b)=>b[1]-a[1]).slice(0,3);
   const row=(t,y)=>{let z=32;x.font=F(z,600);while(z>20&&x.measureText(t).width>620)x.font=F(--z,600);x.fillStyle='#2c2458';x.textAlign='left';x.fillText(t,120,y)};
-  top.forEach(([k,n],i)=>row(`${['🥇','🥈','🥉'][i]}  ${tx(ACTS[k].label)}  ·  ${n} ⭐`,1112+i*48));
-  if(!top.length)row(L('🌱 Petualangan belajar dimulai!','🌱 The learning adventure begins!'),1150);
+  top.forEach(([k,n],i)=>row(`${['🥇','🥈','🥉'][i]}  ${AN(k)}  ·  ${n} ⭐`,1112+i*48));
+  if(!top.length)row(T('🌱 Petualangan belajar dimulai!','🌱 The learning adventure begins!','🌱 学习之旅开始啦！'),1150);
   pic(leo,745,450,225);
   if(window.qrcode){
     const qr=qrcode(0,'M');qr.addData(refLink());qr.make();
@@ -3335,10 +3339,10 @@ async function drawCert(story,name){
     rr(qx-6,qy-6,S+12,S+12,18);x.fillStyle='#fff';x.fill();x.lineWidth=4;x.strokeStyle='#f5b931';x.stroke();
     x.fillStyle='#2c2458';
     for(let r=0;r<m;r++)for(let q=0;q<m;q++)if(qr.isDark(r,q))x.fillRect(qx+(q+2)*cell,qy+(r+2)*cell,cell,cell);
-    x.font=F(23,700);x.textAlign='center';x.fillStyle='#7a4fd6';x.fillText(L('Scan & ikut belajar','Scan to join'),qx+S/2,qy+S+33);
+    x.font=F(23,700);x.textAlign='center';x.fillStyle='#7a4fd6';x.fillText(T('Scan & ikut belajar','Scan to join','扫码一起学'),qx+S/2,qy+S+33);
   }
   x.font=F(24,600);x.fillStyle='#8b84ab';x.textAlign='left';
-  x.fillText(new Date().toLocaleDateString(L('id-ID','en-GB'),{day:'numeric',month:'long',year:'numeric'}),110,1245);
+  x.fillText(new Date().toLocaleDateString(T('id-ID','en-GB','zh-CN'),{day:'numeric',month:'long',year:'numeric'}),110,1245);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 function openCert(){
@@ -3348,7 +3352,8 @@ function openCert(){
   ov.innerHTML=`<div class="pcard"><button class="px" aria-label="${L('Tutup','Close')}">✕</button>
     <h2>🏆 ${L('Sertifikatku','My certificate')}</h2>
     <img class="certimg" alt="${L('Sertifikat prestasi','Achievement certificate')}">
-    <div class="certfmt"><button data-s="0" class="on">${L('Postingan','Post')}<small>Facebook · IG</small></button><button data-s="1">Story<small>IG · WhatsApp</small></button></div>
+    <div class="certfmt certlang">${[['id','🇮🇩 Indonesia'],['en','🇬🇧 English'],['zh','🇨🇳 中文']].map(([k,t])=>`<button type="button" data-l="${k}">${t}</button>`).join('')}</div>
+    <div class="certfmt" id="certsize"><button data-s="0" class="on">${L('Postingan','Post')}<small>Facebook · IG</small></button><button data-s="1">Story<small>IG · WhatsApp</small></button></div>
     <label>${L('Nama di sertifikat','Name on the certificate')}<input id="cname" maxlength="24" autocomplete="off"><small>${L('Untuk media sosial, boleh pakai nama panggilan saja.','For social media, a nickname is enough.')}</small></label>
     <button class="big go" id="cshare">📤 ${L('Bagikan','Share')}</button>
     <button class="big" id="csave">⬇️ ${L('Simpan gambar','Save image')}</button>
@@ -3356,10 +3361,13 @@ function openCert(){
     <p class="cmsg" role="status"></p></div>`;
   document.body.appendChild(ov);
   const q=s=>ov.querySelector(s);let story=0,file=null,n=0,t;
+  let lg=['id','en','zh'].includes(prefs.certLang)?prefs.certLang:['en','zh'].includes(prefs.lang)?prefs.lang:'id';
+  const lgBtns=ov.querySelectorAll('.certlang button'),lgPaint=()=>lgBtns.forEach(b=>b.classList.toggle('on',b.dataset.l===lg));
+  lgBtns.forEach(b=>b.onclick=()=>{lg=prefs.certLang=b.dataset.l;save();lgPaint();make()});lgPaint();
   q('#cname').value=prefs.prof.name;
   async function make(){
     const my=++n;file=null;q('#cshare').disabled=q('#csave').disabled=true;
-    const b=await drawCert(story,q('#cname').value.trim()||prefs.prof.name);
+    const b=await drawCert(story,q('#cname').value.trim()||prefs.prof.name,lg);
     if(my!==n||!b)return;
     file=new File([b],story?'sertifikat-story.png':'sertifikat.png',{type:'image/png'});
     const im=q('.certimg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b);
@@ -3368,10 +3376,10 @@ function openCert(){
   const dl=()=>{const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)};
   q('.px').onclick=()=>ov.remove();
   q('#cname').oninput=()=>{clearTimeout(t);file=null;q('#cshare').disabled=q('#csave').disabled=true;t=setTimeout(make,350)};
-  ov.querySelectorAll('.certfmt button').forEach(b=>b.onclick=()=>{story=+b.dataset.s;ov.querySelectorAll('.certfmt button').forEach(y=>y.classList.toggle('on',y===b));make()});
+  ov.querySelectorAll('#certsize button').forEach(b=>b.onclick=()=>{story=+b.dataset.s;ov.querySelectorAll('#certsize button').forEach(y=>y.classList.toggle('on',y===b));make()});
   q('#csave').onclick=()=>{dl();q('.cmsg').textContent=L('Gambar diunduh.','Image downloaded.')};
   q('#cshare').onclick=async()=>{
-    const d={files:[file],text:L('Yuk belajar bareng di Learn With Jean: ','Come learn with us on Learn With Jean: ')+refLink()};
+    const d={files:[file],text:{id:'Yuk belajar bareng di Learn With Jean: ',en:'Come learn with us on Learn With Jean: ',zh:'来 Learn With Jean 一起学习吧：'}[lg]+refLink()};
     if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d);return}catch(e){if(e.name==='AbortError')return}}
     dl();q('.cmsg').textContent=L('Browser ini belum bisa membagikan langsung. Gambarnya sudah diunduh, tinggal unggah ke WhatsApp, IG, atau Facebook.','This browser can’t share directly. The image was downloaded, so you can upload it to WhatsApp, IG or Facebook.');
   };
@@ -3407,7 +3415,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v39</p>`;
+    <p class="ver">Learn With Jean · v40</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
