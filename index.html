@@ -585,7 +585,31 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .ptips h3{margin:0 0 4px;font-size:17px}
 .ptips p{display:flex;gap:10px;margin:10px 0 0;font-size:14px;line-height:1.45}
 .ptips p span{font-size:22px;flex:none}
-.qtimer{justify-self:center;align-self:center;width:max-content;max-width:100%;margin:0 auto;padding:7px 16px;border-radius:999px;background:#fff;box-shadow:0 3px 0 #e4d8ff;color:#2c2458;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.qtimer{--c:#7a4fd6;--bg:#f3eeff;--t:0;--m:0;justify-self:center;align-self:center;display:grid;gap:6px;width:min(400px,100%);box-sizing:border-box;margin:0 auto;padding:10px 14px;border-radius:26px;background:#fff;box-shadow:0 5px 0 #e4d8ff,0 10px 22px #7a4fd61f;color:#2c2458;transition:box-shadow .3s}
+.qtimer[data-st=good]{--c:#12805f;--bg:#e2f7ee}
+.qtimer[data-st=near]{--c:#9a5b00;--bg:#fff0cf}
+.qtimer[data-st=calm]{--c:#2360a5;--bg:#e6f1ff}
+.qtimer[data-st=done]{--c:#12805f;--bg:#e2f7ee}
+.qtimer[data-st=fast]{--c:#9a5b00;--bg:#fff0cf;box-shadow:0 5px 0 #f3c562,0 0 28px #ffcf5aaa}
+.qtop{display:flex;align-items:center;justify-content:space-between;min-height:30px}
+.qnum{display:flex;align-items:baseline;gap:6px}
+.qnum i{font-style:normal;font-size:22px}
+.qnum b{font-family:var(--disp);font-size:30px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.qnum small{font-size:12px;font-weight:700;opacity:.55}
+.qfire{padding:5px 11px;border-radius:999px;background:linear-gradient(120deg,#ffd15c,#ff9a4d);color:#4a2400;font-size:13px;font-weight:800}
+.qfire[hidden]{display:none}
+.qtrack{position:relative;height:88px;border-radius:18px;background:var(--bg);overflow:hidden;transition:background .3s}
+.qtrack::before{content:"";position:absolute;left:10px;right:10px;top:50%;border-top:3px dashed #ffffff}
+.qflag{position:absolute;right:6px;top:50%;translate:0 -50%;font-size:34px}
+.qturtle{position:absolute;top:0;height:44px;left:calc(8px + var(--t) * (100% - 92px));display:grid;place-items:center;transition:left .12s linear}
+.qturtle i{font-style:normal;font-size:34px;line-height:1;scale:-1 1;animation:qwalk .7s ease-in-out infinite}
+.qme{position:absolute;bottom:2px;height:46px;width:44px;object-fit:contain;left:calc(8px + var(--m) * (100% - 92px));transition:left .55s cubic-bezier(.3,1.3,.5,1);animation:qhop .8s ease-in-out infinite}
+.qtimer[data-st=near] .qturtle i{animation-duration:.3s}
+.qtimer[data-st=calm] .qturtle i,.qtimer[data-st=first] .qturtle i{animation:none}
+@keyframes qwalk{50%{rotate:8deg}}
+@keyframes qhop{50%{translate:0 -5px}}
+.qmsg{text-align:center;font-size:13.5px;font-weight:700;line-height:1.3;color:var(--c);min-height:2.6em;display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){.qturtle i,.qme{animation:none!important}}
 .qfast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);z-index:999;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:24px;background:linear-gradient(120deg,#ffe58a,#ffc56b);box-shadow:0 5px 0 #e9a23b;color:#4a3000;pointer-events:none;animation:qfast 2.6s both}
 .qfast img{width:64px;height:72px;object-fit:contain;flex:none}
 .qfast span{display:grid;gap:2px}
@@ -3084,13 +3108,36 @@ const qtOn=k=>{const s=$('stage');if(!curAct||!s||!s.firstElementChild||QT_SKIP.
   if(curAct==='tulis')return !!s.querySelector('#hzsvg');
   return true};
 const qtFmt=ms=>(ms/1000).toFixed(1).replace('.',lang==='id'?',':'.');
+let qtStreak={key:null,n:0};
+/* a race against the turtle, who runs at the speed of the previous answer */
+function qtShow(ms,state){
+  const e=$('qtimer');if(!e)return;
+  if(!e.firstElementChild)e.innerHTML=`<div class="qtop"><span class="qnum"><i>⏱</i><b></b><small></small></span><span class="qfire" hidden></span></div>
+    <div class="qtrack"><span class="qflag">🏁</span><span class="qturtle"><i>🐢</i></span><img class="qme" alt="" src="${charSrc(hostOf(curAct),'senang')}"></div>
+    <div class="qmsg"></div>`;
+  const p=state==='run'?prefs.qt[qt.key]:qt.prev;
+  let st=state,msg,turtle=0,me=0;
+  if(state==='run'){
+    if(!p){st='first';msg=L('Jawab, biar Kura-kura tahu secepat apa kamu!','Answer, and show Turtle how fast you are!')}
+    else{turtle=Math.min(1,ms/p);
+      if(ms<p*.7){st='good';msg=L(`Jawab sebelum Kura-kura sampai! (${qtFmt(p)} dtk)`,`Answer before Turtle gets there! (${qtFmt(p)}s)`)}
+      else if(ms<p){st='near';msg=L('Ayo ayo, Kura-kura hampir sampai!','Quick, Turtle is almost there!')}
+      else{st='calm';msg=L('Kura-kura duluan. Tidak apa-apa, selesaikan ya 😊','Turtle got there first. That’s okay, finish it 😊')}}
+  }else if(state==='fast'){me=1;turtle=Math.min(.82,ms/p);msg=L(`🏆 Kamu menang! ${qtFmt(p-ms)} detik lebih cepat`,`🏆 You won! ${qtFmt(p-ms)}s faster`)}
+  else{me=1;turtle=p?Math.min(1,ms/p):0;msg=qt.clean?L('Sampai! Yuk balapan lagi di soal berikutnya','You made it! Race again on the next one'):L('Sampai! Coba langsung benar di soal berikutnya ya','You made it! Try to get the next one first go')}
+  if(e.dataset.st!==st)e.dataset.st=st;
+  e.style.setProperty('--t',turtle);e.style.setProperty('--m',me);
+  const set=(n,t)=>{if(n.textContent!==t)n.textContent=t};
+  const num=e.querySelector('.qnum');set(num.children[1],qtFmt(ms));set(num.children[2],L('detik','sec'));
+  set(e.querySelector('.qmsg'),msg);
+  const f=e.querySelector('.qfire'),n=qtStreak.key===qt.key?qtStreak.n:0;
+  f.hidden=!n;set(f,`🔥 ${n}${L('× menang','× wins')}`);
+}
 function qtPaint(){
   const s=$('stage');let e=$('qtimer');
   if(!s||!qt.key||(!qt.run&&!e)||!qtOn(qt.key)){e&&e.remove();return}
   if(!e){e=document.createElement('div');e.id='qtimer';e.className='qtimer';s.before(e)}
-  if(!qt.run)return;
-  const p=prefs.qt[qt.key],txt=`⏱ ${qtFmt(performance.now()-qt.t0)} ${L('dtk','s')}`+(p?` · ${L('sebelumnya','last')} ${qtFmt(p)}`:'');
-  if(e.textContent!==txt)e.textContent=txt;
+  if(qt.run)qtShow(performance.now()-qt.t0,'run');
 }
 function qtStart(){qt.run=true;qt.t0=performance.now();qt.bad0=bad}
 function qtCheck(replaced){
@@ -3101,7 +3148,7 @@ function qtCheck(replaced){
   else if(replaced&&(!qt.run||bad>qt.bad0))qtStart();
   qtPaint();
 }
-new MutationObserver(ms=>qtCheck(ms.some(m=>m.target.id==='stage'&&m.addedNodes.length))).observe($('screen'),{childList:true,subtree:true});
+new MutationObserver(ms=>qtCheck(ms.some(m=>m.target.id==='stage'&&m.addedNodes.length&&m.removedNodes.length))).observe($('screen'),{childList:true,subtree:true});
 setInterval(()=>{if(qt.run)qtPaint()},100);
 let qtHidden=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)qtHidden=performance.now();else if(qtHidden){qt.t0+=performance.now()-qtHidden;qtHidden=0}});
@@ -3112,14 +3159,17 @@ function chime(){
 function qtDone(){
   if(!qt.run)return;
   qt.run=false;
-  const t=performance.now()-qt.t0,clean=bad<=qt.bad0,p=prefs.qt[qt.key],e=$('qtimer');
-  if(e)e.textContent=`⏱ ${qtFmt(t)} ${L('dtk','s')}`;
+  const t=performance.now()-qt.t0,clean=bad<=qt.bad0,p=prefs.qt[qt.key];
+  const fast=clean&&t>=400&&p&&p-t>=300;
+  if(qtStreak.key!==qt.key)qtStreak={key:qt.key,n:0};
+  qtStreak.n=fast?qtStreak.n+1:(clean&&(!p||t<400)?qtStreak.n:0);
+  qt.prev=p;qt.clean=clean;qtShow(t,fast?'fast':'done');
   if(!clean||t<400)return;
   prefs.qt[qt.key]=Math.round(t);save();
   if(p&&p-t>=300){
     document.querySelectorAll('.qfast').forEach(x=>x.remove());
     const b=document.createElement('div');b.className='qfast';b.setAttribute('role','status');
-    b.innerHTML=`<img src="${charSrc(hostOf(curAct),'merayakan')}" alt=""><span><b>⚡ ${L('Wah, lebih cepat!','Wow, faster!')}</b><small>${L(`${qtFmt(p-t)} detik lebih cepat dari tadi. Hebat, Jean!`,`${qtFmt(p-t)}s quicker than last time. Great job, Jean!`)}</small></span>`;
+    b.innerHTML=`<img src="${charSrc(hostOf(curAct),'merayakan')}" alt=""><span><b>🏆 ${qtStreak.n>1?L(`${qtStreak.n}× menang beruntun!`,`${qtStreak.n} wins in a row!`):L('Jean menang!','Jean wins!')}</b><small>${L(`Kamu ${qtFmt(p-t)} detik lebih cepat dari Kura-kura. Hebat!`,`You beat Turtle by ${qtFmt(p-t)}s. Great job!`)}</small></span>`;
     document.body.appendChild(b);setTimeout(()=>b.remove(),2600);
     setTimeout(chime,450);
   }
@@ -3151,7 +3201,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v36</p>`;
+    <p class="ver">Learn With Jean · v37</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
