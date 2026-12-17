@@ -1,6 +1,6 @@
 # Learn With Jean
 
-Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar sentuh (iPad & tablet). Beranda berisi 23 permainan dalam tiga bagian (Matematika, Membaca & Bahasa, Logika & Lainnya); semua berbagi mesin yang sama (suara, animasi, skor, mode terang/gelap, dan pengenalan suara bila didukung).
+Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar sentuh (iPad & tablet). Beranda berisi 30 permainan dalam tujuh kategori (Matematika, Membaca & Cerita, Bahasa Dunia, Logika & Nalar, Fokus & Ketangkasan, Coding & Robotik, Sosial & Emosi) yang bisa disaring dengan tombol kategori, plus kartu **Latihan Hari Ini**; semua berbagi mesin yang sama (suara, animasi, skor, mode terang/gelap, dan pengenalan suara bila didukung).
 
 **Mainkan:** https://zihar.github.io/learn-with-jean/
 
@@ -25,7 +25,10 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 - 😊 **Perasaan**: tebak perasaan dari wajah karakter dan dari cerita.
 - 🧠 **Memory** — cocokkan pasangan kartu; tema hewan/buah/angka/huruf, 3–8 pasang.
 - 💡 **Asah Otak**: pola, logika, bentuk, angka, dan memori (lihat sebentar, lalu jawab).
+- 🧐 **Latih Nalar**: Kelompok (masukkan gambar ke kelompoknya), Urutan (apa yang terjadi duluan), Siapa (baca petunjuk lalu simpulkan), 4 level.
 - 🎯 **Latih Fokus**: 4 permainan (Tangkap bintang saja, Cari yang beda, Ketuk angka berurutan, Ikuti gelas berisi bintang), 4 level sampai Expert.
+- ⚡ **Tangkas & Cepat**: Reaksi (ketuk saat lampu hijau), Balon (pecahkan warna yang diminta), Kilat (cari gambar yang sama dalam 30 detik), 4 level.
+- 📅 **Latihan Hari Ini**: 15 menit bersama Leo (5 menit Fokus, 5 menit Nalar, 5 menit Tangkas), waktu dihitung hanya saat layar terbuka, bonus 5 bintang sekali sehari, plus tips untuk orang tua.
 - 💻 **Coding Anak**: 4 level (panah, maju & belok, pengulangan, kumpulkan bintang), 5 soal per level.
 - 🦾 **Robotik Anak**: proyek robot untuk dikerjakan bersama orang tua, 3 jenjang: TK (robot kardus, jadi robot, capit), SD (mobil dinamo, lengan hidrolik, robot gambar), SMA (Arduino: penghindar rintangan, pengikut garis, lengan servo, lengkap dengan kode). Setiap proyek punya perkiraan waktu dan biaya, daftar bahan dan langkah yang bisa dicentang, serta catatan keamanan. Progres tersimpan, dan proyek yang selesai memberi 1 bintang.
 - 🔊 **Phonics & Pelafalan**: bunyi huruf, gabung bunyi, bunyi khusus, dan latihan mengucapkan dengan koreksi per bagian kata. Bahasa Indonesia, Inggris, dan pinyin Mandarin (termasuk nada).
@@ -39,9 +42,9 @@ Aplikasi **dwibahasa (Inggris/Indonesia)**: pilihan bahasa di pojok kanan atas m
 
 ## Karakter
 
-Empat teman memandu anak: **Kiko** (anjing shiba), **Mochi** (lobak detektif), **Sora**, dan **Taro**. Setiap aktivitas punya satu karakter pemandu (sesuai ilustrasi di kartu menunya) yang memberi instruksi lewat balon kata dan bereaksi atas jawaban: merayakan saat benar, sedih saat salah. Setiap 10 bintang, karakter itu muncul membawa hadiah (kado, peti harta, medali, atau piala). Di beranda, ketuk karakternya untuk ganti teman.
+Lima teman memandu anak: **Kiko** (anjing shiba), **Mochi** (lobak detektif), **Sora**, **Taro**, dan **Leo** (singa, pemandu Latihan Hari Ini, Fokus, dan Tangkas). Setiap aktivitas punya satu karakter pemandu (sesuai ilustrasi di kartu menunya) yang memberi instruksi lewat balon kata dan bereaksi atas jawaban: merayakan saat benar, sedih saat salah. Setiap 10 bintang, karakter itu muncul membawa hadiah (kado, peti harta, medali, atau piala). Di beranda, ketuk karakternya untuk ganti teman.
 
-Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 ekspresi per karakter: senang, berpikir, sedih, merayakan), `ui/` (ikon), `pic/` (ilustrasi Asah Otak dan Cerita Princess), dan `bg.jpg` (latar sekolah sakura).
+Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 ekspresi per karakter: senang, berpikir, sedih, merayakan), `ui/` (ikon), `levels/` (ikon level Sora), `animals/` (gambar hewan untuk kuis dan avatar), `hanzi/` (data goresan Mandarin), `pic/` (ilustrasi Asah Otak dan Cerita Princess), dan `bg.jpg` (latar sekolah sakura).
 
 ## Hadiah & tantangan
 
@@ -49,6 +52,9 @@ Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 
 - 🔒 **Level bertahap**: level yang lebih sulit (rentang angka, "sampai 20", jam setengah, dan lain-lain) terbuka setiap 15 bintang di aktivitas itu (di Coding Anak, setiap 5 bintang). Level yang pernah dipilih tetap terbuka.
 - ❤️ **Nyawa**: Latihan Cepat punya 3 nyawa; kalau habis, permainan selesai dan bisa diulang.
 - 💡 **Petunjuk**: di soal pilihan ganda, ketuk lampu; karakter berpikir lalu menghapus jawaban yang salah sampai tersisa dua pilihan (sekali per soal).
+- 🐢 **Balapan Kura-kura**: di sebagian besar soal ada timer; Kura-kura berlari secepat jawaban sebelumnya. Kalau lebih cepat, muncul pujian dan bunyi; menang beruntun dihitung.
+- 👤 **Profil anak**: nama, avatar (karakter atau hewan), dan PIN 4 angka, disimpan hanya di perangkat ini. Level di atas Beginner perlu masuk dulu. Lupa PIN bisa di-reset orang tua lewat soal perkalian.
+- 🏆 **Sertifikat**: gambar sertifikat (format postingan atau story; bahasa Indonesia, Inggris, atau Mandarin) berisi nama, avatar, total bintang, 3 aktivitas teratas, dan QR berisi link ajakan. Bisa dibagikan atau disimpan. Link ajakan saat ini hanya menampilkan sambutan; belum ada yang mencatat siapa mengajak siapa.
 
 ## Suara
 
@@ -72,6 +78,6 @@ Beberapa permainan angka bisa dijawab dengan suara (Web Speech API bawaan browse
 
 ## Teknis
 
-- Satu berkas `index.html` plus gambar di `assets/` (WebP), tanpa dependensi build (hanya font Google).
+- Satu berkas `index.html` plus gambar di `assets/` (WebP), tanpa dependensi build (hanya font Google). QR Code dibuat oleh `assets/qr.js` (Kazuhiko Arase, lisensi MIT).
 - Ikon layar depan: `apple-touch-icon.png` (bintang tersenyum) — mendukung "Add to Home Screen".
 - Di-host gratis lewat GitHub Pages (otomatis HTTPS).

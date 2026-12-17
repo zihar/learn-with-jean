@@ -23,9 +23,12 @@ Hasil riset (16 Des 2026): isi aplikasi dibandingkan dengan Kurikulum Merdeka Fa
 
 Semua menu di atas yang dicentang dibuat di v12–v13; gamifikasi di v15.
 
-Di luar daftar ini, v18–v23 menambah: 💡 Asah Otak, 💻 Coding Anak, 🔊 Phonics & Pelafalan (ID/EN/pinyin), 👑 Cerita Princess, 🇰🇷 Bahasa Korea, kata Mandarin di kartu Huruf, dan tutorial pembuka. v27 menambah 🦾 Robotik Anak, v28–v29 ✍️ Tulis Mandarin, dan v31 🎯 Latih Fokus.
+Di luar daftar ini, v18–v23 menambah: 💡 Asah Otak, 💻 Coding Anak, 🔊 Phonics & Pelafalan (ID/EN/pinyin), 👑 Cerita Princess, 🇰🇷 Bahasa Korea, kata Mandarin di kartu Huruf, dan tutorial pembuka. v27 menambah 🦾 Robotik Anak, v28–v29 ✍️ Tulis Mandarin, v31 🎯 Latih Fokus, v34 ⚡ Tangkas & 🧐 Nalar, v35 🦁 Leo, 📅 Latihan Hari Ini dan kategori beranda, v36–v37 🐢 balapan Kura-kura, v38 👤 profil & PIN, v39–v40 🏆 sertifikat.
 
 ## Menunggu
 
 - [ ] Sesuaikan aktivitas dengan buku Sakamoto setelah ada contoh bukunya (anak baru mulai les).
-- [ ] Ilustrasi menu untuk menu baru (gaya sama dengan `assets/menu/`): Algoritma, Jam, Puluhan & Satuan, Ukur & Bandingkan, Uang Rupiah, Piktogram, Suku Kata, Kosakata Inggris, Perasaan, Coding Anak, Robotik Anak, Tulis Mandarin, Latih Fokus, Phonics & Pelafalan, Bahasa Korea. Sementara kartunya memakai pose karakter.
+- [ ] Ilustrasi menu untuk menu baru (gaya sama dengan `assets/menu/`): Algoritma, Jam, Puluhan & Satuan, Ukur & Bandingkan, Uang Rupiah, Piktogram, Suku Kata, Kosakata Inggris, Perasaan, Coding Anak, Robotik Anak, Tulis Mandarin, Latih Fokus, Tangkas & Cepat, Latih Nalar, Phonics & Pelafalan, Bahasa Korea. Sementara kartunya memakai pose karakter.
+- [ ] Putuskan cara login untuk level di atas Beginner (sekarang profil + PIN 4 angka di perangkat).
+- [ ] Tombol untuk mematikan timer balapan Kura-kura.
+- [ ] Link ajakan di sertifikat: dibiarkan, dihapus, atau dicatat (butuh server).
