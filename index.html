@@ -535,6 +535,13 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .fkcup i{position:absolute;left:0;right:0;bottom:10px;font-style:normal;font-size:clamp(28px,calc(36vw / var(--n)),46px);opacity:0;transition:opacity .15s}
 .fkcup.peek b{transform:translateY(-64px)}
 .fkcup.peek i{opacity:1}
+.lvls.pics{flex-wrap:nowrap;width:100%;box-sizing:border-box;gap:4px;padding:6px 4px;align-items:stretch}
+.lvls.pics button,#lv3.pics button{position:relative;flex:1 1 0;min-width:0;flex-direction:column;justify-content:flex-start;gap:2px;padding:5px 1px 6px;font-size:clamp(9px,2.6vw,13px);line-height:1.2;white-space:normal}
+.lvls.pics .lvic{width:min(64px,100%);height:auto;aspect-ratio:1;object-fit:contain;transition:transform .2s;pointer-events:none}
+.lvls.pics button.on .lvic{transform:scale(1.08)}
+.lvls.pics button.lock{opacity:1}
+.lvls.pics button.lock .lvic{filter:grayscale(.8);opacity:.55}
+.lvls.pics button.lock img.lk{position:absolute;top:36px;left:50%;margin-left:6px;width:28px;height:28px}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -787,8 +794,13 @@ function levels(id,items,cur,free){
   const act=curAct;LVLN[act]=items.length-free;lvlLive={id,items,free,act,onPick:lvlLive&&lvlLive.id===id&&lvlLive.act===act?lvlLive.onPick:null};
   const ci=items.findIndex(it=>it[0]===cur);
   if(ci>=0&&!lvOpen(act,items,free,ci)){prefs.unl[act+':'+cur]=1;save()}
-  return `<div class="lvls" id="${id}" role="group" aria-label="Level">${items.map((it,i)=>{const o=lvOpen(act,items,free,i);
-    return `<button data-i="${i}" class="${it[0]===cur?'on':''} ${o?'':'lock'}" ${o?'':`aria-label="${esc(it[1])} (${L('terkunci','locked')})"`}>${o?'':`<img src="${uiSrc('gembok')}" alt="">`}${esc(it[1])}</button>`}).join('')}</div>`;
+  /* difficulty levels get a Sora icon in place of the leading emoji */
+  const pics=['lv3','flv','rlv','klv'].includes(id),EM=['🌱','🌿','🌳','👑'];
+  return `<div class="lvls${pics?' pics':''}" id="${id}" role="group" aria-label="Level">${items.map((it,i)=>{const o=lvOpen(act,items,free,i);
+    let txt=String(it[1]),ic='';
+    if(pics){const e=EM.findIndex(x=>txt.startsWith(x));if(e>=0)txt=txt.slice(EM[e].length).trim();
+      ic=`<img class="lvic" src="assets/levels/${e>=0?e:Math.min(i,3)}.webp" alt="" draggable="false" onerror="this.remove()">`;}
+    return `<button data-i="${i}" class="${it[0]===cur?'on':''} ${o?'':'lock'}" ${o?'':`aria-label="${esc(it[1])} (${L('terkunci','locked')})"`}>${ic}${o?'':`<img class="lk" src="${uiSrc('gembok')}" alt="">`}<span>${esc(txt)}</span></button>`}).join('')}</div>`;
 }
 function wireLevels(id,items,free,onPick){
   const act=curAct;if(lvlLive&&lvlLive.id===id)lvlLive.onPick=onPick;
@@ -2855,7 +2867,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v32</p>`;
+    <p class="ver">Learn With Jean · v33</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('album').onclick=openAlbum;
   $('mascot').onclick=()=>{
