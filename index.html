@@ -642,6 +642,19 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .pstats img{width:24px;height:24px}
 .perr{margin:0;color:#c22f45;font-weight:700;font-size:14px}
 .perr:empty{display:none}
+.certbtn{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:8px 12px;border:0;border-radius:999px;background:#fff3c4;box-shadow:0 4px 0 #ecd9a6;color:#2c2458;font:inherit;text-align:left;cursor:pointer}
+.certbtn i{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:25px;flex:none}
+.certbtn span{display:grid}
+.certbtn b{font-size:16px}
+.certbtn small{font-size:12px;opacity:.75}
+.certimg{display:block;max-width:100%;max-height:44dvh;min-height:120px;border-radius:14px;box-shadow:0 3px 14px #2c245833}
+.certfmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.certfmt button{display:grid;min-height:52px;place-content:center;border:3px solid #e2dbf7;border-radius:16px;background:#fff;color:#2c2458;font:inherit;font-weight:800;cursor:pointer}
+.certfmt button.on{border-color:#7a4fd6;background:#f3eeff}
+.certfmt small,.pcard label small{font-size:11.5px;font-weight:500;opacity:.75}
+.pcard .big:disabled{opacity:.5}
+.cmsg{margin:0;font-size:13.5px;line-height:1.4}
+.cmsg:empty{display:none}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -3271,6 +3284,101 @@ function openProfile(o){
   if(!prefs.prof||!prefs.prof.pin)edit(true);else if(!prefs.prof.in)login();else me();
 }
 
+/* ---------- shareable achievement certificate, drawn on a canvas on the device ---------- */
+function refLink(){
+  const p=prefs.prof;
+  if(!p.ref){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';p.ref=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>A[v%32]).join('');save()}
+  return 'https://zihar.github.io/learn-with-jean/?ref='+p.ref;
+}
+(function catchRef(){
+  const r=new URLSearchParams(location.search).get('ref');
+  if(!r||!/^[A-Z0-9]{6}$/.test(r)||(prefs.prof&&prefs.prof.ref===r))return;
+  if(!prefs.refBy){prefs.refBy=r;save()}
+  setTimeout(()=>toast(charSrc('leo','senang'),L('Kamu diajak teman. Ayo belajar bareng!','A friend invited you. Let’s learn together!')),900);
+})();
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function drawCert(story,name){
+  const W=1080,H=story?1920:1350,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d'),p=prefs.prof,oy=story?285:0;
+  try{await document.fonts.ready}catch(e){}
+  if(!window.qrcode)await new Promise(r=>{const e=document.createElement('script');e.src='assets/qr.js';e.onload=e.onerror=r;document.head.appendChild(e)});
+  const [av,leo]=await Promise.all([loadImg(avSrc(p.av)),loadImg(charSrc('leo','merayakan'))]);
+  const F=(s,w)=>`${w||800} ${s}px Fredoka, "Trebuchet MS", system-ui, sans-serif`;
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
+  const txt=(t,y,s,col,w,max)=>{x.font=F(s,w);while(s>22&&x.measureText(t).width>(max||860))x.font=F(--s,w);x.fillStyle=col;x.textAlign='center';x.fillText(t,W/2,y)};
+  const pic=(im,a,b,s)=>{if(!im)return;const k=s/Math.max(im.width,im.height);x.drawImage(im,a+(s-im.width*k)/2,b+(s-im.height*k)/2,im.width*k,im.height*k)};
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ffd9e6');g.addColorStop(.5,'#e8defc');g.addColorStop(1,'#cfeaff');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(story){txt('🌸 ✨ 🌸',190,90,'#000');txt(L('Aku bangga!','So proud!'),H-150,64,'#7a4fd6')}
+  x.translate(0,oy);
+  rr(40,40,1000,1270,60);x.fillStyle='#fffdf6';x.fill();x.lineWidth=12;x.strokeStyle='#f5b931';x.stroke();
+  rr(70,70,940,1210,42);x.lineWidth=4;x.setLineDash([16,14]);x.strokeStyle='#f3cf78';x.stroke();x.setLineDash([]);
+  txt('🌸  Learn With Jean  🌸',160,38,'#b05a86',700);
+  txt(L('SERTIFIKAT','CERTIFICATE'),260,100,'#2c2458');
+  txt(L('P R E S T A S I','O F   A C H I E V E M E N T'),320,38,'#7a4fd6',700);
+  x.beginPath();x.arc(W/2,530,170,0,7);x.fillStyle='#fff0b8';x.fill();x.lineWidth=10;x.strokeStyle='#f5b931';x.stroke();
+  pic(av,W/2-145,385,290);
+  txt(L('dengan bangga diberikan kepada','proudly presented to'),760,34,'#6b6390',600);
+  txt(name,850,92,'#e0457b');
+  txt(L('atas semangat dan usahanya belajar setiap hari','for learning with effort and a happy heart'),915,32,'#6b6390',600);
+  const acts=Object.keys(ACTS).map(k=>[k,starsOf(k)]).filter(a=>a[1]>0),total=acts.reduce((s,a)=>s+a[1],0);
+  rr(290,955,500,90,45);x.fillStyle='#fff3c4';x.fill();
+  txt(`⭐ ${total} ${L('bintang terkumpul','stars earned')}`,1015,42,'#a86b00',800,460);
+  const top=acts.filter(a=>ACTS[a[0]].grp!=='x').sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const row=(t,y)=>{let z=32;x.font=F(z,600);while(z>20&&x.measureText(t).width>620)x.font=F(--z,600);x.fillStyle='#2c2458';x.textAlign='left';x.fillText(t,120,y)};
+  top.forEach(([k,n],i)=>row(`${['🥇','🥈','🥉'][i]}  ${tx(ACTS[k].label)}  ·  ${n} ⭐`,1112+i*48));
+  if(!top.length)row(L('🌱 Petualangan belajar dimulai!','🌱 The learning adventure begins!'),1150);
+  pic(leo,745,450,225);
+  if(window.qrcode){
+    const qr=qrcode(0,'M');qr.addData(refLink());qr.make();
+    const m=qr.getModuleCount(),cell=Math.floor(190/(m+4)),S=cell*(m+4),qx=975-S,qy=1032;
+    rr(qx-6,qy-6,S+12,S+12,18);x.fillStyle='#fff';x.fill();x.lineWidth=4;x.strokeStyle='#f5b931';x.stroke();
+    x.fillStyle='#2c2458';
+    for(let r=0;r<m;r++)for(let q=0;q<m;q++)if(qr.isDark(r,q))x.fillRect(qx+(q+2)*cell,qy+(r+2)*cell,cell,cell);
+    x.font=F(23,700);x.textAlign='center';x.fillStyle='#7a4fd6';x.fillText(L('Scan & ikut belajar','Scan to join'),qx+S/2,qy+S+33);
+  }
+  x.font=F(24,600);x.fillStyle='#8b84ab';x.textAlign='left';
+  x.fillText(new Date().toLocaleDateString(L('id-ID','en-GB'),{day:'numeric',month:'long',year:'numeric'}),110,1245);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+function openCert(){
+  if(!loggedIn())return openProfile({then:openCert});
+  document.querySelectorAll('.pmodal').forEach(e=>e.remove());
+  const ov=document.createElement('div');ov.className='pmodal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  ov.innerHTML=`<div class="pcard"><button class="px" aria-label="${L('Tutup','Close')}">✕</button>
+    <h2>🏆 ${L('Sertifikatku','My certificate')}</h2>
+    <img class="certimg" alt="${L('Sertifikat prestasi','Achievement certificate')}">
+    <div class="certfmt"><button data-s="0" class="on">${L('Postingan','Post')}<small>Facebook · IG</small></button><button data-s="1">Story<small>IG · WhatsApp</small></button></div>
+    <label>${L('Nama di sertifikat','Name on the certificate')}<input id="cname" maxlength="24" autocomplete="off"><small>${L('Untuk media sosial, boleh pakai nama panggilan saja.','For social media, a nickname is enough.')}</small></label>
+    <button class="big go" id="cshare">📤 ${L('Bagikan','Share')}</button>
+    <button class="big" id="csave">⬇️ ${L('Simpan gambar','Save image')}</button>
+    <button class="plink" id="clink">🔗 ${L('Salin link ajakan','Copy invite link')}</button>
+    <p class="cmsg" role="status"></p></div>`;
+  document.body.appendChild(ov);
+  const q=s=>ov.querySelector(s);let story=0,file=null,n=0,t;
+  q('#cname').value=prefs.prof.name;
+  async function make(){
+    const my=++n;file=null;q('#cshare').disabled=q('#csave').disabled=true;
+    const b=await drawCert(story,q('#cname').value.trim()||prefs.prof.name);
+    if(my!==n||!b)return;
+    file=new File([b],story?'sertifikat-story.png':'sertifikat.png',{type:'image/png'});
+    const im=q('.certimg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b);
+    q('#cshare').disabled=q('#csave').disabled=false;
+  }
+  const dl=()=>{const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+  q('.px').onclick=()=>ov.remove();
+  q('#cname').oninput=()=>{clearTimeout(t);file=null;q('#cshare').disabled=q('#csave').disabled=true;t=setTimeout(make,350)};
+  ov.querySelectorAll('.certfmt button').forEach(b=>b.onclick=()=>{story=+b.dataset.s;ov.querySelectorAll('.certfmt button').forEach(y=>y.classList.toggle('on',y===b));make()});
+  q('#csave').onclick=()=>{dl();q('.cmsg').textContent=L('Gambar diunduh.','Image downloaded.')};
+  q('#cshare').onclick=async()=>{
+    const d={files:[file],text:L('Yuk belajar bareng di Learn With Jean: ','Come learn with us on Learn With Jean: ')+refLink()};
+    if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d);return}catch(e){if(e.name==='AbortError')return}}
+    dl();q('.cmsg').textContent=L('Browser ini belum bisa membagikan langsung. Gambarnya sudah diunduh, tinggal unggah ke WhatsApp, IG, atau Facebook.','This browser can’t share directly. The image was downloaded, so you can upload it to WhatsApp, IG or Facebook.');
+  };
+  q('#clink').onclick=async()=>{try{await navigator.clipboard.writeText(refLink());q('.cmsg').textContent=L('Link ajakan tersalin.','Invite link copied.')}catch(e){q('.cmsg').textContent=refLink()}};
+  make();
+}
+
 let homeCat='';
 function renderHome(){
   stopMic();nextRound=null;curAct=null;
@@ -3283,6 +3391,7 @@ function renderHome(){
   const goal=top?L('🏆 Juara! Semua medali terkumpul','🏆 Champion! Every medal collected'):L(`${nx-total} bintang lagi menuju ${ico[ti+1]}`,`${nx-total} more stars to ${ico[ti+1]}`);
   $('screen').innerHTML=`
     <button class="profbtn" id="profbtn">${loggedIn()?`<img src="${avSrc(prefs.prof.av)}" alt=""><span><b>${esc(kidName())}</b><small>${L('Profilku','My profile')}</small></span>`:`<i>👤</i><span><b>${prefs.prof&&prefs.prof.pin?L('Masuk','Log in'):L('Buat karaktermu','Create your character')}</b><small>${L('Masuk untuk naik ke Intermediate','Log in to reach Intermediate')}</small></span>`}</button>
+    <button class="certbtn" id="certbtn"><i>🏆</i><span><b>${L('Sertifikat pencapaian','Achievement certificate')}</b><small>${L('Bagikan ke WhatsApp, IG, Facebook','Share to WhatsApp, IG, Facebook')}</small></span></button>
     <div class="hero">
       <div class="mascot" id="mascot" role="button" aria-label="${L('Ganti teman','Switch friend')}"><img src="${charSrc(buddy,'senang')}" alt="${CNAME[buddy]}"></div>
       <div class="meter">
@@ -3298,11 +3407,12 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v38</p>`;
+    <p class="ver">Learn With Jean · v39</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
   $('album').onclick=openAlbum;
+  $('certbtn').onclick=()=>{sfx('tap');openCert()};
   $('profbtn').onclick=()=>{sfx('tap');openProfile()};
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
