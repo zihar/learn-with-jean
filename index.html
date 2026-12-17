@@ -494,6 +494,23 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .rrow span{flex:1;min-width:0}
 .rsay{flex:none;border:0;background:#eef4ff;border-radius:12px;width:38px;height:38px;font-size:17px;cursor:pointer}
 #rcode{margin:0 0 10px;background:#211b45;color:#e9e4ff;border-radius:14px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;max-height:340px;-webkit-user-select:text;user-select:text}
+.hz{display:grid;gap:10px;justify-items:center;width:100%;grid-template-columns:minmax(0,1fr)}
+.hzpick{display:flex;gap:8px;overflow-x:auto;width:100%;padding:4px 2px 8px;position:relative}
+.hzpick button{flex:none;width:48px;height:48px;border:0;border-radius:16px;background:#f4f1ff;box-shadow:0 3px 0 #e2dbf7;font-size:25px;color:#2c2458;cursor:pointer}
+.hzpick button.on{background:#e03e3e;color:#fff;box-shadow:0 3px 0 #a92525}
+.hzinfo{font-size:19px;color:#2c2458}
+.hzinfo b{font-size:26px;color:#e03e3e}
+#hzsvg{width:100%;max-width:370px;aspect-ratio:1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.hzbg{fill:#fffdf6;stroke:#f0b8b8;stroke-width:8}
+.hzgrid{fill:none;stroke:#f3cccc;stroke-width:4;stroke-dasharray:18 18}
+.hzst{fill:#ece8f6;transition:fill .25s}
+.hzst.ok{fill:#2c2458}
+.hzd{fill:#8a7fc0}
+.hzd.later{fill:#c3bbdf}
+.hzd.hit{fill:#1fb589}
+.hznow circle{fill:#1fb589;stroke:#fff;stroke-width:10}
+.hznow text{fill:#fff;font-size:58px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+#hzdemo{fill:#ff8a3d;stroke:#fff;stroke-width:10;transition:cx .22s linear,cy .22s linear}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -688,7 +705,7 @@ function sfx(name){
 const CAST=['kiko','mochi','sora','taro'];
 const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro'};
 /* which friend hosts each activity */
-const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko'};
+const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko',tulis:'sora'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -2568,7 +2585,96 @@ function runRobot(k){
   nextRound=()=>{};
 }
 
+/* ---------- ACTIVITY: Tulis Mandarin (dotted stroke tracing) ---------- */
+let hzLoad=null;
+function loadHz(){return hzLoad||(hzLoad=new Promise((ok_,no)=>{const e=document.createElement('script');e.src='assets/hanzi/data.js';e.onload=()=>ok_(window.LWJ_HZ);e.onerror=()=>{hzLoad=null;e.remove();no()};document.head.appendChild(e)}))}
+function runTulis(at){
+  const lv=LV();
+  renderShell({active:'',onPick:()=>{},hint:L('Mulai dari titik hijau, lalu ikuti titik-titiknya dengan jarimu!','Start at the green dot, then follow the dots with your finger!')});
+  $('score').style.display='none';
+  $('stage').innerHTML=`<div class="word">${L('Sebentar ya…','One moment…')}</div>`;
+  const tok=$('stage').firstElementChild;
+  nextRound=()=>{};
+  loadHz().then(all=>{
+    if(curAct!=='tulis'||!tok.isConnected)return;
+    const set=all[lv];let ci=((at||0)+set.length)%set.length;
+    const show=()=>{
+      const d=set[ci],Y=p=>[p[0],900-p[1]],gap=byLv([105,135,175]);
+      /* evenly spaced dots along each stroke's median line */
+      const dots=d.m.map(med=>{const pts=med.map(Y),len=[0];
+        for(let i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+        const tot=len[len.length-1],n=Math.max(2,Math.round(tot/gap)+1),out=[];
+        for(let k=0,i=1;k<n;k++){const s=tot*k/(n-1);while(i<pts.length-1&&len[i]<s)i++;
+          const f=len[i]===len[i-1]?0:(s-len[i-1])/(len[i]-len[i-1]);
+          out.push([pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]);}
+        return out});
+      let si=0,di=0,down=false,demo=0;
+      $('stage').innerHTML=`<div class="hz">
+        <div class="hzpick">${set.map((x,i)=>`<button data-i="${i}" class="${i===ci?'on':''}" lang="zh-CN">${x.c}</button>`).join('')}</div>
+        <div class="hzinfo"><b>${d.py}</b> · ${tx(d.t)}</div>
+        <svg id="hzsvg" viewBox="0 0 1024 1024" role="img" aria-label="${d.c}">
+          <rect x="6" y="6" width="1012" height="1012" rx="40" class="hzbg"/>
+          <path class="hzgrid" d="M512 30V994M30 512H994M40 40L984 984M984 40L40 984"/>
+          <g transform="scale(1,-1) translate(0,-900)">${d.s.map((p,i)=>`<path class="hzst" data-s="${i}" d="${p}"/>`).join('')}</g>
+          <g id="hzdots"></g><circle id="hzdemo" r="48" visibility="hidden"/>
+        </svg>
+        <div class="word" id="hzw" aria-live="polite"></div>
+        <div class="row center">
+          <button class="big" id="hzprev" aria-label="${L('Sebelumnya','Previous')}">◀</button>
+          <button class="big go" id="hzsay" aria-label="${L('Dengar','Listen')}">🔊</button>
+          <button class="big" id="hzshow">👀 ${L('Contoh','Show me')}</button>
+          <button class="big" id="hzredo" aria-label="${L('Ulangi','Again')}">↺</button>
+          <button class="big" id="hznext" aria-label="${L('Berikutnya','Next')}">▶</button>
+        </div></div>`;
+      const svg=$('hzsvg');
+      const paint=()=>{
+        svg.querySelectorAll('.hzst').forEach((e,i)=>e.classList.toggle('ok',i<si));
+        $('hzdots').innerHTML=dots.map((ps,i)=>i<si?'':ps.map((q,j)=>{
+          if(i>si)return `<circle class="hzd later" cx="${q[0]}" cy="${q[1]}" r="15"/>`;
+          if(j<di)return `<circle class="hzd hit" cx="${q[0]}" cy="${q[1]}" r="27"/>`;
+          if(j===di)return `<g class="hznow"><circle cx="${q[0]}" cy="${q[1]}" r="48"/><text x="${q[0]}" y="${q[1]}">${si+1}</text></g>`;
+          return `<circle class="hzd" cx="${q[0]}" cy="${q[1]}" r="24"/>`}).join('')).join('');
+        $('hzw').textContent=si<dots.length?L(`Goresan ${si+1} dari ${dots.length}`,`Stroke ${si+1} of ${dots.length}`):'🎉 '+L('Hebat, hurufnya jadi!','Great, you wrote it!');
+      };
+      const touch=e=>{
+        if(si>=dots.length||demo)return;
+        const m=svg.getScreenCTM();if(!m)return;
+        const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()),ps=dots[si],near=j=>j<ps.length&&Math.hypot(p.x-ps[j][0],p.y-ps[j][1])<95;
+        const before=di;
+        /* dots must be taken in order; one may be skipped mid-stroke so fast fingers still work */
+        for(;;){if(near(di))di++;else if(di>0&&di+1<ps.length&&near(di+1))di+=2;else break}
+        if(di===before)return;
+        if(di>=ps.length){si++;di=0;down=false;sfx('tap');
+          if(si===dots.length){celebrate();praise();addStar();setTimeout(()=>{if(svg.isConnected)sayIn('zh',d.c)},900)}}
+        paint();
+      };
+      svg.onpointerdown=e=>{down=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}touch(e)};
+      svg.onpointermove=e=>{if(!down)return;(e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]).forEach(x=>{if(down)touch(x)})};
+      svg.onpointerup=svg.onpointercancel=()=>{down=false;if(di&&si<dots.length){di=0;paint()}};
+      const go_=i=>{ci=(i+set.length)%set.length;stopVoice();show()};
+      document.querySelectorAll('.hzpick button').forEach(b=>b.onclick=()=>go_(+b.dataset.i));
+      $('hzprev').onclick=()=>go_(ci-1);$('hznext').onclick=()=>go_(ci+1);
+      $('hzsay').onclick=()=>sayIn('zh',d.c);
+      $('hzredo').onclick=()=>{if(demo)return;si=di=0;paint()};
+      $('hzshow').onclick=()=>{if(demo)return;si=di=0;paint();
+        const c=$('hzdemo'),path=[];dots.forEach((ps,i)=>ps.forEach(q=>path.push([q,i])));
+        let k=0;c.setAttribute('visibility','visible');
+        demo=setInterval(()=>{
+          if(!svg.isConnected){clearInterval(demo);return}
+          if(k>=path.length){clearInterval(demo);demo=0;c.setAttribute('visibility','hidden');si=di=0;paint();return}
+          const [q,i]=path[k++];c.setAttribute('cx',q[0]);c.setAttribute('cy',q[1]);
+          svg.querySelectorAll('.hzst').forEach((e,j)=>e.classList.toggle('ok',j<i));
+          $('hzdots').style.opacity=.35;if(k>=path.length)setTimeout(()=>{$('hzdots').style.opacity=1},300);
+        },230);};
+      paint();
+      const on=document.querySelector('.hzpick .on');if(on)on.parentElement.scrollLeft=on.offsetLeft-on.parentElement.clientWidth/2+24;
+    };
+    show();
+  },()=>{if(curAct==='tulis'&&tok.isConnected)tok.textContent=L('Gagal memuat. Periksa internet lalu buka lagi.','Could not load. Check your connection and open it again.')});
+}
+
 const ACTS={
+  tulis:{grp:'r',emoji:'✍️',label:['Tulis Mandarin','Write Chinese'],sub:['Ikuti titik-titik · 汉字','Trace the dots · 汉字'],color:'#e03e3e',run:runTulis,art:'assets/char/sora_senang.webp'},
   robot:{grp:'l',emoji:'🦾',label:['Robotik Anak','Robotics'],sub:['TK · SD · SMA · Bahan & langkah','3 levels · Materials & steps'],color:'#0f8b8d',run:runRobot,art:'assets/char/kiko_merayakan.webp'},
   angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
   huruf:{grp:'r',emoji:'🔤',label:['Huruf','Letters'],sub:['A–Z & bunyi','A–Z & sounds'],color:'#ff5d73',run:runHuruf},
@@ -2619,7 +2725,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v27</p>`;
+    <p class="ver">Learn With Jean · v28</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('album').onclick=openAlbum;
   $('mascot').onclick=()=>{
