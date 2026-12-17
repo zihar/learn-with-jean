@@ -25,11 +25,13 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 - 😊 **Perasaan**: tebak perasaan dari wajah karakter dan dari cerita.
 - 🧠 **Memory** — cocokkan pasangan kartu; tema hewan/buah/angka/huruf, 3–8 pasang.
 - 💡 **Asah Otak**: pola, logika, bentuk, angka, dan memori (lihat sebentar, lalu jawab).
+- 🎯 **Latih Fokus**: 4 permainan (Tangkap bintang saja, Cari yang beda, Ketuk angka berurutan, Ikuti gelas berisi bintang), 4 level sampai Expert.
 - 💻 **Coding Anak**: 4 level (panah, maju & belok, pengulangan, kumpulkan bintang), 5 soal per level.
 - 🦾 **Robotik Anak**: proyek robot untuk dikerjakan bersama orang tua, 3 jenjang: TK (robot kardus, jadi robot, capit), SD (mobil dinamo, lengan hidrolik, robot gambar), SMA (Arduino: penghindar rintangan, pengikut garis, lengan servo, lengkap dengan kode). Setiap proyek punya perkiraan waktu dan biaya, daftar bahan dan langkah yang bisa dicentang, serta catatan keamanan. Progres tersimpan, dan proyek yang selesai memberi 1 bintang.
 - 🔊 **Phonics & Pelafalan**: bunyi huruf, gabung bunyi, bunyi khusus, dan latihan mengucapkan dengan koreksi per bagian kata. Bahasa Indonesia, Inggris, dan pinyin Mandarin (termasuk nada).
 - 👑 **Cerita Princess**: 4 cerita pendek bergambar dengan satu pertanyaan, dalam bahasa Indonesia, Inggris, atau Mandarin.
 - 🇰🇷 **Bahasa Korea**: Hangul, kata, salam, dan latihan mendengar.
+- ✍️ **Tulis Mandarin**: tebalkan huruf Mandarin dengan mengikuti titik-titik sesuai urutan goresan, tab Huruf dan Kata Anak, 3 level berisi 12 item. Data goresan dari Make Me a Hanzi (Arphic Public License, lihat `assets/hanzi/ARPHICPL.TXT`).
 
 Saat pertama dibuka, tutorial singkat memperkenalkan beranda; tombol **?** di atas memutarnya lagi.
 

@@ -2700,6 +2700,7 @@ void loop() {
 if(!prefs.robot||typeof prefs.robot!=='object')prefs.robot={};
 let robotOpen=null;/* project on screen, so a language switch can reopen it */
 function runRobot(k){
+  if(k===undefined&&relang)k=robotOpen;
   const lv=LV(),list=ROB[lv],p=list.find(x=>x.k===k);robotOpen=p?p.k:null;
   renderShell({active:'',onPick:()=>{},
     settings:levels('rlv',RLV,lv,3),
@@ -2743,11 +2744,12 @@ function runRobot(k){
 
 /* ---------- ACTIVITY: Tulis Mandarin (dotted stroke tracing) ---------- */
 let hzLoad=null;
-function loadHz(){return hzLoad||(hzLoad=new Promise((ok_,no)=>{const e=document.createElement('script');const add=(src,then)=>{const e=document.createElement('script');e.src=src;e.onload=then;e.onerror=()=>{hzLoad=null;e.remove();no()};document.head.appendChild(e)};
+function loadHz(){return hzLoad||(hzLoad=new Promise((ok_,no)=>{const add=(src,then)=>{const e=document.createElement('script');e.src=src;e.onload=then;e.onerror=()=>{hzLoad=null;e.remove();no()};document.head.appendChild(e)};
   add('assets/hanzi/data.js',()=>add('assets/hanzi/words.js',()=>ok_({huruf:window.LWJ_HZ,kata:window.LWJ_HZW})))}))}
+let tulisPos=null;/* {mode,lv,ci} on screen, restored after a language switch */
 function runTulis(mode){
   mode=mode||prefs.tulisMode||'huruf';prefs.tulisMode=mode;save();
-  const lv=LV(),isW=mode==='kata';
+  const lv=LV(),isW=mode==='kata',keep=relang&&tulisPos&&tulisPos.mode===mode&&tulisPos.lv===lv?tulisPos.ci:0;
   renderShell({tabs:[{k:'huruf',label:'字 '+L('Huruf','Characters')},{k:'kata',label:'🧸 '+L('Kata Anak','Kids’ words')}],active:mode,onPick:runTulis,hint:L('Mulai dari titik hijau, lalu ikuti titik-titiknya dengan jarimu!','Start at the green dot, then follow the dots with your finger!')});
   $('score').style.display='none';
   $('stage').innerHTML=`<div class="word">${L('Sebentar ya…','One moment…')}</div>`;
@@ -2755,8 +2757,9 @@ function runTulis(mode){
   nextRound=()=>{};
   loadHz().then(all=>{
     if(curAct!=='tulis'||!tok.isConnected)return;
-    const set=isW?all.kata.words[lv]:all.huruf[lv];let ci=0,ck=0,got=new Set();
+    const set=isW?all.kata.words[lv]:all.huruf[lv];let ci=keep%set.length,ck=0,got=new Set();const starred=new Set();/* ↺ or re-tracing earns no extra star */
     const show=()=>{
+      tulisPos={mode,lv,ci};
       const it=set[ci],cs=isW?[...it.w]:[it.c],d=isW?{c:cs[ck],py:it.py,t:it.t,...all.kata.chars[cs[ck]]}:it,Y=p=>[p[0],900-p[1]],gap=byLv([105,135,175]);
       /* evenly spaced dots along each stroke's median line */
       const dots=d.m.map(med=>{const pts=med.map(Y),len=[0];
@@ -2806,7 +2809,7 @@ function runTulis(mode){
         if(di>=ps.length){si++;di=0;down=false;sfx('tap');
           if(si===dots.length){got.add(ck);
             const left=cs.map((_,i)=>i).filter(i=>!got.has(i));
-            if(!left.length){celebrate();praise();addStar();document.querySelectorAll('.hzword button').forEach(b=>b.classList.add('got'));setTimeout(()=>{if(svg.isConnected)sayIn('zh',isW?it.w:d.c)},900)}
+            if(!left.length){celebrate();praise();if(!starred.has(ci)){starred.add(ci);addStar()}document.querySelectorAll('.hzword button').forEach(b=>b.classList.add('got'));setTimeout(()=>{if(svg.isConnected)sayIn('zh',isW?it.w:d.c)},900)}
             else setTimeout(()=>{if(svg.isConnected&&si===dots.length){ck=left[0];show()}},900)}}
         paint();
       };
@@ -2827,7 +2830,7 @@ function runTulis(mode){
           if(k>=path.length){clearInterval(demo);demo=0;c.setAttribute('visibility','hidden');si=di=0;paint();return}
           const [q,i]=path[k++];c.setAttribute('cx',q[0]);c.setAttribute('cy',q[1]);
           svg.querySelectorAll('.hzst').forEach((e,j)=>e.classList.toggle('ok',j<i));
-          $('hzdots').style.opacity=.35;if(k>=path.length)setTimeout(()=>{$('hzdots').style.opacity=1},300);
+          $('hzdots').style.opacity=.35;if(k>=path.length)setTimeout(()=>{const h=$('hzdots');if(h)h.style.opacity=1},300);
         },230);};
       paint();
       const on=document.querySelector('.hzpick .on');if(on)on.parentElement.scrollLeft=on.offsetLeft-on.parentElement.clientWidth/2+24;
@@ -2881,7 +2884,7 @@ function runFokus(mode){
   G.beda=()=>{
     const n=by([3,4,5,7]);
     const P=by([[['🐶','🐱'],['🍎','🍌'],['🚗','🌼'],['⚽','🐟']],[['🍎','🍅'],['🐶','🐻'],['🌼','🌻'],['🚗','🚌']],
-      [['😀','😃'],['🌕','🌝'],['🐱','🐯'],['🍊','🍑']],[['😊','☺️'],['😄','😁'],['🕐','🕑'],['🌖','🌔'],['😗','😙']]]);
+      [['😀','😃'],['🌕','🌝'],['🐱','🐯'],['🍊','🍑']],[['😊','😌'],['😄','😁'],['🕐','🕑'],['🌖','🌔'],['😗','😙']]]);
     let [a,b]=P[rnd(P.length)];if(Math.random()<.5)[a,b]=[b,a];
     const at=rnd(n*n);let tried=false,done=false;
     const c=paint(`<div class="fkgrid tight" style="--c:${n}">${Array.from({length:n*n},(_,i)=>`<button class="fkc on">${i===at?b:a}</button>`).join('')}</div><div class="word" id="fkw" aria-live="polite"></div>`);
@@ -2926,7 +2929,6 @@ function runFokus(mode){
       cups.forEach(x=>x.disabled=true);cups[star].classList.add('peek');
       if(i===star){win();$('fkw').textContent='🎉 '+L('Matamu jeli!','Sharp eyes!')}else{miss();$('fkw').textContent=L('Belum pas, tadi di situ. Coba lagi ya!','Not quite, it was there. Try again!')}
       c.later(G.ikuti,2400)});
-    c.root.dataset.star=star;
   };
   nextRound=G[mode];nextRound();
 }
@@ -3109,10 +3111,6 @@ function runHarian(){
 
 const ACTS={
   harian:{grp:'x',emoji:'📅',label:['Latihan Hari Ini','Today’s Practice'],sub:['15 menit bareng Leo','15 minutes with Leo'],color:'#f5a623',run:runHarian,art:'assets/char/leo_senang.webp'},
-  tangkas:{grp:'f',emoji:'⚡',label:['Tangkas & Cepat','Quick & Nimble'],sub:['Reaksi · Balon · Kilat','Reaction · Balloons · Flash'],color:'#ff8a3d',run:runTangkas,art:'assets/char/leo_merayakan.webp'},
-  nalar:{grp:'n',emoji:'🧐',label:['Latih Nalar','Reasoning'],sub:['Kelompok · Urutan · Siapa','Sort · Sequence · Who'],color:'#7b4fb3',run:runNalar,art:'assets/char/mochi_berpikir.webp'},
-  fokus:{grp:'f',emoji:'🎯',label:['Latih Fokus','Focus Games'],sub:['4 permainan · sampai Expert','4 games · up to Expert'],color:'#14a3b8',run:runFokus,art:'assets/char/leo_berpikir.webp'},
-  tulis:{grp:'b',emoji:'✍️',label:['Tulis Mandarin','Write Chinese'],sub:['Huruf · Kata anak · 汉字','Characters · Kids’ words'],color:'#e03e3e',run:runTulis,art:'assets/char/sora_senang.webp'},
   angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
   huruf:{grp:'r',emoji:'🔤',label:['Huruf','Letters'],sub:['A–Z & bunyi','A–Z & sounds'],color:'#ff5d73',run:runHuruf},
   hitung:{grp:'m',emoji:'🍎',label:['Berhitung','Counting'],sub:['Hitung & bandingkan','Count & compare'],color:'#1fb589',run:runHitung},
@@ -3122,6 +3120,8 @@ const ACTS={
   cepat:{grp:'m',emoji:'⏱️',label:['Latihan Cepat','Speed Drill'],sub:['10 soal · kejar rekor','10 sums · beat your best'],color:'#14a3b8',run:runCepat},
   soal:{grp:'m',emoji:'🧩',label:['Soal Cerita','Word Problems'],sub:['Model batang','Bar model'],color:'#ef7d3a',run:runSoal},
   memory:{grp:'f',emoji:'🧠',label:['Memory','Memory'],sub:['Cocokkan pasangan','Match the pairs'],color:'#e0518a',run:runMemory},
+  fokus:{grp:'f',emoji:'🎯',label:['Latih Fokus','Focus Games'],sub:['4 permainan · sampai Expert','4 games · up to Expert'],color:'#14a3b8',run:runFokus,art:'assets/char/leo_berpikir.webp'},
+  tangkas:{grp:'f',emoji:'⚡',label:['Tangkas & Cepat','Quick & Nimble'],sub:['Reaksi · Balon · Kilat','Reaction · Balloons · Flash'],color:'#ff8a3d',run:runTangkas,art:'assets/char/leo_merayakan.webp'},
   algo:{grp:'n',emoji:'🤖',label:['Algoritma','Algorithms'],sub:['Susun langkah · Cari salah','Plan steps · Find the bug'],color:'#4b63d8',run:runAlgo,art:'assets/char/kiko_berpikir.webp'},
   nilai:{grp:'m',emoji:'🧱',label:['Puluhan & Satuan','Tens & Ones'],sub:['Balok 10 · Susun · Urai','Blocks · Build · Split'],color:'#2f6fed',run:runNilai,art:'assets/char/kiko_merayakan.webp'},
   jam:{grp:'m',emoji:'🕐',label:['Jam','Clock'],sub:['Baca jam · Atur jarum','Read · Set the hands'],color:'#ff8a3d',run:runJam,art:'assets/char/taro_berpikir.webp'},
@@ -3134,9 +3134,11 @@ const ACTS={
   kode:{grp:'t',emoji:'💻',label:['Coding Anak','Coding for Kids'],sub:['4 level · Belok · Pengulangan','4 levels · Turns · Loops'],color:'#4b63d8',run:runKode,art:'assets/char/taro_senang.webp'},
   robot:{grp:'t',emoji:'🦾',label:['Robotik Anak','Robotics'],sub:['TK · SD · SMA · Bahan & langkah','3 levels · Materials & steps'],color:'#0f8b8d',run:runRobot,art:'assets/char/kiko_merayakan.webp'},
   otak:{grp:'n',emoji:'💡',label:['Asah Otak','Brain Games'],sub:['Pola · Logika · Memori','Patterns · Logic · Memory'],color:'#7b4fb3',run:runOtak,art:PIC.logika},
+  nalar:{grp:'n',emoji:'🧐',label:['Latih Nalar','Reasoning'],sub:['Kelompok · Urutan · Siapa','Sort · Sequence · Who'],color:'#7b4fb3',run:runNalar,art:'assets/char/mochi_berpikir.webp'},
   lafal:{grp:'r',emoji:'🔊',label:['Phonics & Pelafalan','Phonics & Pronunciation'],sub:['Indonesia · English · Pinyin','Indonesia · English · Pinyin'],color:'#14a3b8',run:runLafal,art:'assets/char/sora_merayakan.webp'},
   putri:{grp:'r',emoji:'👑',label:['Cerita Princess','Princess Stories'],sub:['Indonesia · English · 中文','Indonesia · English · 中文'],color:'#d65a9a',run:runPutri,art:PIC.sakura},
-  korea:{grp:'b',emoji:'🇰🇷',label:['Bahasa Korea','Korean'],sub:['Hangul · Kata · Salam','Hangul · Words · Greetings'],color:'#e5486a',run:runKorea,art:'assets/char/sora_senang.webp'}
+  korea:{grp:'b',emoji:'🇰🇷',label:['Bahasa Korea','Korean'],sub:['Hangul · Kata · Salam','Hangul · Words · Greetings'],color:'#e5486a',run:runKorea,art:'assets/char/sora_senang.webp'},
+  tulis:{grp:'b',emoji:'✍️',label:['Tulis Mandarin','Write Chinese'],sub:['Huruf · Kata anak · 汉字','Characters · Kids’ words'],color:'#e03e3e',run:runTulis,art:'assets/char/sora_senang.webp'},
 };
 const SECTS=[['m',['🔢 Matematika','🔢 Math']],['r',['📚 Membaca & Cerita','📚 Reading & Stories']],['b',['🌏 Bahasa Dunia','🌏 World Languages']],['n',['🧠 Logika & Nalar','🧠 Logic & Reasoning']],['f',['🎯 Fokus & Ketangkasan','🎯 Focus & Quickness']],['t',['🤖 Coding & Robotik','🤖 Coding & Robotics']],['s',['💛 Sosial & Emosi','💛 Feelings']]];
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
@@ -3415,7 +3417,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v40</p>`;
+    <p class="ver">Learn With Jean · v41</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
@@ -3427,12 +3429,14 @@ function renderHome(){
     say(L('Halo Jean! Aku ','Hi Jean! I am ')+CNAME[prefs.buddy]);
   };
 }
-function go(view,arg){
+/* true only while the language switch re-renders the current activity, so it can keep its place */
+let relang=false;
+function go(view){
   if(view==='home'||!ACTS[view]){location.hash='home';renderHome();return}
   location.hash=view;stopMic();nextRound=null;curAct=view;sfx('tap');
   $('back').hidden=false;$('title').textContent=actTitle(view);
   preloadChar(hostOf(view));
-  ACTS[view].run(arg);
+  ACTS[view].run();
 }
 $('back').onclick=()=>go('home');
 function setSoundIcon(){const b=$('sound');if(b)b.textContent=muted?'🔇':'🔊'}
@@ -3441,7 +3445,7 @@ setSoundIcon();
 function setChrome(){document.documentElement.lang=lang;$('back').setAttribute('aria-label',L('Beranda','Home'));$('sound').setAttribute('aria-label',L('Nyalakan atau matikan efek suara','Sound effects on/off'))}
 setChrome();
 $('lang').value=lang;
-$('lang').onchange=e=>{lang=e.target.value;prefs.lang=lang;save();setChrome();const h=(location.hash||'').replace('#','');go(ACTS[h]?h:'home',h==='robot'?robotOpen:undefined)};
+$('lang').onchange=e=>{lang=e.target.value;prefs.lang=lang;save();setChrome();const h=(location.hash||'').replace('#','');relang=true;try{go(ACTS[h]?h:'home')}finally{relang=false}};
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(h&&ACTS[h]){if($('title').textContent!==actTitle(h))go(h)}else if(h==='home'||!h){if(!$('back').hidden)renderHome()}});
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 /* iPad/iPhone audio:
