@@ -585,6 +585,13 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .ptips h3{margin:0 0 4px;font-size:17px}
 .ptips p{display:flex;gap:10px;margin:10px 0 0;font-size:14px;line-height:1.45}
 .ptips p span{font-size:22px;flex:none}
+.qtimer{justify-self:center;align-self:center;width:max-content;max-width:100%;margin:0 auto;padding:7px 16px;border-radius:999px;background:#fff;box-shadow:0 3px 0 #e4d8ff;color:#2c2458;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.qfast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);z-index:999;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:24px;background:linear-gradient(120deg,#ffe58a,#ffc56b);box-shadow:0 5px 0 #e9a23b;color:#4a3000;pointer-events:none;animation:qfast 2.6s both}
+.qfast img{width:64px;height:72px;object-fit:contain;flex:none}
+.qfast span{display:grid;gap:2px}
+.qfast b{font-size:19px}
+.qfast small{font-size:13.5px;line-height:1.35}
+@keyframes qfast{0%{opacity:0;translate:0 -30px}12%,85%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -16px}}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
 </style>
@@ -630,6 +637,7 @@ const COIN_BONUS=5;
 function medal(k){const s=starsOf(k);return s>=100?' 🥇':s>=50?' 🥈':s>=20?' 🥉':''}
 function addStar(n){
   n=n||1;if(!curAct)return;
+  qtDone();
   const before=prefs.stars[curAct]||0,after=before+n,ten=Math.floor(after/10)>Math.floor(before/10);
   prefs.stars[curAct]=after;prefs.coins+=n+(ten?COIN_BONUS:0);save();
   try{scoreRenderer()}catch(e){}
@@ -3066,6 +3074,57 @@ const ACTS={
 };
 const SECTS=[['m',['🔢 Matematika','🔢 Math']],['r',['📚 Membaca & Cerita','📚 Reading & Stories']],['b',['🌏 Bahasa Dunia','🌏 World Languages']],['n',['🧠 Logika & Nalar','🧠 Logic & Reasoning']],['f',['🎯 Fokus & Ketangkasan','🎯 Focus & Quickness']],['t',['🤖 Coding & Robotik','🤖 Coding & Robotics']],['s',['💛 Sosial & Emosi','💛 Feelings']]];
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
+/* ---------- question timer: counts up per question, praises + chimes when faster than the previous one ---------- */
+const QT_SKIP=/^(harian|robot|tangkas|cepat|memory|lafal)\||^(angka|huruf)\|(card|draw)\||^kata\|card\||^korea\|(hangul|kata|salam)\||^algo\|read\||^fokus\|(tangkap|ikuti)\|/;
+if(!prefs.qt||typeof prefs.qt!=='object')prefs.qt={};
+let qt={key:null,run:false,t0:0,bad0:0};
+const qtKey=()=>curAct+'|'+(document.querySelector('#modes button.on')?.dataset.k||'')+'|'+(document.querySelector('.lvls button.on')?.dataset.i||0);
+const qtOn=k=>{const s=$('stage');if(!curAct||!s||!s.firstElementChild||QT_SKIP.test(k))return false;
+  if(curAct==='putri')return !!s.querySelector('.ask');
+  if(curAct==='tulis')return !!s.querySelector('#hzsvg');
+  return true};
+const qtFmt=ms=>(ms/1000).toFixed(1).replace('.',lang==='id'?',':'.');
+function qtPaint(){
+  const s=$('stage');let e=$('qtimer');
+  if(!s||!qt.key||(!qt.run&&!e)||!qtOn(qt.key)){e&&e.remove();return}
+  if(!e){e=document.createElement('div');e.id='qtimer';e.className='qtimer';s.before(e)}
+  if(!qt.run)return;
+  const p=prefs.qt[qt.key],txt=`⏱ ${qtFmt(performance.now()-qt.t0)} ${L('dtk','s')}`+(p?` · ${L('sebelumnya','last')} ${qtFmt(p)}`:'');
+  if(e.textContent!==txt)e.textContent=txt;
+}
+function qtStart(){qt.run=true;qt.t0=performance.now();qt.bad0=bad}
+function qtCheck(replaced){
+  if(!curAct){qt={key:null,run:false,t0:0,bad0:0};return}
+  const k=qtKey(),on=qtOn(k);
+  if(k!==qt.key){qt.key=k;qt.run=false;if(on)qtStart()}
+  else if(!on)qt.run=false;
+  else if(replaced&&(!qt.run||bad>qt.bad0))qtStart();
+  qtPaint();
+}
+new MutationObserver(ms=>qtCheck(ms.some(m=>m.target.id==='stage'&&m.addedNodes.length))).observe($('screen'),{childList:true,subtree:true});
+setInterval(()=>{if(qt.run)qtPaint()},100);
+let qtHidden=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)qtHidden=performance.now();else if(qtHidden){qt.t0+=performance.now()-qtHidden;qtHidden=0}});
+function chime(){
+  if(muted||!AC())return;
+  try{[[1046,0],[1318,.11],[1568,.22],[2093,.34]].forEach(([f,d])=>{tone(f,d,.7,'sine',.16);tone(f*2.01,d,.35,'sine',.05)})}catch(e){}
+}
+function qtDone(){
+  if(!qt.run)return;
+  qt.run=false;
+  const t=performance.now()-qt.t0,clean=bad<=qt.bad0,p=prefs.qt[qt.key],e=$('qtimer');
+  if(e)e.textContent=`⏱ ${qtFmt(t)} ${L('dtk','s')}`;
+  if(!clean||t<400)return;
+  prefs.qt[qt.key]=Math.round(t);save();
+  if(p&&p-t>=300){
+    document.querySelectorAll('.qfast').forEach(x=>x.remove());
+    const b=document.createElement('div');b.className='qfast';b.setAttribute('role','status');
+    b.innerHTML=`<img src="${charSrc(hostOf(curAct),'merayakan')}" alt=""><span><b>⚡ ${L('Wah, lebih cepat!','Wow, faster!')}</b><small>${L(`${qtFmt(p-t)} detik lebih cepat dari tadi. Hebat, Jean!`,`${qtFmt(p-t)}s quicker than last time. Great job, Jean!`)}</small></span>`;
+    document.body.appendChild(b);setTimeout(()=>b.remove(),2600);
+    setTimeout(chime,450);
+  }
+}
+
 let homeCat='';
 function renderHome(){
   stopMic();nextRound=null;curAct=null;
@@ -3092,7 +3151,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v35</p>`;
+    <p class="ver">Learn With Jean · v36</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
