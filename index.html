@@ -498,6 +498,10 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .hzpick{display:flex;gap:8px;overflow-x:auto;width:100%;padding:4px 2px 8px;position:relative}
 .hzpick button{flex:none;width:48px;height:48px;border:0;border-radius:16px;background:#f4f1ff;box-shadow:0 3px 0 #e2dbf7;font-size:25px;color:#2c2458;cursor:pointer}
 .hzpick button.on{background:#e03e3e;color:#fff;box-shadow:0 3px 0 #a92525}
+.hzword{display:flex;gap:8px}
+.hzword button{min-width:54px;height:54px;border:3px dashed #e2dbf7;border-radius:16px;background:#fff;font-size:30px;color:#b7b0c9;cursor:pointer}
+.hzword button.on{border:3px solid #e03e3e;color:#e03e3e}
+.hzword button.got{border:3px solid #1fb589;background:#e3f8ee;color:#2c2458}
 .hzinfo{font-size:19px;color:#2c2458}
 .hzinfo b{font-size:26px;color:#e03e3e}
 #hzsvg{width:100%;max-width:370px;aspect-ratio:1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
@@ -2587,19 +2591,21 @@ function runRobot(k){
 
 /* ---------- ACTIVITY: Tulis Mandarin (dotted stroke tracing) ---------- */
 let hzLoad=null;
-function loadHz(){return hzLoad||(hzLoad=new Promise((ok_,no)=>{const e=document.createElement('script');e.src='assets/hanzi/data.js';e.onload=()=>ok_(window.LWJ_HZ);e.onerror=()=>{hzLoad=null;e.remove();no()};document.head.appendChild(e)}))}
-function runTulis(at){
-  const lv=LV();
-  renderShell({active:'',onPick:()=>{},hint:L('Mulai dari titik hijau, lalu ikuti titik-titiknya dengan jarimu!','Start at the green dot, then follow the dots with your finger!')});
+function loadHz(){return hzLoad||(hzLoad=new Promise((ok_,no)=>{const e=document.createElement('script');const add=(src,then)=>{const e=document.createElement('script');e.src=src;e.onload=then;e.onerror=()=>{hzLoad=null;e.remove();no()};document.head.appendChild(e)};
+  add('assets/hanzi/data.js',()=>add('assets/hanzi/words.js',()=>ok_({huruf:window.LWJ_HZ,kata:window.LWJ_HZW})))}))}
+function runTulis(mode){
+  mode=mode||prefs.tulisMode||'huruf';prefs.tulisMode=mode;save();
+  const lv=LV(),isW=mode==='kata';
+  renderShell({tabs:[{k:'huruf',label:'字 '+L('Huruf','Characters')},{k:'kata',label:'🧸 '+L('Kata Anak','Kids’ words')}],active:mode,onPick:runTulis,hint:L('Mulai dari titik hijau, lalu ikuti titik-titiknya dengan jarimu!','Start at the green dot, then follow the dots with your finger!')});
   $('score').style.display='none';
   $('stage').innerHTML=`<div class="word">${L('Sebentar ya…','One moment…')}</div>`;
   const tok=$('stage').firstElementChild;
   nextRound=()=>{};
   loadHz().then(all=>{
     if(curAct!=='tulis'||!tok.isConnected)return;
-    const set=all[lv];let ci=((at||0)+set.length)%set.length;
+    const set=isW?all.kata.words[lv]:all.huruf[lv];let ci=0,ck=0,got=new Set();
     const show=()=>{
-      const d=set[ci],Y=p=>[p[0],900-p[1]],gap=byLv([105,135,175]);
+      const it=set[ci],cs=isW?[...it.w]:[it.c],d=isW?{c:cs[ck],py:it.py,t:it.t,...all.kata.chars[cs[ck]]}:it,Y=p=>[p[0],900-p[1]],gap=byLv([105,135,175]);
       /* evenly spaced dots along each stroke's median line */
       const dots=d.m.map(med=>{const pts=med.map(Y),len=[0];
         for(let i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
@@ -2610,7 +2616,8 @@ function runTulis(at){
         return out});
       let si=0,di=0,down=false,demo=0;
       $('stage').innerHTML=`<div class="hz">
-        <div class="hzpick">${set.map((x,i)=>`<button data-i="${i}" class="${i===ci?'on':''}" lang="zh-CN">${x.c}</button>`).join('')}</div>
+        <div class="hzpick">${set.map((x,i)=>`<button data-i="${i}" class="${i===ci?'on':''}" lang="zh-CN" aria-label="${isW?x.w:x.c}">${isW?x.e:x.c}</button>`).join('')}</div>
+        ${isW?`<div class="hzword" lang="zh-CN">${cs.map((c,i)=>`<button data-k="${i}" class="${i===ck?'on':''}${got.has(i)?' got':''}">${c}</button>`).join('')}</div>`:''}
         <div class="hzinfo"><b>${d.py}</b> · ${tx(d.t)}</div>
         <svg id="hzsvg" viewBox="0 0 1024 1024" role="img" aria-label="${d.c}">
           <rect x="6" y="6" width="1012" height="1012" rx="40" class="hzbg"/>
@@ -2645,16 +2652,20 @@ function runTulis(at){
         for(;;){if(near(di))di++;else if(di>0&&di+1<ps.length&&near(di+1))di+=2;else break}
         if(di===before)return;
         if(di>=ps.length){si++;di=0;down=false;sfx('tap');
-          if(si===dots.length){celebrate();praise();addStar();setTimeout(()=>{if(svg.isConnected)sayIn('zh',d.c)},900)}}
+          if(si===dots.length){got.add(ck);
+            const left=cs.map((_,i)=>i).filter(i=>!got.has(i));
+            if(!left.length){celebrate();praise();addStar();document.querySelectorAll('.hzword button').forEach(b=>b.classList.add('got'));setTimeout(()=>{if(svg.isConnected)sayIn('zh',isW?it.w:d.c)},900)}
+            else setTimeout(()=>{if(svg.isConnected&&si===dots.length){ck=left[0];show()}},900)}}
         paint();
       };
       svg.onpointerdown=e=>{down=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}touch(e)};
       svg.onpointermove=e=>{if(!down)return;(e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]).forEach(x=>{if(down)touch(x)})};
       svg.onpointerup=svg.onpointercancel=()=>{down=false;if(di&&si<dots.length){di=0;paint()}};
-      const go_=i=>{ci=(i+set.length)%set.length;stopVoice();show()};
+      const go_=i=>{ci=(i+set.length)%set.length;ck=0;got=new Set();stopVoice();show()};
+      document.querySelectorAll('.hzword button').forEach(b=>b.onclick=()=>{ck=+b.dataset.k;show()});
       document.querySelectorAll('.hzpick button').forEach(b=>b.onclick=()=>go_(+b.dataset.i));
       $('hzprev').onclick=()=>go_(ci-1);$('hznext').onclick=()=>go_(ci+1);
-      $('hzsay').onclick=()=>sayIn('zh',d.c);
+      $('hzsay').onclick=()=>sayIn('zh',isW?it.w:d.c);
       $('hzredo').onclick=()=>{if(demo)return;si=di=0;paint()};
       $('hzshow').onclick=()=>{if(demo)return;si=di=0;paint();
         const c=$('hzdemo'),path=[];dots.forEach((ps,i)=>ps.forEach(q=>path.push([q,i])));
@@ -2674,7 +2685,7 @@ function runTulis(at){
 }
 
 const ACTS={
-  tulis:{grp:'r',emoji:'✍️',label:['Tulis Mandarin','Write Chinese'],sub:['Ikuti titik-titik · 汉字','Trace the dots · 汉字'],color:'#e03e3e',run:runTulis,art:'assets/char/sora_senang.webp'},
+  tulis:{grp:'r',emoji:'✍️',label:['Tulis Mandarin','Write Chinese'],sub:['Huruf · Kata anak · 汉字','Characters · Kids’ words'],color:'#e03e3e',run:runTulis,art:'assets/char/sora_senang.webp'},
   robot:{grp:'l',emoji:'🦾',label:['Robotik Anak','Robotics'],sub:['TK · SD · SMA · Bahan & langkah','3 levels · Materials & steps'],color:'#0f8b8d',run:runRobot,art:'assets/char/kiko_merayakan.webp'},
   angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
   huruf:{grp:'r',emoji:'🔤',label:['Huruf','Letters'],sub:['A–Z & bunyi','A–Z & sounds'],color:'#ff5d73',run:runHuruf},
@@ -2725,7 +2736,7 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini, Jean? 🎈','What shall we learn today, Jean? 🎈')}</p>
     ${SECTS.map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span></button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v28</p>`;
+    <p class="ver">Learn With Jean · v29</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('album').onclick=openAlbum;
   $('mascot').onclick=()=>{
