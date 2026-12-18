@@ -223,6 +223,9 @@ a{color:var(--purple);font-weight:600}
     document.querySelectorAll('a.xl').forEach(a=>a.href=a.getAttribute('href').split('?')[0]+'?lang='+k)};
   document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>set(b.dataset.l));
   set(l);
+  /* both languages carry the same section ids: jump to the one in the visible article */
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(/^[\w-]+$/.test(h)){const t=document.querySelector(`article:not([hidden]) [id="${h}"]`);if(t)t.scrollIntoView()}
 })();
 </script>
 </body>
