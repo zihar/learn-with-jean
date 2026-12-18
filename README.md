@@ -28,7 +28,7 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 - 🧠 **Memory** — cocokkan pasangan kartu; tema hewan/buah/angka/huruf, 3–8 pasang.
 - 💡 **Asah Otak**: pola, logika, bentuk, angka, dan memori (lihat sebentar, lalu jawab).
 - 🧐 **Latih Nalar**: Kelompok (masukkan gambar ke kelompoknya), Urutan (apa yang terjadi duluan), Siapa (baca petunjuk lalu simpulkan), 4 level.
-- 🎯 **Latih Fokus**: 5 permainan (Tangkap bintang saja, Cari yang beda, Ketuk angka berurutan, Ikuti gelas berisi bintang, Tiru Garis: salin garis antar titik dari contoh), 4 level sampai Expert.
+- 🎯 **Latih Fokus**: 5 permainan (Tangkap bintang saja, Cari yang beda, Ketuk angka berurutan, Ikuti gelas berisi bintang, Tiru Garis: salin gambar garis antar titik dari contoh, misalnya rumah, ikan, roket, robot), 4 level sampai Expert.
 - ⚡ **Tangkas & Cepat**: Reaksi (ketuk saat lampu hijau), Balon (pecahkan warna yang diminta), Kilat (cari gambar yang sama dalam 30 detik), 4 level.
 - 📅 **Latihan Hari Ini**: 15 menit bersama Leo (5 menit Fokus, 5 menit Nalar, 5 menit Tangkas), waktu dihitung hanya saat layar terbuka, bonus 5 bintang sekali sehari, plus tips untuk orang tua.
 - 💻 **Coding Anak**: 4 level (panah, maju & belok, pengulangan, kumpulkan bintang), 5 soal per level.

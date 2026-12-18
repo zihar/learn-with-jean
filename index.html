@@ -3193,7 +3193,44 @@ function runTulis(mode){
   },()=>{if(curAct==='tulis'&&tok.isConnected)tok.textContent=L('Gagal memuat. Periksa internet lalu buka lagi.','Could not load. Check your connection and open it again.')});
 }
 
-/* ---------- ACTIVITY: Latih Fokus (4 mini games x 4 levels) ---------- */
+/* ---------- ACTIVITY: Latih Fokus (5 mini games x 4 levels) ---------- */
+/* Tiru Garis pictures, one list per level (board 3x3, 4x4, 5x5, 6x6 dots).
+   s: lines as dot points [x,y] from the top left; m:0 = never mirror (letters). */
+let fkLastShape=null;
+const TIRU_GARIS=[
+  [{e:'🟦',l:['Kotak','Square'],s:[[[0,0],[2,0],[2,2],[0,2],[0,0]]]},
+   {e:'▬',l:['Persegi panjang','Rectangle'],s:[[[0,0],[2,0],[2,1],[0,1],[0,0]]]},
+   {e:'➕',l:['Tanda tambah','Plus sign'],s:[[[1,0],[1,2]],[[0,1],[2,1]]]},
+   {e:'🔤',l:['Huruf T','Letter T'],s:[[[0,0],[2,0]],[[1,0],[1,2]]],m:0},
+   {e:'🔤',l:['Huruf L','Letter L'],s:[[[0,0],[0,2],[2,2]]],m:0},
+   {e:'🔤',l:['Huruf U','Letter U'],s:[[[0,0],[0,2],[2,2],[2,0]]],m:0},
+   {e:'🔤',l:['Huruf H','Letter H'],s:[[[0,0],[0,2]],[[2,0],[2,2]],[[0,1],[2,1]]],m:0},
+   {e:'🪜',l:['Tangga','Stairs'],s:[[[0,2],[0,1],[1,1],[1,0],[2,0]]]},
+   {e:'🔺',l:['Segitiga','Triangle'],s:[[[0,0],[0,2],[2,2],[0,0]]]}],
+  [{e:'🏠',l:['Rumah','House'],s:[[[0,3],[0,1],[2,1],[2,3],[0,3]],[[0,1],[1,0],[2,1]]]},
+   {e:'🔷',l:['Belah ketupat','Diamond'],s:[[[1,0],[2,1],[1,2],[0,1],[1,0]]]},
+   {e:'➡️',l:['Panah','Arrow'],s:[[[0,1],[3,1]],[[2,0],[3,1],[2,2]]]},
+   {e:'🚩',l:['Bendera','Flag'],s:[[[0,3],[0,0],[2,0],[2,1],[0,1]]]},
+   {e:'🌂',l:['Payung','Umbrella'],s:[[[1,0],[2,1],[0,1],[1,0]],[[1,1],[1,3]]]},
+   {e:'✉️',l:['Amplop','Envelope'],s:[[[0,0],[2,0],[2,2],[0,2],[0,0]],[[0,0],[1,1],[2,0]]]},
+   {e:'⛵',l:['Perahu','Boat'],s:[[[0,2],[3,2],[2,3],[1,3],[0,2]],[[1,2],[1,0],[2,1],[1,1]]]},
+   {e:'🪟',l:['Jendela','Window'],s:[[[0,0],[2,0],[2,2],[0,2],[0,0]],[[1,0],[1,2]],[[0,1],[2,1]]]},
+   {e:'🪑',l:['Kursi','Chair'],s:[[[0,0],[0,3]],[[0,2],[2,2],[2,3]]]}],
+  [{e:'🏡',l:['Rumah berpintu','House with a door'],s:[[[0,4],[0,2],[4,2],[4,4],[0,4]],[[0,2],[2,0],[4,2]],[[1,4],[1,3],[2,3],[2,4]]]},
+   {e:'🐟',l:['Ikan','Fish'],s:[[[1,2],[2,1],[3,1],[4,2],[3,3],[2,3],[1,2]],[[1,2],[0,1],[0,3],[1,2]]]},
+   {e:'❤️',l:['Hati','Heart'],s:[[[2,1],[1,0],[0,1],[0,2],[2,4],[4,2],[4,1],[3,0],[2,1]]]},
+   {e:'🚀',l:['Roket','Rocket'],s:[[[1,4],[1,1],[2,0],[3,1],[3,4],[1,4]],[[1,3],[0,4],[1,4]],[[3,3],[4,4],[3,4]]]},
+   {e:'🌲',l:['Pohon cemara','Pine tree'],s:[[[2,0],[1,1],[3,1],[2,0]],[[1,1],[0,2],[4,2],[3,1]],[[2,2],[2,4]]]},
+   {e:'❄️',l:['Kepingan salju','Snowflake'],s:[[[2,0],[2,4]],[[0,2],[4,2]],[[0,0],[4,4]],[[4,0],[0,4]]]},
+   {e:'🏰',l:['Istana','Castle'],s:[[[0,4],[0,0],[1,0],[1,1],[3,1],[3,0],[4,0],[4,4],[0,4]],[[1,4],[1,3],[3,3],[3,4]]]},
+   {e:'☕',l:['Cangkir','Cup'],s:[[[0,1],[0,4],[3,4],[3,1]],[[3,2],[4,2],[4,3],[3,3]]]}],
+  [{e:'⛵',l:['Perahu layar','Sailboat'],s:[[[0,4],[5,4],[4,5],[1,5],[0,4]],[[2,4],[2,0],[4,3],[2,3]],[[2,1],[1,3],[2,3]]]},
+   {e:'✡️',l:['Bintang','Star'],s:[[[0,4],[2,0],[4,4],[0,4]],[[0,1],[4,1],[2,5],[0,1]]]},
+   {e:'🤖',l:['Robot','Robot'],s:[[[1,0],[4,0],[4,2],[1,2],[1,0]],[[0,2],[5,2],[5,4],[0,4],[0,2]],[[1,4],[1,5]],[[4,4],[4,5]]]},
+   {e:'🦋',l:['Kupu-kupu','Butterfly'],s:[[[2,0],[2,4]],[[2,1],[0,0],[0,4],[2,3]],[[2,1],[4,0],[4,4],[2,3]]]},
+   {e:'🏠',l:['Rumah bercerobong','House with a chimney'],s:[[[0,5],[0,2],[4,2],[4,5],[0,5]],[[0,2],[2,0],[4,2]],[[1,5],[1,3],[2,3],[2,5]],[[3,1],[3,0],[4,0],[4,2]]]},
+   {e:'⛺',l:['Tenda','Tent'],s:[[[0,5],[2,1],[4,5],[0,5]],[[2,1],[2,5]],[[2,1],[1,0]],[[2,1],[3,0]]]}]];
+
 const FLV=[[0,'🌱 Beginner'],[1,'🌿 Intermediate'],[2,'🌳 Advanced'],[3,'👑 Expert']];
 function runFokus(mode){
   mode=mode||prefs.fokusMode||'tangkap';prefs.fokusMode=mode;save();
@@ -3288,31 +3325,19 @@ function runFokus(mode){
   /* copy the lines: an example dot grid with lines, the child joins the same dots on an empty grid.
      Every line is stored as unit steps between neighbouring dots, so one long line and its pieces match. */
   G.garis=()=>{
-    const n=by([3,4,5,6]),want=by([3,5,7,10]),strokes=by([1,1,2,2]),S=100,P=50,W=(n-1)*S+2*P,guide=lv<2;
-    const ORTH=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],KNIGHT=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
-    const KINDS=by([[[ORTH,1]],[[ORTH,2],[DIAG,1]],[[ORTH,2],[DIAG,1]],[[ORTH,2],[DIAG,1.2],[KNIGHT,.5]]]);
+    const n=by([3,4,5,6]),S=100,P=50,W=(n-1)*S+2*P,guide=lv<2;
     const gcd=(a,b)=>b?gcd(b,a%b):a,id=(x,y)=>y*n+x,xy=i=>[i%n,Math.floor(i/n)];
     const steps=(a,b)=>{const [ax,ay]=xy(a),[bx,by2]=xy(b),dx=bx-ax,dy=by2-ay,g=gcd(Math.abs(dx),Math.abs(dy)),out=[];
       for(let k=0;k<g;k++){const p=id(ax+dx/g*k,ay+dy/g*k),q=id(ax+dx/g*(k+1),ay+dy/g*(k+1));out.push(p<q?p+'-'+q:q+'-'+p)}return out};
-    const make=()=>{
-      for(let tries=0;tries<40;tries++){
-        const set=new Set();
-        for(let s=0;s<strokes;s++){
-          let cur=id(rnd(n),rnd(n)),last=null;const goal=Math.round(want*(s+1)/strokes);
-          for(let guard=0;set.size<goal&&guard<40;guard++){
-            const [cx,cy]=xy(cur),fits=([dx,dy])=>{const x=cx+dx,y=cy+dy;return x>=0&&y>=0&&x<n&&y<n&&!steps(cur,id(x,y)).some(k=>set.has(k))};
-            let d=last&&fits(last)&&Math.random()<.35?last:null;
-            if(!d){const ok=KINDS.map(([a,w])=>[a.filter(fits),w]).filter(([a])=>a.length);if(!ok.length)break;
-              let r=Math.random()*ok.reduce((t,[,w])=>t+w,0),pick=ok[0][0];for(const [a,w] of ok){if((r-=w)<0){pick=a;break}}d=pick[rnd(pick.length)]}
-            const nx=id(cx+d[0],cy+d[1]);steps(cur,nx).forEach(k=>set.add(k));cur=nx;last=d;
-          }
-        }
-        if(set.size>=want)return set;
-      }
-      return null};
-    const goal=make();if(!goal)return G.garis();
+    /* a picture from TIRU_GARIS, at a random spot on the board and sometimes mirrored */
+    const pool=TIRU_GARIS[lv].filter(f=>f!==fkLastShape);
+    const shape=pool[rnd(pool.length)];fkLastShape=shape;
+    const pts=shape.s.flat(),w=Math.max(...pts.map(q=>q[0])),h=Math.max(...pts.map(q=>q[1]));
+    const flip=shape.m!==0&&Math.random()<.5,ox=rnd(n-w),oy=rnd(n-h);
+    const goal=new Set();
+    shape.s.forEach(line=>line.slice(1).forEach((q,k)=>{const at2=([x,y])=>id(ox+(flip?w-x:x),oy+y);steps(at2(line[k]),at2(q)).forEach(x=>goal.add(x))}));
     const c=paint(`<div class="dotwrap">
-        <figure><figcaption>👀 ${L('Contoh','Example')}</figcaption><svg id="dex" viewBox="0 0 ${W} ${W}" role="img" aria-label="${L('Contoh garis','Example lines')}"></svg></figure>
+        <figure><figcaption>👀 ${L('Contoh','Example')}: ${shape.e} ${tx(shape.l)}</figcaption><svg id="dex" viewBox="0 0 ${W} ${W}" role="img" aria-label="${L('Contoh garis','Example lines')}"></svg></figure>
         <figure><figcaption>✏️ ${L('Gambarmu','Your turn')}</figcaption><svg id="dme" class="dme" viewBox="0 0 ${W} ${W}" role="img" aria-label="${L('Papan titik untuk menggambar','Dot board to draw on')}"></svg></figure>
       </div>
       <div class="dotbtns"><button class="big" id="dundo" disabled>↶ ${L('Batal','Undo')}</button><button class="big" id="dclr" disabled>🧹 ${L('Hapus semua','Clear')}</button><button class="big go" id="dcheck" disabled>✔ ${L('Cek','Check')}</button></div>
@@ -3351,7 +3376,7 @@ function runFokus(mode){
       const extra=[...mine].filter(k=>!goal.has(k)),missing=[...goal].filter(k=>!mine.has(k)).length;sel=null;
       if(!extra.length&&!missing){done=true;draw();
         if(!tried)win();else{sfx('tap');praise()}
-        $('fkw').textContent='🎉 '+L('Sama persis! Kamu teliti dan sabar.','Exactly the same! Careful and patient.');
+        $('fkw').textContent='🎉 '+L(`Sama persis! ${shape.e} ${tx(shape.l)} jadi. Kamu teliti dan sabar.`,`Exactly the same! ${shape.e} ${tx(shape.l)} is done. Careful and patient.`);
         c.later(G.garis,2600);return}
       marks=new Set(extra);draw();
       if(!tried){tried=true;miss()}else sfx('wrong');
@@ -4166,7 +4191,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Sora · v55 · ${privacyLink()} · ${termsLink()}</p>`;
+    <p class="ver">Learn With Sora · v56 · ${privacyLink()} · ${termsLink()}</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
