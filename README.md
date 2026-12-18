@@ -94,5 +94,5 @@ Beberapa permainan angka bisa dijawab dengan suara (Web Speech API bawaan browse
 - Langganan dibayar **per periode** (bulan/tahun), tidak diperpanjang otomatis. Harga yang ditagih ada di `server/payments.js` (`PLANS`); `PLANS` di `index.html` hanya tampilan.
 - Pembayaran lewat **Midtrans Snap** (redirect ke halaman bayar Midtrans). Bulanan: QRIS, GoPay, ShopeePay; Tahunan: ditambah Virtual Account dan kartu. Notifikasi masuk ke `/api/pay/midtrans/webhook`; server hanya mengaktifkan Premium setelah tanda tangan cocok **dan** API status Midtrans menyatakan lunas dengan jumlah yang sama. Refund/chargeback hanya dicatat di log, diurus manual di dashboard Midtrans.
 - `PAYMENT_PROVIDER`: `none` (checkout menjawab "segera hadir"), `midtrans`, atau `mock` (khusus tes, jangan dipakai di situs live).
-- Konfigurasi rahasia di server: `/etc/learn/env` (`DATABASE_URL`, `GOOGLE_CLIENT_ID`, `PAYMENT_PROVIDER`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_PRODUCTION`).
+- Konfigurasi rahasia di server: `/etc/learn/env` (`DATABASE_URL`, `GOOGLE_CLIENT_ID`, `PAYMENT_PROVIDER`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_SIGNATURE_KEY`, `MIDTRANS_PRODUCTION`).
 - Tes: `cd server && TEST_DATABASE_URL=postgresql://…/learn_test npm test` (database tes dikosongkan setiap kali).

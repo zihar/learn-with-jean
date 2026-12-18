@@ -11,7 +11,7 @@ import pg from 'pg';
 const DB = process.env.TEST_DATABASE_URL;
 if (!DB) throw new Error('Set TEST_DATABASE_URL (a throwaway database)');
 const PORT = 3698, FAKE = 3697, BASE = `http://127.0.0.1:${PORT}`, ORIGIN = 'https://learn.test';
-const CLIENT = 'test-client.apps.googleusercontent.com', KEY = 'SB-Mid-server-TESTKEY';
+const CLIENT = 'test-client.apps.googleusercontent.com', KEY = 'SB-Mid-server-TESTKEY', SIGKEY = 'Mid-server-SIGNATURE-TEST';
 let child, key, pool, fake;
 const snapCalls = [];
 let snapFail = false;
@@ -41,7 +41,7 @@ before(async () => {
     cwd: new URL('..', import.meta.url).pathname,
     env: { ...process.env, NODE_ENV: 'test', TEST_JWKS: JSON.stringify({ keys: [jwk] }), DATABASE_URL: DB,
       PORT: String(PORT), PUBLIC_URL: ORIGIN, GOOGLE_CLIENT_ID: CLIENT, PAYMENT_PROVIDER: 'midtrans',
-      MIDTRANS_SERVER_KEY: KEY, MIDTRANS_SNAP_BASE: `http://127.0.0.1:${FAKE}`, MIDTRANS_API_BASE: `http://127.0.0.1:${FAKE}` },
+      MIDTRANS_SERVER_KEY: KEY, MIDTRANS_SIGNATURE_KEY: SIGKEY, MIDTRANS_SNAP_BASE: `http://127.0.0.1:${FAKE}`, MIDTRANS_API_BASE: `http://127.0.0.1:${FAKE}` },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   child.stderr.on('data', () => {}); // expected error logs (bad gateway, refunds) stay quiet
@@ -61,7 +61,7 @@ async function login(sub, email) {
   return (r.headers.get('set-cookie') || '').split(';')[0];
 }
 const me = async cookie => (await (await fetch(BASE + '/api/me', { headers: { cookie } })).json()).premiumUntil;
-const sign = (id, code, gross, k = KEY) => crypto.createHash('sha512').update(id + code + gross + k).digest('hex');
+const sign = (id, code, gross, k = SIGKEY) => crypto.createHash('sha512').update(id + code + gross + k).digest('hex');
 // what Midtrans posts: no Origin header, and only the signature to vouch for it
 const notify = (id, ts, { code = '200', gross = '29000.00', sig } = {}) => post('/api/pay/midtrans/webhook',
   { order_id: id, status_code: code, gross_amount: gross, transaction_status: ts, signature_key: sig ?? sign(id, code, gross) }, null, null);
@@ -114,6 +114,8 @@ test('forged or tampered notifications change nothing', async () => {
   status.set(order, { order_id: order, transaction_status: 'pending', gross_amount: '29000.00' });
   assert.equal((await notify(order, 'settlement', { sig: 'a'.repeat(128) })).status, 403);
   assert.equal((await notify(order, 'settlement', { sig: sign(order, '200', '29000.00', 'SB-wrong-key') })).status, 403);
+  // signed with the server key (accounts whose two keys are still the same): accepted, then checked as usual
+  assert.equal((await notify(order, 'settlement', { sig: sign(order, '200', '29000.00', KEY) })).status, 200);
   assert.equal((await notify(order, 'settlement', { gross: '1.00', sig: sign(order, '200', '29000.00') })).status, 403, 'amount swapped after signing');
   // a valid signature but the status API says still pending (e.g. a replayed or early message)
   assert.equal((await notify(order, 'settlement')).status, 200);

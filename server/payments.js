@@ -59,7 +59,10 @@ function mock(publicUrl) {
 
 /* Midtrans Snap, redirect flow (no snap.js popup: plain redirect works best in iPad Safari).
    https://docs.midtrans.com/reference/snap-api  ·  notifications: https://docs.midtrans.com/docs/https-notification-webhooks
-   Env: MIDTRANS_SERVER_KEY (sandbox keys start with SB-), MIDTRANS_PRODUCTION=true for real money.
+   Env: MIDTRANS_SERVER_KEY (sandbox keys start with SB-), MIDTRANS_PRODUCTION=true for real money,
+        MIDTRANS_SIGNATURE_KEY: the dashboard's "Signature Secret Key". Since Midtrans split the keys, notices are
+        signed with it, not with the server key (https://docs.midtrans.com/docs/access-keys). Accounts whose
+        two keys are still the same can leave it unset; the server key is accepted too, as Midtrans advises.
    Notification URL to set in the Midtrans dashboard: <PUBLIC_URL>/api/pay/midtrans/webhook
 
    A notification is trusted only after (1) its signature_key matches and (2) the status API, asked by us,
@@ -75,6 +78,7 @@ function midtrans(publicUrl, env) {
   const apiBase = (test && env.MIDTRANS_API_BASE) || (prod ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com');
   const auth = 'Basic ' + Buffer.from(key + ':').toString('base64');
   const headers = { authorization: auth, accept: 'application/json', 'content-type': 'application/json' };
+  const sigKeys = [...new Set([env.MIDTRANS_SIGNATURE_KEY, key].filter(Boolean))];
   const sha512 = s => crypto.createHash('sha512').update(s).digest('hex');
   const safeEq = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -106,7 +110,7 @@ function midtrans(publicUrl, env) {
       try { n = JSON.parse(await ctx.readBody(req)); } catch { return ctx.send(res, 400, { error: 'bad_json' }); }
       const { order_id: id, status_code: code, gross_amount: gross, signature_key: sig } = n || {};
       if (![id, code, gross, sig].every(v => typeof v === 'string') ||
-          !safeEq(sha512(id + code + gross + key), sig.toLowerCase())) {
+          !sigKeys.some(k => safeEq(sha512(id + code + gross + k), sig.toLowerCase()))) {
         return ctx.send(res, 403, { error: 'bad_signature' });
       }
       const order = await ctx.getOrder(id);
