@@ -1,0 +1,17 @@
+{
+  "name": "learn-with-jean-api",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Parent accounts (Google Sign-In) and subscriptions for Learn With Jean",
+  "type": "module",
+  "main": "index.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "jose": "^5.9.6",
+    "pg": "^8.13.1"
+  }
+}

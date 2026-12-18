@@ -83,4 +83,13 @@ Beberapa permainan angka bisa dijawab dengan suara (Web Speech API bawaan browse
 
 - Satu berkas `index.html` plus gambar di `assets/` (WebP), tanpa dependensi build (hanya font Google). QR Code dibuat oleh `assets/qr.js` (Kazuhiko Arase, lisensi MIT).
 - Ikon layar depan: `apple-touch-icon.png` (bintang tersenyum) — mendukung "Add to Home Screen".
-- Di-host gratis lewat GitHub Pages (otomatis HTTPS).
+- Situs utama: **https://learn.sekolain.com** (server AWS yang sama dengan Sekolain). Setiap push ke `main` tayang dalam ±1 menit (timer `learn-deploy` di server). GitHub Pages masih jalan sebagai cadangan, tanpa akun dan tanpa pembayaran.
+
+## Server (`server/`): akun orang tua & Premium
+
+- Node 20 tanpa framework (`pg`, `jose`), service `learn-api` di `127.0.0.1:3600`, nginx meneruskan `/api/`. Database PostgreSQL `learn`; tabel dibuat otomatis dari `server/schema.sql`.
+- Orang tua masuk dengan **Google Sign-In**; server menyimpan email, nama, dan sampai kapan Premium aktif. **Data anak tidak dikirim ke server.**
+- Langganan dibayar **per periode** (bulan/tahun), tidak diperpanjang otomatis. Harga yang ditagih ada di `server/payments.js` (`PLANS`); `PLANS` di `index.html` hanya tampilan.
+- Payment gateway belum dipilih: `PAYMENT_PROVIDER=none` membuat checkout menjawab "segera hadir". Provider baru cukup ditambahkan di `server/payments.js`. `mock` hanya untuk tes, jangan dipakai di situs live.
+- Konfigurasi rahasia di server: `/etc/learn/env` (`DATABASE_URL`, `GOOGLE_CLIENT_ID`).
+- Tes: `cd server && TEST_DATABASE_URL=postgresql://…/learn_test npm test` (database tes dikosongkan setiap kali).
