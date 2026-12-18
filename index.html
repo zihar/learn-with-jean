@@ -310,6 +310,13 @@ svg.shape{width:84px;height:84px;display:block}
 .coins img{width:30px;height:30px;object-fit:contain}
 .chestbtn{min-height:46px;display:inline-flex;align-items:center;gap:6px;background:#fff6d8;box-shadow:0 4px 0 #ecd9a6;font-family:var(--disp);font-weight:700;font-size:16px;padding:0 14px 0 6px}
 .chestbtn img{width:40px;height:40px;object-fit:contain}
+.streak{display:inline-flex;align-items:center;gap:6px;background:#ffe3d1;border-radius:999px;padding:2px 14px 2px 6px;color:#b8430f}
+.streak i{font-style:normal;font-size:24px;line-height:1}
+.streak b{font-family:var(--disp);font-weight:800;font-size:20px}
+.streak span{display:grid;font-size:13px;font-weight:700;line-height:1.1}
+.streak small{font-size:11px;font-weight:600;opacity:.75}
+.streak.off{background:#f1edf8;color:#6d6390}
+.streak.off i{filter:grayscale(1);opacity:.6}
 .chestbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #ecd9a6}
 .album{position:relative;display:grid;gap:12px;background:#fff;border-radius:30px;padding:20px;width:min(560px,calc(100vw - 28px));max-height:90dvh;overflow:auto;box-shadow:0 12px 0 #e4d8ff;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
 .album h2{margin:0 44px;font-family:var(--disp);font-weight:800;font-size:26px;text-align:center}
@@ -657,6 +664,37 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .pcard .big:disabled{opacity:.5}
 .actcard .prembadge{position:absolute;top:10px;right:10px;font-size:12px;font-weight:800;color:#7a4a00;background:#ffd76a;border-radius:999px;padding:3px 9px;box-shadow:0 2px 0 #0000001f}
 .prembtn{background:#ffe9a8}
+.repcard{width:min(560px,100%);gap:10px}
+.repcard h3{margin:6px 0 0;justify-self:start;font-size:16px}
+.rtabs{max-width:320px}
+.rtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.rtiles div{display:grid;gap:2px;background:#f4f1ff;border-radius:16px;padding:10px 6px}
+.rtiles b{font-family:var(--disp);font-size:20px;font-weight:800;color:#2c2458}
+.rtiles b small{font-size:13px;opacity:.6}
+.rtiles span{font-size:11.5px;font-weight:600;opacity:.75;line-height:1.2}
+.rbars{display:flex;align-items:flex-end;gap:6px;width:100%;height:130px;padding-top:4px}
+.rbar{flex:1;height:100%;display:grid;grid-template-rows:auto 1fr auto;align-items:end;justify-items:center;gap:3px;min-width:0}
+.rbar em{font-style:normal;font-size:12px;font-weight:800;color:#6d6390}
+.rbar i{display:block;width:100%;max-width:38px;min-height:3px;border-radius:8px 8px 3px 3px;background:#cfc3f3}
+.rbar.hit i{background:#3bb273}
+.rbar small{font-size:11px;font-weight:700;opacity:.7;white-space:nowrap;height:14px}
+.rbars.thin{gap:2px}
+.rbars.thin i{border-radius:3px}
+.rnote{margin:0;font-size:12px;opacity:.7;text-align:left;justify-self:start}
+.rcats{display:grid;gap:8px;width:100%}
+.rcat{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;text-align:left}
+.rcn{display:grid;font-weight:700;font-size:14px}
+.rcn small{font-weight:500;font-size:12px;opacity:.7}
+.racc{position:relative;height:24px;border-radius:999px;background:#f1edf8;overflow:hidden;display:flex;align-items:center}
+.racc i{position:absolute;inset:0 auto 0 0;border-radius:999px}
+.racc b{position:relative;margin-left:auto;padding-right:10px;font-size:13px}
+.racc.none{background:none;font-size:12px;opacity:.6}
+.rsw{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;width:100%;text-align:left}
+.repcard ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;width:100%;text-align:left;font-size:14px}
+.rsw li,.rfav li{display:flex;justify-content:space-between;gap:8px;border-radius:12px;padding:7px 10px;background:#f4f1ff}
+.rsw li.good{background:#e3f6ea}
+.rsw li.weak{background:#fff1dc}
+.rtips li{position:relative;padding:8px 10px 8px 12px;border-left:4px solid #7a4fd6;background:#faf8ff;border-radius:0 12px 12px 0;line-height:1.4}
 .pfeat{margin:0;padding:0;list-style:none;display:grid;gap:6px;width:100%;font-size:14px;line-height:1.35;text-align:left}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .plans button{position:relative;display:grid;gap:2px;min-height:86px;place-content:center;border:3px solid #e2dbf7;border-radius:18px;background:#fff;color:#2c2458;font:inherit;cursor:pointer;padding:14px 6px 8px}
@@ -809,12 +847,49 @@ function addStar(n){
   n=n||1;if(!curAct)return;
   qtDone();
   const before=prefs.stars[curAct]||0,after=before+n,ten=Math.floor(after/10)>Math.floor(before/10);
-  prefs.stars[curAct]=after;prefs.coins+=n+(ten?COIN_BONUS:0);save();
+  prefs.stars[curAct]=after;prefs.coins+=n+(ten?COIN_BONUS:0);histAct(curAct)[2]+=n;save();
   try{scoreRenderer()}catch(e){}
   if(ten){reward(before,after);sfx('win')}
   else sfx('star');
   checkUnlock(before,after);
 }
+
+/* ---------- practice log (grown-ups' report) and the daily streak; kept on this device only ----------
+   prefs.hist = {'YYYY-MM-DD': {act: [right, notYet, stars, seconds]}}, the last 60 days.
+   right/notYet are the Benar/Belum counts every activity already keeps (ok/bad): drawScore() logs
+   what changed since it last looked. Seconds count while an activity is open, the screen is visible
+   and the child touched it in the last minute.
+   prefs.streak = {n, last, best}: a day counts once it has STREAK_S seconds of play. */
+const dayKey=(d=new Date())=>d.toLocaleDateString('en-CA');
+const dayAgo=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const HIST_DAYS=60,STREAK_S=300;
+if(!prefs.hist||typeof prefs.hist!=='object')prefs.hist={};
+{const cut=dayKey(dayAgo(HIST_DAYS));for(const k of Object.keys(prefs.hist))if(k<cut)delete prefs.hist[k]}
+if(!prefs.streak||typeof prefs.streak!=='object')prefs.streak={n:0,last:'',best:0};
+function histAct(k){const d=dayKey(),h=prefs.hist[d]||(prefs.hist[d]={});return h[k]||(h[k]=[0,0,0,0])}
+const daySecs=d=>Object.values(prefs.hist[d]||{}).reduce((s,r)=>s+r[3],0);
+let seenOk=0,seenBad=0;
+function logAnswers(){
+  if(!curAct||!ACTS[curAct])return;
+  if(ok<seenOk)seenOk=0;if(bad<seenBad)seenBad=0;
+  if(ok>seenOk||bad>seenBad){const r=histAct(curAct);r[0]+=ok-seenOk;r[1]+=bad-seenBad;save()}
+  seenOk=ok;seenBad=bad;
+}
+/* the streak still stands today if yesterday counted; it is gone once a whole day is missed */
+const streakNow=()=>{const s=prefs.streak;return s.last===dayKey()||s.last===dayKey(dayAgo(1))?s.n:0};
+const streakToday=()=>prefs.streak.last===dayKey();
+let lastTouch=0;
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{lastTouch=Date.now()},{capture:true,passive:true}));
+setInterval(()=>{
+  if(document.hidden||!curAct||!ACTS[curAct]||Date.now()-lastTouch>60000)return;
+  histAct(curAct)[3]+=5;
+  const s=prefs.streak,today=dayKey();
+  if(s.last!==today&&daySecs(today)>=STREAK_S){
+    s.n=s.last===dayKey(dayAgo(1))?s.n+1:1;s.last=today;s.best=Math.max(s.best||0,s.n);
+    save();sfx('win');
+    toast('bintang',s.n>1?L(`🔥 ${s.n} hari berturut-turut! Hebat!`,`🔥 ${s.n} days in a row! Amazing!`):L('🔥 Api semangat menyala! Main lagi besok, ya.','🔥 Your streak has started! Play again tomorrow.'));
+  }else save();
+},5000);
 
 /* ---------- number words ---------- */
 const ones=['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
@@ -1127,7 +1202,7 @@ const colorName=c=>lang==='id'?c.id:c.en;
 const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="true">${s.svg(c)}</svg>`;
 
 /* ---------- shared UI ---------- */
-function drawScore(){const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf(curAct)}</b></span><span class="pill coin"><img class="ico" src="${uiSrc('koin')}" alt="${L('koin','coins')}"> <b>${prefs.coins}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill bad">${T('belum')} <b>${bad}</b></span>`}
+function drawScore(){logAnswers();const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf(curAct)}</b></span><span class="pill coin"><img class="ico" src="${uiSrc('koin')}" alt="${L('koin','coins')}"> <b>${prefs.coins}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill bad">${T('belum')} <b>${bad}</b></span>`}
 if(!prefs.lv3||typeof prefs.lv3!=='object')prefs.lv3={};
 const LV3=[[0,'🌱 Beginner'],[1,'🌿 Intermediate'],[2,'🌳 Advanced']];
 const LV=()=>isPremium()&&[0,1,2].includes(prefs.lv3[curAct])?prefs.lv3[curAct]:0;
@@ -1137,7 +1212,7 @@ const wireLv3=()=>wireLevels('lv3',LV3,2,v=>{prefs.lv3[curAct]=v;save();ACTS[cur
 /* n options including the right one */
 const trimOpts=(all,isRight,n)=>shuffle([all.find(isRight)].concat(shuffle(all.filter(x=>!isRight(x))).slice(0,n-1)));
 function renderShell(o){
-  ok=0;bad=0;
+  ok=0;bad=0;seenOk=0;seenBad=0;
   $('screen').innerHTML=`
     ${o.tabs&&o.tabs.length?`<div class="row tabs" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
     <div id="settings">${!['kode','robot','fokus','tangkas','nalar','harian'].includes(curAct)?lv3HTML():''}${o.settings||''}</div>
@@ -3562,11 +3637,85 @@ function openProfile(o){
       <img class="pbig" src="${avSrc(p.av)}" alt=""><b class="pnm">${esc(p.name)}</b>
       <div class="pstats"><span>${STAR} ${total}</span><span><img src="${uiSrc('koin')}" alt="">${prefs.coins}</span></div>
       <button class="big go" id="pedit">✏️ ${L('Ubah karakter & nama','Change character & name')}</button>
+      <button class="big" id="prep">📊 ${L('Laporan untuk Ayah & Bunda','Report for grown-ups')}</button>
       <button class="big" id="pacct">👨‍👩‍👧 ${L('Akun Ayah & Bunda','Grown-up account')}</button>`);
     q('#pedit').onclick=()=>edit(false);
+    q('#prep').onclick=()=>parentGate(()=>openReport());
     q('#pacct').onclick=()=>parentGate(openAccount);
   }
   if(!loggedIn())edit(true);else me();
+}
+
+/* ---------- report for grown-ups (behind parentGate), from prefs.hist on this device ----------
+   Accuracy = Benar / (Benar + Belum): a question counts as Belum when the first try was wrong. */
+function openReport(days){
+  days=days||7;
+  document.querySelectorAll('.pmodal').forEach(e=>e.remove());
+  const ov=document.createElement('div');ov.className='pmodal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  const keys=Array.from({length:days},(_,i)=>dayKey(dayAgo(days-1-i)));
+  const per={};let R=0,B=0,S=0,T=0;
+  for(const d of keys)for(const [k,r] of Object.entries(prefs.hist[d]||{})){
+    if(!ACTS[k])continue;const a=per[k]||(per[k]=[0,0,0,0]);
+    r.forEach((v,i)=>a[i]+=v);R+=r[0];B+=r[1];S+=r[2];T+=r[3];
+  }
+  const mins=keys.map(d=>Math.round(daySecs(d)/60)),active=keys.filter(d=>daySecs(d)>=60).length;
+  const pct=(r,b)=>r+b?Math.round(r/(r+b)*100):null,acc=pct(R,B);
+  const fm=s=>{const m=Math.round(s/60);return m<60?`${m} ${L('mnt','min')}`:`${Math.floor(m/60)} ${L('jam','h')} ${m%60} ${L('mnt','min')}`};
+  const name=esc(kidName()),n=streakNow(),best=prefs.streak.best||0;
+  /* bars: minutes per day; green once the day reached the streak's 5 minutes */
+  const top=Math.max(15,...mins);
+  const wd=d=>new Date(d+'T12:00').toLocaleDateString(lang==='id'?'id-ID':'en-GB',days>7?{day:'numeric'}:{weekday:'short'});
+  const bars=keys.map((d,i)=>`<div class="rbar${mins[i]>=STREAK_S/60?' hit':''}" title="${wd(d)}: ${mins[i]} ${L('menit','min')}">
+      <em>${days<=7&&mins[i]||''}</em><i style="height:${Math.round(mins[i]/top*100)}%"></i><small>${days<=7||i%5===4||i===days-1?wd(d):''}</small></div>`).join('');
+  /* per category */
+  const cats=SECTS.map(([g,t])=>{const ks=Object.keys(per).filter(k=>ACTS[k].grp===g);
+    const c=ks.reduce((a,k)=>(per[k].forEach((v,i)=>a[i]+=v),a),[0,0,0,0]);return {t,c,ks}}).filter(x=>x.c[3]>0||x.c[0]+x.c[1]>0)
+    .sort((a,b)=>b.c[3]-a.c[3]);
+  const accBar=(r,b)=>{const p=pct(r,b);return r+b<5?`<span class="racc none">${L('belum cukup soal','too few questions')}</span>`:
+    `<span class="racc"><i style="width:${p}%;background:${p>=85?'#3bb273':p>=65?'#f2b33d':'#ef6b6b'}"></i><b>${p}%</b></span>`};
+  const catRows=cats.map(x=>`<div class="rcat"><span class="rcn">${tx(x.t)}<small>${fm(x.c[3])} · ${x.c[0]+x.c[1]} ${L('soal','questions')}</small></span>${accBar(x.c[0],x.c[1])}</div>`).join('');
+  /* strong / needs practice: at least 10 questions */
+  const graded=Object.entries(per).filter(([k,a])=>a[0]+a[1]>=10).map(([k,a])=>({k,p:pct(a[0],a[1]),n:a[0]+a[1]}));
+  const strong=graded.filter(x=>x.p>=90).sort((a,b)=>b.p-a.p).slice(0,3);
+  const weak=graded.filter(x=>x.p<70).sort((a,b)=>a.p-b.p).slice(0,3);
+  const fav=Object.entries(per).sort((a,b)=>b[1][3]-a[1][3]).slice(0,3).filter(([k,a])=>a[3]>=60);
+  const chip=(x,cls)=>`<li class="${cls}">${actTitle(x.k)} <b>${x.p}%</b></li>`;
+  /* tips for grown-ups, most useful first */
+  const tips=[];
+  if(!T&&!R&&!B)tips.push(L(`Belum ada catatan ${days} hari terakhir. Laporan terisi sendiri saat ${name} bermain.`,`Nothing recorded in the last ${days} days. The report fills in as ${name} plays.`));
+  weak.slice(0,1).forEach(x=>tips.push(L(`${actTitle(x.k)} baru ${x.p}% benar di percobaan pertama. Main bareng 5 menit, lalu minta ${name} menjelaskan caranya dengan kata-katanya sendiri. Turunkan levelnya dulu kalau perlu.`,`${actTitle(x.k)} is at ${x.p}% right on the first try. Play it together for 5 minutes and ask ${name} to explain how in their own words. Drop a level if needed.`)));
+  if(T&&active<Math.ceil(days*3/7))tips.push(L('Sedikit tapi rutin lebih baik daripada lama sesekali. Coba jam tetap 10–15 menit sehari, misalnya setelah mandi sore.','Short and regular beats long and rare. Try a fixed 10–15 minutes a day, for example after the afternoon bath.'));
+  strong.slice(0,1).forEach(x=>tips.push(L(`${actTitle(x.k)} sudah ${x.p}% benar. Saatnya naik level atau lanjut ke materi berikutnya.`,`${actTitle(x.k)} is at ${x.p}% right. Time to move up a level or on to the next topic.`)));
+  if(active&&T/active>45*60)tips.push(L('Rata-rata lebih dari 45 menit di hari aktif. Selingi dengan istirahat mata dan bermain di luar.','More than 45 minutes on an average active day. Mix in eye breaks and outdoor play.'));
+  if(cats.length===1&&T>=600)tips.push(L(`Hampir semua waktunya di ${tx(cats[0].t)}. Ajak coba kategori lain supaya seimbang.`,`Almost all the time went to ${tx(cats[0].t)}. Try another category for balance.`));
+  if(n>=3)tips.push(L(`🔥 ${n} hari berturut-turut. Beri pujian untuk usahanya, bukan hanya hasilnya.`,`🔥 ${n} days in a row. Praise the effort, not only the results.`));
+  if(tips.length<2)tips.push(L(`Tanyakan ke ${name} permainan apa yang paling seru hari ini. Bercerita membantu ingatan.`,`Ask ${name} which game was the most fun today. Talking it over helps memory.`));
+  ov.innerHTML=`<div class="pcard repcard"><button class="px" aria-label="${L('Tutup','Close')}">✕</button>
+    <h2>📊 ${L('Laporan','Report for')} ${name}</h2>
+    <div class="certfmt rtabs">${[7,30].map(d=>`<button data-d="${d}" class="${d===days?'on':''}">${d} ${L('hari','days')}</button>`).join('')}</div>
+    <div class="rtiles">
+      <div><b>${active}<small>/${days}</small></b><span>${L('hari aktif','active days')}</span></div>
+      <div><b>${fm(T)}</b><span>${L('waktu belajar','learning time')}</span></div>
+      <div><b>${R+B}</b><span>${L('soal dijawab','questions')}</span></div>
+      <div><b>${acc==null?'–':acc+'%'}</b><span>${L('benar di percobaan pertama','right first try')}</span></div>
+      <div><b>${STAR} ${S}</b><span>${L('bintang','stars')}</span></div>
+      <div><b>🔥 ${n}</b><span>${L('hari beruntun','day streak')}${best>n?` · ${L('rekor','best')} ${best}`:''}</span></div>
+    </div>
+    <h3>${L('Menit per hari','Minutes per day')}</h3>
+    <div class="rbars${days>7?' thin':''}">${bars}</div>
+    <p class="rnote">${L('Hijau = sudah 5 menit, cukup untuk menjaga 🔥.','Green = 5 minutes reached, enough to keep the 🔥.')}</p>
+    ${catRows?`<h3>${L('Per kategori','By category')}</h3><div class="rcats">${catRows}</div>`:''}
+    ${strong.length||weak.length?`<div class="rsw">
+      ${strong.length?`<div><h3>💪 ${L('Sudah kuat','Strong')}</h3><ul>${strong.map(x=>chip(x,'good')).join('')}</ul></div>`:''}
+      ${weak.length?`<div><h3>🌱 ${L('Perlu latihan','Needs practice')}</h3><ul>${weak.map(x=>chip(x,'weak')).join('')}</ul></div>`:''}</div>`:''}
+    ${fav.length?`<h3>❤️ ${L('Paling sering dimainkan','Played most')}</h3><ul class="rfav">${fav.map(([k,a])=>`<li>${actTitle(k)} <b>${fm(a[3])}</b></li>`).join('')}</ul>`:''}
+    <h3>💡 ${L('Tips untuk Ayah & Bunda','Tips for grown-ups')}</h3>
+    <ul class="rtips">${tips.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ul>
+    <p class="rnote">${L('Benar di percobaan pertama: soal yang langsung dijawab benar. Data hanya tersimpan di perangkat ini (60 hari terakhir).','Right first try: questions answered correctly on the first attempt. Data stays on this device only (last 60 days).')}</p>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('.px').onclick=()=>ov.remove();
+  ov.querySelectorAll('.rtabs button').forEach(b=>b.onclick=()=>{sfx('tap');openReport(+b.dataset.d)});
 }
 
 /* ---------- shareable achievement certificate, drawn on a canvas on the device ---------- */
@@ -3674,6 +3823,12 @@ function openCert(ok){
 }
 
 let homeCat='';
+/* 🔥 days in a row; dim until today's 5 minutes are done */
+function streakHTML(){
+  const n=streakNow(),done=streakToday(),min=Math.floor(daySecs(dayKey())/60);
+  const sub=done?L('hari ini beres!','done today!'):L(`hari ini ${Math.min(min,4)}/5 menit`,`today ${Math.min(min,4)}/5 min`);
+  return `<span class="streak${done?'':' off'}" title="${L('Main 5 menit sehari supaya apinya tetap menyala','Play 5 minutes a day to keep the fire going')}"><i>🔥</i><b>${n}</b><span>${L('hari','days')}<small>${sub}</small></span></span>`;
+}
 function renderHome(){
   stopMic();nextRound=null;curAct=null;
   $('back').hidden=true;$('title').innerHTML='Learn With Sora<span class="dot">!</span>';
@@ -3695,14 +3850,15 @@ function renderHome(){
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="goal">${goal}</div>
         <div class="coinrow"><span class="coins" aria-label="${prefs.coins} ${L('koin','coins')}"><img src="${uiSrc('koin')}" alt="">${prefs.coins}</span>
-          <button class="chestbtn" id="album"><img src="${uiSrc('peti_harta')}" alt="">${L('Koleksi stiker','Sticker book')} ${prefs.stickers.length}/${STICKERS.length}</button></div>
+          <button class="chestbtn" id="album"><img src="${uiSrc('peti_harta')}" alt="">${L('Koleksi stiker','Sticker book')} ${prefs.stickers.length}/${STICKERS.length}</button>
+          ${streakHTML()}</div>
       </div>
     </div>
     <p class="tag">${L('Mau belajar apa hari ini,','What shall we learn today,')} ${esc(kidName())}? 🎈</p>
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Sora · v48</p>`;
+    <p class="ver">Learn With Sora · v49</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
