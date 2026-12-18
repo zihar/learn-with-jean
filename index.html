@@ -666,6 +666,37 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .plans small{font-size:11.5px;font-weight:500;opacity:.75}
 .plans em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:11px;font-weight:800;background:#ffd76a;color:#7a4a00;border-radius:999px;padding:2px 8px}
 .pnote{margin:0;font-size:12px;opacity:.7}
+/* Matematika Jepang */
+.picks.jp{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+.picks.jp button{min-height:0;padding:8px;aspect-ratio:1}
+.picks.jpnum button{aspect-ratio:auto;min-height:100px}
+.jpbox{position:relative;display:block;width:100%;aspect-ratio:1}
+.jpbox i{position:absolute;font-style:normal;font-size:clamp(15px,3.6vw,26px);line-height:1}
+.jpref{width:min(150px,38vw);background:#fff;border:4px solid var(--line);border-radius:20px;padding:8px}
+.jpcwrap{display:grid;place-items:center;width:100%;aspect-ratio:1}
+.jpcirc{width:var(--s);aspect-ratio:1;border-radius:50%;border:4px solid #2c2458;box-sizing:border-box}
+.jpsh{width:100%;height:100%;max-width:90px;max-height:90px}
+.jpshbox{display:block;width:min(180px,44vw);background:#fff;border:4px solid var(--line);border-radius:22px;padding:8px}
+.jpshadow{display:block;width:100%;aspect-ratio:1;object-fit:contain;filter:brightness(0)}
+.jpimg{width:100%;aspect-ratio:1;object-fit:contain}
+.jpstack{width:min(340px,86vw);background:#fff;border:4px solid var(--line);border-radius:22px}
+.jpcubes{width:min(260px,64vw);max-height:230px;background:#fff;border:4px solid var(--line);border-radius:22px;padding:10px}
+.jpkode{display:grid;gap:14px;justify-items:center;width:100%}
+.jpkey{display:flex;background:#fff;border:4px solid var(--line);border-radius:18px;overflow:hidden}
+.jpkey span{display:grid;justify-items:center;width:64px;padding:8px 4px 4px;border-right:2px solid var(--line)}
+.jpkey span:last-child{border-right:0}
+.jpkey .jpsh{width:46px;height:46px}
+.jpkey b{font-family:var(--disp);font-size:22px}
+.jprow{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;width:100%;max-width:620px}
+.jprow span{display:grid;justify-items:center;gap:4px;background:#fff;border:3px solid var(--line);border-radius:16px;padding:6px 2px;transition:transform .2s,border-color .2s}
+.jprow .jpsh{width:clamp(28px,8vw,56px);height:clamp(28px,8vw,56px)}
+.jprow b{display:grid;place-items:center;width:clamp(28px,7vw,40px);aspect-ratio:1;border-radius:10px;background:#f3eeff;font-family:var(--disp);font-size:clamp(17px,4vw,24px)}
+.jprow span.cur{border-color:var(--blue);transform:translateY(-6px);box-shadow:0 6px 0 #2a5fb833}
+.jprow span.done b{background:#d7f5e6;color:#149a7a}
+.jprow span.oops{border-color:var(--coral)}
+.jppad{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.jppad button{width:78px;height:78px;border-radius:22px;background:var(--blue);color:#fff;font-family:var(--disp);font-size:34px;font-weight:800;box-shadow:0 6px 0 #2a5fb8}
+.jppad button:active{transform:translateY(4px);box-shadow:0 2px 0 #2a5fb8}
 .cmsg{margin:0;font-size:13.5px;line-height:1.4}
 .cmsg:empty{display:none}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
@@ -723,7 +754,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||location.protocol==='fi
 }
 const isPremium=()=>!paywallOn()||!!(prefs.sub&&prefs.sub.until>Date.now());
 /* whole menus that need Premium; everything else is free at 🌱 Beginner */
-const PREMIUM_ACTS=['kode','robot','korea','tulis','putri'];
+const PREMIUM_ACTS=['kode','robot','korea','tulis','putri','jepang'];
 /* difficulty selectors: every level above the first needs Premium */
 const LV_PREMIUM=['lv3','flv','tlv','nlv','rlv','klv'];
 const actLocked=k=>PREMIUM_ACTS.includes(k)&&!isPremium();
@@ -885,7 +916,7 @@ function sfx(name){
 const CAST=['kiko','mochi','sora','taro','leo'];
 const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro',leo:'Leo'};
 /* which friend hosts each activity */
-const HOST={angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko',tulis:'sora',fokus:'leo',tangkas:'leo',harian:'leo',nalar:'mochi'};
+const HOST={jepang:'mochi',angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko',tulis:'sora',fokus:'leo',tangkas:'leo',harian:'leo',nalar:'mochi'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -3109,6 +3140,119 @@ function runNalar(mode){
      siapa:L('Dengar atau baca petunjuknya, lalu pikirkan jawabannya.','Listen to or read the clues, then work out the answer.')},NALAR,runNalar);
 }
 
+/* ---------- ACTIVITY: Matematika Jepang (Premium). Exercises in the style of Japanese early-math worksheets,
+   drawn with our own pictures: compare amounts, sizes, shape code, shadows, which is on top, counting cubes ---------- */
+const JP_OBJ=['🍎','🍊','🍇','🍓','🐮','🥕','🌸','🐟','🐥','⭐'];
+/* n things scattered over a 4×4 grid with jitter, so they can't simply be counted in rows */
+const jpScatter=(n,e)=>`<span class="jpbox">${shuffle([...Array(16).keys()]).slice(0,n).map(c=>`<i style="left:${(c%4)*25+2+rnd(7)}%;top:${(c>>2)*25+2+rnd(7)}%">${e}</i>`).join('')}</span>`;
+/* "the most", "the second biggest"… r = 0, 1, 2 */
+const jpSup=(r,id,en)=>L(`paling ${id}${r?' '+['','kedua','ketiga'][r]:''}`,`the ${['','second ','third '][r]}${en}`);
+const JPSH={dbl:'<circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="24"/>',cir:'<circle cx="50" cy="50" r="40"/>',
+  tri:'<path d="M50 9 92 86H8Z"/>',sq:'<rect x="13" y="13" width="74" height="74"/>',dia:'<path d="M50 6 94 50 50 94 6 50Z"/>',
+  star:'<path d="M50 6 62 37 95 38 69 58 78 91 50 72 22 91 31 58 5 38 38 37Z"/>'};
+const JPCOL=['#ff5d73','#2f6fed','#1fb589','#f5b800','#9b59f6'];
+const jpShape=(k,fill)=>`<svg class="jpsh" viewBox="0 0 100 100" aria-hidden="true"><g fill="${fill||'none'}" stroke="#2c2458" stroke-width="5" stroke-linejoin="round">${JPSH[k]}</g></svg>`;
+const JPSHN={dbl:['lingkaran ganda','double circle'],cir:['lingkaran','circle'],tri:['segitiga','triangle'],sq:['persegi','square'],dia:['belah ketupat','diamond'],star:['bintang','star']};
+function jpAsk(q,o){quizRound(Object.assign({hearLabel:T('listen'),hearFn:()=>say(q),autoHear:true},o,{promptHTML:`<div class="story">${q}</div>${o.promptHTML||''}`}))}
+const JP={
+  /* most / fewest / second most…, or the group with the same amount as a card */
+  banyak(){
+    const n=byLv([3,4,5]),max=byLv([5,8,10]),e=JP_OBJ[rnd(JP_OBJ.length)];
+    if(LV()>=1&&Math.random()<.3){
+      const ref=3+rnd(max-2),near=shuffle([-2,-1,1,2,3].map(d=>ref+d).filter(v=>v>=1&&v<=max)).slice(0,n-1),counts=shuffle([ref,...near]);
+      return jpAsk(L('Mana yang jumlahnya sama dengan kartu ini?','Which one has the same amount as this card?'),{pickClass:'jp',
+        promptHTML:`<div class="jpref">${jpScatter(ref,e)}</div>`,options:counts.map((c,i)=>({val:i,html:jpScatter(c,e)})),correct:counts.indexOf(ref),
+        rightText:()=>`${ref} ${e}`,hint:L('Hitung kartunya dulu, lalu cari kotak yang isinya sama.','Count the card first, then find the box with the same amount.')});
+    }
+    const counts=shuffle([...Array(max)].map((_,i)=>i+1)).slice(0,n),most=Math.random()<.5,r=rnd(byLv([1,2,3]));
+    const target=counts.slice().sort((a,b)=>most?b-a:a-b)[r];
+    jpAsk(L('Mana yang ','Which one has ')+(most?jpSup(r,'banyak','most'):jpSup(r,'sedikit','fewest'))+'?',{pickClass:'jp',
+      options:counts.map((c,i)=>({val:i,html:jpScatter(c,e)})),correct:counts.indexOf(target),rightText:()=>`${target} ${e}`,
+      hint:r?L('Hitung setiap kotak. Urutkan dalam hati, lalu cari urutan yang ditanya.','Count every box. Put them in order in your head, then find the one asked for.')
+        :L('Hitung setiap kotak, lalu bandingkan.','Count every box, then compare.')});
+  },
+  /* biggest / smallest / second biggest… circle */
+  ukuran(){
+    const n=byLv([3,4,5]),gap=byLv([16,10,6]),pool=[];for(let s=36;s<=100;s+=gap)pool.push(s);
+    const sz=shuffle(pool).slice(0,n),big=Math.random()<.5,r=rnd(byLv([1,2,3])),target=sz.slice().sort((a,b)=>big?b-a:a-b)[r];
+    jpAsk(L('Mana lingkaran yang ','Which circle is ')+(big?jpSup(r,'besar','biggest'):jpSup(r,'kecil','smallest'))+'?',{pickClass:'jp',
+      options:sz.map((s,i)=>({val:i,html:`<span class="jpcwrap"><span class="jpcirc" style="--s:${s}%"></span></span>`})),correct:sz.indexOf(target),
+      hint:L('Bandingkan dua-dua lingkaran. Yang paling besar dulu, lalu berikutnya.','Compare the circles two at a time. Find the biggest first, then the next.')});
+  },
+  /* shape code: ◎=1 △=2 ○=3 … tap the number for every shape in the row */
+  kode(){
+    const k=byLv([2,3,4]),len=byLv([5,6,8]);
+    const keys=LV()===2?shuffle(['dbl','cir',...shuffle(['tri','sq','dia','star']).slice(0,k-2)]):shuffle(['cir','tri','sq','star',...(LV()?['dbl']:[])]).slice(0,k);
+    let seq;do{seq=[...Array(len)].map(()=>rnd(k))}while(new Set(seq).size<k);
+    const owner=nextRound,msg=L('Lihat kodenya. Ketuk angka untuk setiap bentuk, dari kiri.','Look at the code. Tap the number for each shape, from the left.');
+    $('stage').innerHTML=`<div class="jpkode">
+      <button class="big go" id="hear">🔊 ${T('listen')}</button>
+      <div class="story">${msg}</div>
+      <div class="jpkey">${keys.map((s,i)=>`<span>${jpShape(s)}<b>${i+1}</b></span>`).join('')}</div>
+      <div class="jprow" style="--n:${len}">${seq.map(c=>`<span>${jpShape(keys[c])}<b></b></span>`).join('')}</div>
+      <div class="jppad">${keys.map((_,i)=>`<button data-v="${i}">${i+1}</button>`).join('')}</div>
+      <div class="word" id="w"></div></div>`;
+    $('footHint').textContent=L('Cari bentuknya di kotak kode, lalu ketuk angkanya.','Find the shape in the code box, then tap its number.');
+    const cells=[...document.querySelectorAll('.jprow span')];let i=0,miss=0;
+    const mark=()=>cells.forEach((c,j)=>c.classList.toggle('cur',j===i));mark();
+    $('hear').onclick=()=>say(msg);setTimeout(()=>{if(nextRound===owner)say(msg)},300);
+    document.querySelectorAll('.jppad button').forEach(b=>b.onclick=()=>{if(i>=len)return;
+      if(+b.dataset.v===seq[i]){cells[i].querySelector('b').textContent=seq[i]+1;cells[i].classList.add('done');sfx('tap');i++;mark();
+        if(i<len)return;
+        if(!miss){ok++;praise();celebrate();addStar();$('w').textContent=T('correct')}
+        else{bad++;$('w').textContent=L(`Selesai! Tadi ${miss}× salah. Yuk coba lagi.`,`Done! ${miss} slip${miss>1?'s':''}. Let’s try another.`);say(L('Selesai!','Done!'))}
+        drawScore();setTimeout(()=>{if(nextRound===owner)nextRound()},1700);
+      }else{miss++;sfx('wrong');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');cells[i].classList.add('oops');setTimeout(()=>cells[i]&&cells[i].classList.remove('oops'),450)}});
+  },
+  /* shadow: pick the picture that matches the black shape */
+  bayang(){
+    const A='cat dog bird fish cow horse lion monkey rabbit elephant'.split(' ').map(a=>`assets/animals/${a}.webp`);
+    const C=CAST.map(c=>charSrc(c,'senang')),P=['senang','berpikir','merayakan','sedih'];
+    const opts=LV()===0?shuffle(A).slice(0,3):LV()===1?shuffle([...shuffle(A).slice(0,2),...shuffle(C).slice(0,2)]):(c=>shuffle(P.map(p=>charSrc(c,p))))(CAST[rnd(CAST.length)]);
+    const ans=opts[rnd(opts.length)];
+    jpAsk(L('Ini bayangan siapa?','Whose shadow is this?'),{pickClass:'jp',promptHTML:`<span class="jpshbox"><img class="jpshadow" src="${ans}" alt=""></span>`,
+      options:opts.map(s=>({val:s,html:`<img class="jpimg" src="${s}" alt="">`})),correct:ans,
+      hint:LV()===2?L('Semua gambarnya mirip. Lihat posisi tangan dan kepalanya.','They all look alike. Look at the arms and the head.'):L('Lihat bentuk pinggirnya: telinga, ekor, kaki.','Look at the outline: ears, tail, legs.')});
+  },
+  /* overlapping shapes: which one is on top (or, at Advanced, at the bottom) */
+  atas(){
+    const k=byLv([2,3,4]),kinds=shuffle(['cir','tri','sq','star','dia']).slice(0,k),cols=shuffle(JPCOL),plain=LV()===2;
+    const a0=Math.random()*6.28,R=k===2?30:36,pos=kinds.map((_,i)=>[150+R*Math.cos(a0+i*6.283/k)-55,105+R*Math.sin(a0+i*6.283/k)*.8-55]);
+    const order=shuffle(kinds.map((_,i)=>i)),fill=i=>plain?'#fff':cols[i];
+    const svg=`<svg class="jpstack" viewBox="0 0 300 210" aria-hidden="true">${order.map(i=>`<g transform="translate(${pos[i][0].toFixed(1)} ${pos[i][1].toFixed(1)}) scale(1.1)" fill="${fill(i)}" stroke="#2c2458" stroke-width="4" stroke-linejoin="round">${JPSH[kinds[i]]}</g>`).join('')}</svg>`;
+    const low=k>=3&&LV()===2&&Math.random()<.4,ans=order[low?0:k-1];
+    jpAsk(low?L('Mana bentuk yang paling bawah?','Which shape is at the very bottom?'):L('Mana bentuk yang paling atas?','Which shape is on top?'),{pickClass:'jp',promptHTML:svg,
+      options:kinds.map((s,i)=>({val:i,html:jpShape(s,fill(i))})),correct:ans,rightText:()=>tx(JPSHN[kinds[ans]]),
+      hint:low?L('Yang paling bawah tertutup bentuk lain paling banyak.','The bottom one is covered the most.'):L('Bentuk yang paling atas tidak tertutup apa pun. Garisnya utuh.','The top shape isn’t covered by anything. Its lines are whole.')});
+  },
+  /* count the cubes, including the ones hidden under and behind */
+  kubus(){
+    const [W,D,H]=byLv([[3,2,1],[2,2,2],[3,3,3]]),[lo,hi]=byLv([[2,5],[3,7],[5,10]]);
+    let h,tot,g=0;
+    /* heights only go down towards the viewer, so every column's top stays visible and only supports are hidden */
+    do{h=[];tot=0;let tall=0;
+      for(let x=0;x<W;x++){h[x]=[];for(let y=0;y<D;y++){let v=x||y?rnd(H+1):1+rnd(H);if(x)v=Math.min(v,h[x-1][y]);if(y)v=Math.min(v,h[x][y-1]);h[x][y]=v;tot+=v;tall=Math.max(tall,v)}}
+      if(tot>=lo&&tot<=hi&&(H===1||tall>=2))break}while(++g<500);
+    const a=24,P=(X,Y,Z)=>[(X-Y)*a,(X+Y)*a/2-Z*a],pts=[],faces=[];
+    const poly=(c,f)=>{c.forEach(p=>pts.push(p));faces.push(`<path d="M${c.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="${f}"/>`)};
+    for(let x=0;x<W;x++)for(let y=0;y<D;y++)for(let z=0;z<h[x][y];z++){
+      poly([P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x,y+1,z+1)],'#fff');
+      poly([P(x,y+1,z+1),P(x+1,y+1,z+1),P(x+1,y+1,z),P(x,y+1,z)],'#d4d1e3');
+      poly([P(x+1,y,z+1),P(x+1,y+1,z+1),P(x+1,y+1,z),P(x+1,y,z)],'#a9a5c2')}
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),mx=Math.min(...xs)-6,my=Math.min(...ys)-6,vw=Math.max(...xs)-mx+6,vh=Math.max(...ys)-my+6;
+    const svg=`<svg class="jpcubes" viewBox="${mx.toFixed(1)} ${my.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" aria-hidden="true"><g stroke="#2c2458" stroke-width="1.6" stroke-linejoin="round">${faces.join('')}</g></svg>`;
+    jpAsk(H>1?L('Ada berapa kubus? Hitung juga yang tersembunyi.','How many cubes? Count the hidden ones too.'):L('Ada berapa kubus?','How many cubes?'),{pickClass:'jp jpnum',promptHTML:svg,
+      options:nearNums(tot,1,12,4).map(v=>({val:v,html:v})),correct:tot,rightText:()=>`${tot} 🧊`,
+      hint:H>1?L('Kubus yang di atas pasti berdiri di atas kubus lain. Hitung tumpukannya satu per satu.','A cube on top must stand on another cube. Count each stack one by one.'):L('Tunjuk dan hitung setiap kubus.','Point at each cube and count.')});
+  }
+};
+function runJepang(mode){
+  mode=mode||prefs.jepangMode||'banyak';if(!JP[mode])mode='banyak';prefs.jepangMode=mode;save();
+  renderShell({tabs:[{k:'banyak',label:'🍎 '+L('Banyak','Amount')},{k:'ukuran',label:'⭕ '+L('Ukuran','Size')},{k:'kode',label:'🔣 '+L('Kode','Code')},
+    {k:'bayang',label:'👤 '+L('Bayangan','Shadow')},{k:'atas',label:'📚 '+L('Paling atas','On top')},{k:'kubus',label:'🧊 '+L('Kubus','Cubes')}],active:mode,onPick:runJepang});
+  nextRound=()=>JP[mode]();nextRound();
+}
+
 /* ---------- Latihan Hari Ini: 15-minute daily plan + tips for parents ---------- */
 const PLAN=[['fokus',['Fokus dulu, saat masih segar','Focus first, while fresh']],['nalar',['Lalu Nalar. Tanya: “kenapa kamu pilih itu?”','Then Reasoning. Ask: “why did you pick that?”']],['tangkas',['Terakhir Tangkas, yang paling seru','Finish with Quick & Nimble, the most fun']]];
 const PLAN_S=300;
@@ -3172,6 +3316,7 @@ const ACTS={
   putri:{grp:'r',emoji:'👑',label:['Cerita Princess','Princess Stories'],sub:['Indonesia · English · 中文','Indonesia · English · 中文'],color:'#d65a9a',run:runPutri,art:PIC.sakura},
   korea:{grp:'b',emoji:'🇰🇷',label:['Bahasa Korea','Korean'],sub:['Hangul · Kata · Salam','Hangul · Words · Greetings'],color:'#e5486a',run:runKorea,art:'assets/char/sora_senang.webp'},
   tulis:{grp:'b',emoji:'✍️',label:['Tulis Mandarin','Write Chinese'],sub:['Huruf · Kata anak · 汉字','Characters · Kids’ words'],color:'#e03e3e',run:runTulis,art:'assets/char/sora_senang.webp'},
+  jepang:{grp:'m',emoji:'🎌',label:['Matematika Jepang','Japanese Math'],sub:['Bandingkan · Kode · Kubus','Compare · Code · Cubes'],color:'#e03e3e',run:runJepang,art:'assets/char/mochi_berpikir.webp'},
 };
 const SECTS=[['m',['🔢 Matematika','🔢 Math']],['r',['📚 Membaca & Cerita','📚 Reading & Stories']],['b',['🌏 Bahasa Dunia','🌏 World Languages']],['n',['🧠 Logika & Nalar','🧠 Logic & Reasoning']],['f',['🎯 Fokus & Ketangkasan','🎯 Focus & Quickness']],['t',['🤖 Coding & Robotik','🤖 Coding & Robotics']],['s',['💛 Sosial & Emosi','💛 Feelings']]];
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
@@ -3481,7 +3626,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v44</p>`;
+    <p class="ver">Learn With Jean · v45</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});

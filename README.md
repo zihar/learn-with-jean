@@ -35,6 +35,7 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 - 👑 **Cerita Princess**: 4 cerita pendek bergambar dengan satu pertanyaan, dalam bahasa Indonesia, Inggris, atau Mandarin.
 - 🇰🇷 **Bahasa Korea**: Hangul, kata, salam, dan latihan mendengar.
 - ✍️ **Tulis Mandarin**: tebalkan huruf Mandarin dengan mengikuti titik-titik sesuai urutan goresan, tab Huruf dan Kata Anak, 3 level berisi 12 item. Data goresan dari Make Me a Hanzi (Arphic Public License, lihat `assets/hanzi/ARPHICPL.TXT`).
+- 🎌 **Matematika Jepang** (Premium): soal bergaya lembar kerja matematika Jepang, dengan gambar sendiri. Banyak (paling banyak/sedikit, kedua, ketiga, atau sama dengan kartu), Ukuran (lingkaran paling besar/kecil, kedua…), Kode bentuk (◎=1, △=2…; ketuk angkanya), Bayangan (siluet → gambar), Paling atas (bentuk bertumpuk), Kubus (hitung termasuk yang tersembunyi). 3 level.
 
 Saat pertama dibuka, tutorial singkat memperkenalkan beranda; tombol **?** di atas memutarnya lagi.
 
@@ -55,7 +56,7 @@ Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 
 - 🐢 **Balapan Kura-kura**: di sebagian besar soal ada timer; Kura-kura berlari secepat jawaban sebelumnya. Kalau lebih cepat, muncul pujian dan bunyi; menang beruntun dihitung.
 - 👤 **Profil anak**: nama dan avatar (karakter atau hewan), disimpan hanya di perangkat ini, tanpa PIN. Level tetap terbuka lewat bintang.
 - 👨‍👩‍👧 **Gerbang orang tua**: sebelum membuat sertifikat untuk dibagikan, orang dewasa menjawab satu soal perkalian.
-- 👑 **Premium (berlangganan, belum aktif)**: `PAYWALL=false` di `index.html` membuat semua tetap terbuka. Kalau aktif, level di atas Beginner dan menu di `PREMIUM_ACTS` (Coding, Robotik, Korea, Tulis Mandarin, Cerita Princess) terkunci; anak melihat layar "panggil Ayah/Bunda", paket hanya muncul setelah gerbang orang tua. Coba tampilannya dengan `?paywall=1`; di localhost `?premium=1` / `?premium=0` memalsukan langganan. Pembayaran belum tersambung (`startCheckout`), harga di `PLANS` masih contoh.
+- 👑 **Premium (berlangganan, belum aktif)**: `PAYWALL=false` di `index.html` membuat semua tetap terbuka. Kalau aktif, level di atas Beginner dan menu di `PREMIUM_ACTS` (Coding, Robotik, Korea, Tulis Mandarin, Cerita Princess, Matematika Jepang) terkunci; anak melihat layar "panggil Ayah/Bunda", paket hanya muncul setelah gerbang orang tua. Coba tampilannya dengan `?paywall=1`; di localhost `?premium=1` / `?premium=0` memalsukan langganan. Pembayaran belum tersambung (`startCheckout`), harga di `PLANS` masih contoh.
 - 🏆 **Sertifikat**: gambar sertifikat (format postingan atau story; bahasa Indonesia, Inggris, atau Mandarin) berisi nama, avatar, total bintang, 3 aktivitas teratas, dan QR berisi link ajakan. Bisa dibagikan atau disimpan. Link ajakan saat ini hanya menampilkan sambutan; belum ada yang mencatat siapa mengajak siapa.
 
 ## Suara
