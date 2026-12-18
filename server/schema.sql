@@ -1,5 +1,6 @@
 -- Learn With Sora API schema. Applied on every start; every statement must stay idempotent.
--- Only grown-ups' data lives here: no child names, stars or progress (those stay on the device).
+-- Grown-ups' accounts and payments. A child's progress is stored only once a signed-in grown-up has it
+-- synced (table progress); without an account it stays on the device.
 
 create table if not exists parents (
   id            bigserial primary key,
@@ -33,3 +34,13 @@ create table if not exists orders (
   paid_at      timestamptz
 );
 create index if not exists orders_parent on orders(parent_id, created_at desc);
+
+-- One child's progress per account, synced from the app (index.html, syncProgress): profile (first name,
+-- avatar), stars, coins, stickers, unlocked levels, records, robot projects, the 60-day practice log and
+-- the streak. Devices merge on their side; rev makes a write that started from an older copy fail (409).
+create table if not exists progress (
+  parent_id  bigint primary key references parents(id) on delete cascade,
+  data       jsonb not null,
+  rev        integer not null,
+  updated_at timestamptz not null default now()
+);

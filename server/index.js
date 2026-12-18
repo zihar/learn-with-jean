@@ -18,6 +18,7 @@ const GOOGLE_CLIENT_ID = env.GOOGLE_CLIENT_ID || '';
 const TEST = env.NODE_ENV === 'test';
 const SESSION_DAYS = 180;
 const COOKIE = 'lwj_s';
+const PROGRESS_MAX = 256 * 1024; // a year of heavy daily play is well under this
 
 const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 4 });
 const provider = pickProvider(env.PAYMENT_PROVIDER, PUBLIC_URL);
@@ -32,14 +33,14 @@ function send(res, status, body, headers = {}) {
 }
 const fail = (status, error) => Object.assign(new Error(error), { status });
 
-async function readBody(req) {
+async function readBody(req, max = 16384) {
   let size = 0; const chunks = [];
-  for await (const c of req) { size += c.length; if (size > 16384) throw fail(413, 'too_large'); chunks.push(c); }
+  for await (const c of req) { size += c.length; if (size > max) throw fail(413, 'too_large'); chunks.push(c); }
   return Buffer.concat(chunks).toString('utf8');
 }
-async function readJson(req) {
+async function readJson(req, max) {
   if (!/^application\/json\b/.test(req.headers['content-type'] || '')) throw fail(415, 'json_required');
-  const body = await readBody(req);
+  const body = await readBody(req, max);
   try { return JSON.parse(body || '{}'); } catch { throw fail(400, 'bad_json'); }
 }
 
@@ -157,6 +158,36 @@ async function route(req, res) {
 
   if (path === '/api/me' && method === 'GET') {
     return send(res, 200, me(await requireParent(req)));
+  }
+
+  /* the child's progress: GET reads it, POST {rev, data} replaces it if rev is still the stored one
+     (0 = nothing stored yet), DELETE removes it */
+  if (path === '/api/progress') {
+    if (method === 'GET') {
+      const parent = await requireParent(req);
+      const { rows } = await pool.query('select data, rev from progress where parent_id = $1', [parent.id]);
+      return send(res, 200, rows[0] || { data: null, rev: 0 });
+    }
+    if (method === 'POST') {
+      checkOrigin(req);
+      const parent = await requireParent(req);
+      const { rev, data } = await readJson(req, PROGRESS_MAX);
+      if (!Number.isInteger(rev) || rev < 0) throw fail(400, 'bad_rev');
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw fail(400, 'bad_data');
+      const { rows } = rev === 0
+        ? await pool.query(`insert into progress (parent_id, data, rev) values ($1, $2, 1)
+            on conflict (parent_id) do nothing returning rev`, [parent.id, data])
+        : await pool.query(`update progress set data = $2, rev = rev + 1, updated_at = now()
+            where parent_id = $1 and rev = $3 returning rev`, [parent.id, data, rev]);
+      if (!rows[0]) throw fail(409, 'conflict');
+      return send(res, 200, { rev: rows[0].rev });
+    }
+    if (method === 'DELETE') {
+      checkOrigin(req);
+      const parent = await requireParent(req);
+      await pool.query('delete from progress where parent_id = $1', [parent.id]);
+      return send(res, 200, { ok: true });
+    }
   }
 
   if (path === '/api/checkout' && method === 'POST') {

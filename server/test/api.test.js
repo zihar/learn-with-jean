@@ -14,7 +14,7 @@ let child, key, pool;
 
 before(async () => {
   pool = new pg.Pool({ connectionString: DB });
-  await pool.query('drop table if exists orders, sessions, parents cascade');
+  await pool.query('drop table if exists progress, orders, sessions, parents cascade');
   const kp = await generateKeyPair('RS256');
   key = kp.privateKey;
   const jwk = { ...(await exportJWK(kp.publicKey)), kid: 't1', alg: 'RS256' };
@@ -151,4 +151,36 @@ test('unknown paths are 404 and oversized bodies are refused', async () => {
   assert.equal((await call('/api/nope')).status, 404);
   const big = await call('/api/auth/google', { method: 'POST', body: { credential: 'x'.repeat(20000) } });
   assert.equal(big.status, 413);
+});
+
+test('progress: signed out is 401; empty until saved; rev guards against stale writes', async () => {
+  assert.equal((await call('/api/progress')).status, 401);
+  assert.equal((await call('/api/progress', { method: 'POST', body: { rev: 0, data: {} } })).status, 401);
+  const { cookie } = await login('g-prog', 'prog@example.com');
+  assert.deepEqual(await (await call('/api/progress', { cookie })).json(), { data: null, rev: 0 });
+  const save = (rev, data, o = {}) => call('/api/progress', { method: 'POST', body: { rev, data }, cookie, ...o });
+  let r = await save(0, { stars: { tambah: 3 } });
+  assert.equal(r.status, 200); assert.deepEqual(await r.json(), { rev: 1 });
+  assert.equal((await save(0, { stars: { tambah: 9 } })).status, 409, 'a second first write conflicts');
+  r = await save(1, { stars: { tambah: 5 }, prof: { name: 'Jean', av: 'sora' } });
+  assert.deepEqual(await r.json(), { rev: 2 });
+  assert.equal((await save(1, { stars: { tambah: 1 } })).status, 409, 'stale rev conflicts');
+  assert.deepEqual(await (await call('/api/progress', { cookie })).json(),
+    { data: { stars: { tambah: 5 }, prof: { name: 'Jean', av: 'sora' } }, rev: 2 });
+  // checks: origin, shape, size (larger than the 16 KB default, below the limit, is fine)
+  assert.equal((await save(2, {}, { origin: 'https://evil.example' })).status, 403);
+  assert.equal((await save(2, [1, 2])).status, 400);
+  assert.equal((await save(-1, {})).status, 400);
+  assert.equal((await save(2, { pad: 'x'.repeat(300 * 1024) })).status, 413);
+  r = await save(2, { pad: 'x'.repeat(60 * 1024) });
+  assert.deepEqual(await r.json(), { rev: 3 });
+});
+
+test("progress: a parent sees only their own; DELETE removes it", async () => {
+  const a = await login('g-pa', 'pa@example.com'), b = await login('g-pb', 'pb@example.com');
+  await call('/api/progress', { method: 'POST', body: { rev: 0, data: { stars: { jam: 7 } } }, cookie: a.cookie });
+  assert.deepEqual(await (await call('/api/progress', { cookie: b.cookie })).json(), { data: null, rev: 0 });
+  assert.equal((await call('/api/progress', { method: 'DELETE', cookie: a.cookie, origin: 'https://evil.example' })).status, 403);
+  assert.equal((await call('/api/progress', { method: 'DELETE', cookie: a.cookie })).status, 200);
+  assert.deepEqual(await (await call('/api/progress', { cookie: a.cookie })).json(), { data: null, rev: 0 });
 });

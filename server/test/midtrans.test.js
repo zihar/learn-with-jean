@@ -19,7 +19,7 @@ const status = new Map(); // order id -> status API answer
 
 before(async () => {
   pool = new pg.Pool({ connectionString: DB });
-  await pool.query('drop table if exists orders, sessions, parents cascade');
+  await pool.query('drop table if exists progress, orders, sessions, parents cascade');
   fake = http.createServer(async (req, res) => {
     let b = ''; for await (const c of req) b += c;
     const authOk = req.headers.authorization === 'Basic ' + Buffer.from(KEY + ':').toString('base64');

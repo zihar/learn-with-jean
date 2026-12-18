@@ -770,7 +770,7 @@ let lang='en',ok=0,bad=0,nextRound=null,curAct=null,scoreRenderer=()=>{};
 let prefs={};
 try{prefs=JSON.parse(localStorage.getItem('lwj')||'{}')}catch(e){}
 if(prefs.lang)lang=prefs.lang;
-function save(){try{localStorage.setItem('lwj',JSON.stringify(prefs))}catch(e){}}
+function save(){try{localStorage.setItem('lwj',JSON.stringify(prefs))}catch(e){}try{syncSoon(SYNC_MS)}catch(e){/* not set up yet while the app starts */}}
 
 /* ---------- star progress (saved per activity) ---------- */
 if(!prefs.stars||typeof prefs.stars!=='object')prefs.stars={};
@@ -802,12 +802,13 @@ const lvLocked=(id,i)=>i>=1&&LV_PREMIUM.includes(id)&&!isPremium();
 /* ---------- parent account (server, server/ in this repo) ----------
    Only on learn.sekolain.com, where nginx serves /api. The grown-up signs in with Google; the server
    says until when Premium runs and that becomes prefs.sub {plan:'server',until}. Elsewhere (GitHub Pages,
-   localhost, file://) there is no account and checkout says "coming soon". No child data goes to the server. */
+   localhost, file://) there is no account and checkout says "coming soon". While a grown-up is signed in,
+   the child's progress is synced to the account too (syncProgress, below), unless they turned that off. */
 const API=location.hostname==='learn.sekolain.com'?'/api':null;
 let acct=null,apiCfg=null,gisP=null;
-async function api(path,body){
-  const r=await fetch(API+path,body===undefined?{credentials:'same-origin'}:
-    {method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+async function api(path,body,method){
+  const r=await fetch(API+path,body===undefined&&!method?{credentials:'same-origin'}:
+    {method:method||'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body===undefined?{}:body)});
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw Object.assign(new Error(j.error||'http_'+r.status),{status:r.status});
   return j;
@@ -817,6 +818,7 @@ function applyAcct(a){
   if(acct&&acct.premiumUntil)prefs.sub={plan:'server',until:acct.premiumUntil};
   else if(prefs.sub&&prefs.sub.plan==='server')delete prefs.sub;
   save();
+  if(acct)syncSoon(0);
 }
 /* offline keeps the last known Premium end; only a definite "signed out" clears it */
 async function syncAcct(){
@@ -837,6 +839,94 @@ async function googleButton(el,onDone,onErr){
     catch(e){onErr(L('Gagal masuk. Coba lagi, ya.','Sign-in failed. Please try again.'))}}});
   google.accounts.id.renderButton(el,{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:lang==='id'?'id':'en'});
 }
+/* ---------- progress sync ----------
+   SYNC says what travels with the account and how two copies merge; device settings (language, sound,
+   tabs, the level picked) stay on the device. The merge is three-way: prefs.syncBase holds the
+   copy this device and the server last agreed on, so counters add up what each side added since then
+   (stars, coins, the practice log), collections are united, records keep the best, and the profile keeps
+   whichever side changed it. With no base (first sign-in on this device, or storage wiped) the device's
+   progress is added to the account's. Signing in to a different account takes that account's progress. */
+const SYNC={prof:'lww',stars:'add',coins:'add',hist:'add',stickers:'union',unl:'union',robot:'union',cepatBest:'min',fokusBest:'min',streak:'streak'};
+const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const stable=x=>JSON.stringify(x,(k,v)=>isObj(v)?Object.keys(v).sort().reduce((o,j)=>(o[j]=v[j],o),{}):v);
+const keysOf=(...o)=>[...new Set(o.flatMap(x=>isObj(x)?Object.keys(x):[]))];
+const MERGE={
+  add(b,l,s){
+    if(Array.isArray(l)||Array.isArray(s))return Array.from({length:Math.max((l||[]).length,(s||[]).length)},(_,i)=>MERGE.add((b||[])[i],(l||[])[i],(s||[])[i]));
+    if(isObj(l)||isObj(s)){const o={};for(const k of keysOf(l,s))o[k]=MERGE.add((b||{})[k],(l||{})[k],(s||{})[k]);return o}
+    return Math.max(0,(+s||0)+(+l||0)-(+b||0));
+  },
+  union(b,l,s){
+    if(l===undefined)return s;if(s===undefined)return l;
+    if(Array.isArray(l)||Array.isArray(s)){const seen=new Set,out=[];for(const x of [...(s||[]),...(l||[])]){const k=stable(x);if(!seen.has(k)){seen.add(k);out.push(x)}}return out}
+    if(isObj(l)&&isObj(s)){const o={};for(const k of keysOf(l,s))o[k]=MERGE.union(null,l[k],s[k]);return o}
+    if(typeof l==='boolean'||typeof s==='boolean')return !!(l||s);
+    if(typeof l==='number'&&typeof s==='number')return Math.max(l,s);
+    return l;
+  },
+  min(b,l,s){
+    if(l===undefined)return s;if(s===undefined)return l;
+    if(isObj(l)&&isObj(s)){const o={};for(const k of keysOf(l,s))o[k]=MERGE.min(null,l[k],s[k]);return o}
+    return typeof l==='number'&&typeof s==='number'?Math.min(l,s):l;
+  },
+  lww(b,l,s){return s===undefined||stable(l)!==stable(b)?l:s},
+  streak(b,l,s){
+    if(!isObj(s))return l;if(!isObj(l))return s;
+    const w=l.last>s.last?l:s.last>l.last?s:(l.n>=s.n?l:s);
+    return {n:w.n,last:w.last,best:Math.max(l.best||0,s.best||0,w.n)};
+  },
+};
+/* a deep copy of the synced keys, with the practice log cut to the days the app keeps */
+function syncPick(src){
+  const o={};src=src||{};
+  for(const k of Object.keys(SYNC))if(src[k]!==undefined)o[k]=JSON.parse(JSON.stringify(src[k]));
+  if(isObj(o.hist)){const cut=dayKey(dayAgo(HIST_DAYS));for(const d of Object.keys(o.hist))if(d<cut)delete o.hist[d]}
+  return o;
+}
+/* empty progress, for a device that switches to another account's child */
+const syncFresh=()=>({stars:{},coins:0,stickers:[],unl:{},robot:{},hist:{},streak:{n:0,last:'',best:0},cepatBest:{},fokusBest:{}});
+function merge3(b,l,s){
+  const o={};
+  for(const [k,how] of Object.entries(SYNC)){const v=MERGE[how](b[k],l[k],s[k]);if(v!==undefined)o[k]=v}
+  return syncPick(o);
+}
+/* kept inside prefs so it is always saved and wiped together with the progress it describes */
+const getBase=()=>isObj(prefs.syncBase)?prefs.syncBase:null;
+/* a copy: sharing objects with prefs would make new stars look as if they were already synced */
+const setBase=(who,rev,data)=>{prefs.syncBase={acct:who,rev,data:syncPick(data)};syncHold=true;try{save()}finally{syncHold=false}};
+let syncT=null,syncDue=0,syncing=false,syncAgain=false,syncHold=false;
+const syncOn=()=>!!(API&&acct&&!prefs.syncOff);
+/* called after every save while signed in: at most one sync per SYNC_MS while playing */
+const SYNC_MS=45000;
+function syncSoon(ms){
+  if(!syncOn()||syncHold)return;
+  if(syncT&&syncDue<=Date.now()+ms)return;
+  clearTimeout(syncT);syncDue=Date.now()+ms;syncT=setTimeout(()=>{syncT=null;syncProgress()},ms);
+}
+async function syncProgress(){
+  if(!syncOn())return;
+  if(syncing){syncAgain=true;return}
+  syncing=true;clearTimeout(syncT);syncT=null;
+  try{
+    for(let tries=0;tries<3;tries++){
+      const who=acct.email,srv=await api('/progress');
+      if(!syncOn()||acct.email!==who)return;
+      const base=getBase(),sd=syncPick(srv.data);
+      const merged=base&&base.acct!==who&&srv.data?Object.assign(syncFresh(),sd):merge3(base&&base.acct===who?base.data:{},syncPick(prefs),sd);
+      syncHold=true;
+      try{Object.assign(prefs,merged);save()}finally{syncHold=false}
+      /* this device now holds everything the server had: that is the common ancestor from here on */
+      setBase(who,srv.rev,sd);
+      if(srv.data&&stable(merged)===stable(sd))break;
+      try{const r=await api('/progress',{rev:srv.rev,data:merged});setBase(who,r.rev,merged);break}
+      catch(e){if(e.status!==409)throw e}
+    }
+    if(!curAct&&$('screen').querySelector('.actcard')&&!document.querySelector('.pmodal'))renderHome();
+  }catch(e){if(e.status===401)applyAcct(null)}
+  finally{syncing=false;if(syncAgain){syncAgain=false;syncSoon(2000)}}
+}
+/* going to the background sends what is waiting; coming back picks up what other devices did meanwhile */
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(syncT)syncProgress()}else syncSoon(1000)});
 const fmtDate=t=>new Date(t).toLocaleDateString(lang==='id'?'id-ID':'en-GB',{day:'numeric',month:'long',year:'numeric'});
 /* prices are placeholders until they are decided; the server's PLANS (server/payments.js) set what is charged */
 const PLANS=[{k:'year',n:['Tahunan','Yearly'],p:'Rp 199.000',per:['/tahun','/year'],tag:['Paling hemat','Best value']},
@@ -3596,14 +3686,26 @@ function openAccount(){
     acct?`<p class="pwhy">${L('Masuk sebagai','Signed in as')} <b>${esc(acct.email)}</b></p>
       <p class="pwhy">${prem?`👑 Premium ${L('aktif sampai','active until')} <b>${fmtDate(acct.premiumUntil)}</b>`:L('Belum berlangganan Premium.','No Premium yet.')}</p>
       <button class="big go" id="pprem">👑 ${prem?L('Perpanjang Premium','Extend Premium'):L('Lihat Premium','See Premium')}</button>
+      ${prefs.syncOff?`<p class="pwhy">📱 ${L('Progres anak hanya disimpan di perangkat ini.','Your child’s progress is kept on this device only.')}</p>
+        <button class="big" id="psync">☁️ ${L('Simpan progres di akun','Save progress to the account')}</button>`:
+      `<p class="pwhy">☁️ ${L('Progres anak (nama panggilan, avatar, bintang, riwayat latihan) tersimpan di akun ini dan tersambung di semua perangkat yang masuk dengan akun yang sama.','Your child’s progress (first name, avatar, stars, practice history) is saved to this account and shared by every device signed in to it.')}</p>
+        <button class="big" id="pnosync">🗑️ ${L('Hapus progres dari server','Delete progress from the server')}</button>`}
       <button class="big" id="pout">${L('Keluar','Sign out')}</button>`:
-    `<p class="pwhy">${L('Masuk dengan Google supaya Premium bisa dipakai di semua perangkat. Data anak tetap di perangkat ini.','Sign in with Google so Premium works on all your devices. Your child’s data stays on this device.')}</p><div class="gbtn" id="gbtn"></div>`}
+    `<p class="pwhy">${L('Masuk dengan Google supaya Premium dan progres anak (nama panggilan, avatar, bintang, riwayat latihan) tersimpan di akun dan bisa dipakai di semua perangkat. Penyimpanan progres bisa dimatikan kapan saja di sini.','Sign in with Google so Premium and your child’s progress (first name, avatar, stars, practice history) are saved to the account and work on all your devices. You can turn progress saving off here at any time.')}</p><div class="gbtn" id="gbtn"></div>`}
     <p class="perr" role="alert"></p></div>`;
   document.body.appendChild(ov);
   const q=x=>ov.querySelector(x),err=t=>{q('.perr').textContent=t;sfx('wrong')};
   q('.px').onclick=()=>ov.remove();
   if(q('#gbtn'))googleButton(q('#gbtn'),openAccount,err);
   if(q('#pprem'))q('#pprem').onclick=()=>openPaywall(true);
+  if(q('#psync'))q('#psync').onclick=()=>{delete prefs.syncOff;delete prefs.syncBase;save();syncProgress().then(openAccount)};
+  /* two taps: the first one asks, the second deletes (no browser dialogs on the iPad) */
+  if(q('#pnosync'))q('#pnosync').onclick=async e=>{
+    const b=e.currentTarget;
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='⚠️ '+L('Ketuk lagi untuk menghapus. Progres di perangkat ini tetap ada.','Tap again to delete. Progress on this device stays.');return}
+    b.disabled=true;
+    try{await api('/progress',undefined,'DELETE');prefs.syncOff=true;delete prefs.syncBase;save();openAccount()}
+    catch(x){b.disabled=false;err(L('Gagal menghapus. Cek internet, lalu coba lagi.','Couldn’t delete. Check the internet and try again.'))}};
   if(q('#pout'))q('#pout').onclick=async()=>{
     try{await api('/auth/logout',{})}catch(e){}
     applyAcct(null);ov.remove();if(!curAct)renderHome()};
@@ -3711,7 +3813,7 @@ function openReport(days){
     ${fav.length?`<h3>❤️ ${L('Paling sering dimainkan','Played most')}</h3><ul class="rfav">${fav.map(([k,a])=>`<li>${actTitle(k)} <b>${fm(a[3])}</b></li>`).join('')}</ul>`:''}
     <h3>💡 ${L('Tips untuk Ayah & Bunda','Tips for grown-ups')}</h3>
     <ul class="rtips">${tips.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ul>
-    <p class="rnote">${L('Benar di percobaan pertama: soal yang langsung dijawab benar. Data hanya tersimpan di perangkat ini (60 hari terakhir).','Right first try: questions answered correctly on the first attempt. Data stays on this device only (last 60 days).')}</p>
+    <p class="rnote">${L('Benar di percobaan pertama: soal yang langsung dijawab benar.','Right first try: questions answered correctly on the first attempt.')} ${syncOn()?L('Riwayat 60 hari terakhir tersimpan di akun Ayah & Bunda, jadi laporan sama di semua perangkat.','The last 60 days are saved to the grown-up account, so the report matches on every device.'):L('Riwayat 60 hari terakhir hanya tersimpan di perangkat ini.','The last 60 days are kept on this device only.')}</p>
   </div>`;
   document.body.appendChild(ov);
   ov.querySelector('.px').onclick=()=>ov.remove();
@@ -3858,7 +3960,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Sora · v49</p>`;
+    <p class="ver">Learn With Sora · v50</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
