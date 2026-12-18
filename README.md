@@ -55,6 +55,7 @@ Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 
 - 🐢 **Balapan Kura-kura**: di sebagian besar soal ada timer; Kura-kura berlari secepat jawaban sebelumnya. Kalau lebih cepat, muncul pujian dan bunyi; menang beruntun dihitung.
 - 👤 **Profil anak**: nama dan avatar (karakter atau hewan), disimpan hanya di perangkat ini, tanpa PIN. Level tetap terbuka lewat bintang.
 - 👨‍👩‍👧 **Gerbang orang tua**: sebelum membuat sertifikat untuk dibagikan, orang dewasa menjawab satu soal perkalian.
+- 👑 **Premium (berlangganan, belum aktif)**: `PAYWALL=false` di `index.html` membuat semua tetap terbuka. Kalau aktif, level di atas Beginner dan menu di `PREMIUM_ACTS` (Coding, Robotik, Korea, Tulis Mandarin, Cerita Princess) terkunci; anak melihat layar "panggil Ayah/Bunda", paket hanya muncul setelah gerbang orang tua. Coba tampilannya dengan `?paywall=1`; di localhost `?premium=1` / `?premium=0` memalsukan langganan. Pembayaran belum tersambung (`startCheckout`), harga di `PLANS` masih contoh.
 - 🏆 **Sertifikat**: gambar sertifikat (format postingan atau story; bahasa Indonesia, Inggris, atau Mandarin) berisi nama, avatar, total bintang, 3 aktivitas teratas, dan QR berisi link ajakan. Bisa dibagikan atau disimpan. Link ajakan saat ini hanya menampilkan sambutan; belum ada yang mencatat siapa mengajak siapa.
 
 ## Suara
