@@ -92,6 +92,7 @@ Beberapa permainan angka bisa dijawab dengan suara (Web Speech API bawaan browse
 - Node 20 tanpa framework (`pg`, `jose`), service `learn-api` di `127.0.0.1:3600`, nginx meneruskan `/api/`. Database PostgreSQL `learn`; tabel dibuat otomatis dari `server/schema.sql`.
 - Orang tua masuk dengan **Google Sign-In**; server menyimpan email, nama, dan sampai kapan Premium aktif. **Data anak tidak dikirim ke server.**
 - Langganan dibayar **per periode** (bulan/tahun), tidak diperpanjang otomatis. Harga yang ditagih ada di `server/payments.js` (`PLANS`); `PLANS` di `index.html` hanya tampilan.
-- Payment gateway belum dipilih: `PAYMENT_PROVIDER=none` membuat checkout menjawab "segera hadir". Provider baru cukup ditambahkan di `server/payments.js`. `mock` hanya untuk tes, jangan dipakai di situs live.
-- Konfigurasi rahasia di server: `/etc/learn/env` (`DATABASE_URL`, `GOOGLE_CLIENT_ID`).
+- Pembayaran lewat **Midtrans Snap** (redirect ke halaman bayar Midtrans). Bulanan: QRIS, GoPay, ShopeePay; Tahunan: ditambah Virtual Account dan kartu. Notifikasi masuk ke `/api/pay/midtrans/webhook`; server hanya mengaktifkan Premium setelah tanda tangan cocok **dan** API status Midtrans menyatakan lunas dengan jumlah yang sama. Refund/chargeback hanya dicatat di log, diurus manual di dashboard Midtrans.
+- `PAYMENT_PROVIDER`: `none` (checkout menjawab "segera hadir"), `midtrans`, atau `mock` (khusus tes, jangan dipakai di situs live).
+- Konfigurasi rahasia di server: `/etc/learn/env` (`DATABASE_URL`, `GOOGLE_CLIENT_ID`, `PAYMENT_PROVIDER`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_PRODUCTION`).
 - Tes: `cd server && TEST_DATABASE_URL=postgresql://…/learn_test npm test` (database tes dikosongkan setiap kali).

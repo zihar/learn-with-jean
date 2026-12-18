@@ -3702,7 +3702,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Sora · v47</p>`;
+    <p class="ver">Learn With Sora · v48</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
@@ -3794,13 +3794,25 @@ const start=(location.hash||'').replace('#','');
 ACTS[start]?go(start):renderHome();
 if(!prefs.tut&&!ACTS[start])tutorial();
 /* Premium comes from the server when signed in; back from the payment page the URL carries ?paid=1 */
-if(API){const paid=QS.get('paid')==='1',was=isPremium();
+if(API){const paid=QS.get('paid')==='1',ts=QS.get('transaction_status'),was=isPremium(),before=prefs.sub&&prefs.sub.until||0;
   if(paid)history.replaceState(null,'',location.pathname+location.hash);
-  syncAcct().then(()=>{
+  /* the payment notice can reach the server a few seconds after Midtrans sends the parent back: ask again for ~30 s */
+  const extended=()=>acct&&acct.premiumUntil>Math.max(before,Date.now());
+  (async()=>{
+    await syncAcct();
+    for(let i=0;paid&&ts!=='pending'&&!extended()&&i<10;i++){await new Promise(r=>setTimeout(r,3000));await syncAcct()}
     if(was!==isPremium()&&!curAct)renderHome();
-    if(paid&&acct&&acct.premiumUntil>Date.now()){celebrate();sfx('win');
-      say(L('Terima kasih! Premium sudah aktif.','Thank you! Premium is on.'))}
-  })}
+    if(!paid)return;
+    if(extended()){celebrate();sfx('win');payNote('👑',L('Terima kasih! Premium sudah aktif sampai ','Thank you! Premium is on until ')+fmtDate(acct.premiumUntil)+'.')}
+    else payNote('⏳',ts==='pending'?L('Pembayaran belum selesai. Setelah dibayar, Premium aktif otomatis. Cek lagi di Profil → Akun Ayah & Bunda.','Payment isn’t finished yet. Once it’s paid, Premium turns on by itself. Check again in Profile → Grown-up account.')
+      :L('Pembayaran sedang diproses. Premium aktif otomatis dalam beberapa menit.','Your payment is being processed. Premium will turn on by itself in a few minutes.'));
+  })()}
+function payNote(icon,text){
+  document.querySelectorAll('.pmodal').forEach(e=>e.remove());
+  const ov=document.createElement('div');ov.className='pmodal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  ov.innerHTML=`<div class="pcard"><button class="px" aria-label="${L('Tutup','Close')}">✕</button><h2>${icon} Premium</h2><p class="pwhy">${esc(text)}</p><button class="big go">${L('Oke','OK')}</button></div>`;
+  document.body.appendChild(ov);ov.querySelector('.px').onclick=ov.querySelector('.go').onclick=()=>ov.remove();say(text);
+}
 }
 </script>
 </body>

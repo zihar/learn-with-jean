@@ -32,11 +32,15 @@ function send(res, status, body, headers = {}) {
 }
 const fail = (status, error) => Object.assign(new Error(error), { status });
 
-async function readJson(req) {
-  if (!/^application\/json\b/.test(req.headers['content-type'] || '')) throw fail(415, 'json_required');
+async function readBody(req) {
   let size = 0; const chunks = [];
   for await (const c of req) { size += c.length; if (size > 16384) throw fail(413, 'too_large'); chunks.push(c); }
-  try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { throw fail(400, 'bad_json'); }
+  return Buffer.concat(chunks).toString('utf8');
+}
+async function readJson(req) {
+  if (!/^application\/json\b/.test(req.headers['content-type'] || '')) throw fail(415, 'json_required');
+  const body = await readBody(req);
+  try { return JSON.parse(body || '{}'); } catch { throw fail(400, 'bad_json'); }
 }
 
 const sha256 = s => crypto.createHash('sha256').update(s).digest();
@@ -98,7 +102,12 @@ async function orderFor(req, id) {
   const { rows } = await pool.query('select * from orders where id = $1 and parent_id = $2', [id, p.id]);
   return rows[0] || null;
 }
-const payCtx = { send, markPaid, markFailed, orderFor };
+async function getOrder(id) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) return null;
+  const { rows } = await pool.query('select * from orders where id = $1', [id]);
+  return rows[0] || null;
+}
+const payCtx = { send, readBody, markPaid, markFailed, orderFor, getOrder };
 
 /* ---------- routes ---------- */
 async function route(req, res) {
