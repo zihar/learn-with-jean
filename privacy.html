@@ -215,7 +215,7 @@ a{color:var(--purple);font-weight:600}
     <p>PT Domu Dame Digital<br>Serpong Garden 2, Tangerang Regency, Banten, Indonesia<br>Email: <a href="mailto:halo@sekolain.com">halo@sekolain.com</a></p>
   </article>
 
-  <p class="foot"><a href="./">← Learn With Sora</a></p>
+  <p class="foot"><a href="./">← Learn With Sora</a> · <a href="terms.html" class="xl">Syarat &amp; Ketentuan / Terms</a></p>
 </main>
 <script>
 /* language: ?lang=, else the app's choice (localStorage lwj), else Indonesian */
@@ -225,7 +225,8 @@ a{color:var(--purple);font-weight:600}
   const set=k=>{k=k==='en'?'en':'id';document.documentElement.lang=k;
     document.getElementById('id').hidden=k!=='id';document.getElementById('en').hidden=k!=='en';
     document.title=k==='en'?'Privacy Policy · Learn With Sora':'Kebijakan Privasi · Learn With Sora';
-    document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===k))};
+    document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===k));
+    document.querySelectorAll('a.xl').forEach(a=>a.href=a.getAttribute('href').split('?')[0]+'?lang='+k)};
   document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>set(b.dataset.l));
   set(l);
 })();
