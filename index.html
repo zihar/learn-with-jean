@@ -1797,11 +1797,11 @@ function runSoal(mode){
   /* above 10, one picture per object is too many to draw: use a bar split in proportion */
   const seg=(n,cls,txt)=>`<span class="${cls}" style="flex:${n}">${txt}</span>`;
   nextRound=()=>{
-    const o=obj();let a,b,ans,story,bar;
+    const o=obj(),hero=kidNm()||'Sora';let a,b,ans,story,bar;
     if(mode==='add'){
       const sum=lo_+rnd(maxV-lo_+1);a=1+rnd(sum-1);b=sum-a;ans=sum;
-      story=lang==='id'?`Jean punya ${a} ${o}, lalu diberi ${b} ${o} lagi. Berapa semuanya?`
-                       :`Jean has ${a} ${o}, then gets ${b} more. How many in all?`;
+      story=lang==='id'?`${hero} punya ${a} ${o}, lalu diberi ${b} ${o} lagi. Berapa semuanya?`
+                       :`${hero} has ${a} ${o}, then gets ${b} more. How many in all?`;
       bar=`<div class="barmodel"><div class="bartitle">${lang==='id'?'semua = ?':'all = ?'}</div>`
         +(lv?`<div class="pbar">${seg(a,'a',a)}${seg(b,'b',b)}</div>`
             :`<div class="bmrow"><div class="cells">${cells(a,'a',o)}${cells(b,'b',o)}</div></div>`)
@@ -1809,17 +1809,17 @@ function runSoal(mode){
     }else if(mode==='cmp'){
       /* perbandingan: dua batang sejajar, selisihnya ditandai "?" */
       const names=lang==='id'?['Budi','Sari','Kakak','Adik']:['Ben','Sara','Sister','Brother'];
-      const other=names[rnd(names.length)];
+      const others=names.filter(x=>x.toLowerCase()!==hero.toLowerCase()),other=others[rnd(others.length)];
       a=lo_-1+rnd(maxV-lo_+2);do{b=1+rnd(maxV)}while(b===a);
-      const hi=Math.max(a,b),lo=Math.min(a,b),winner=a>b?'Jean':other;ans=hi-lo;
-      story=lang==='id'?`Jean punya ${a} ${o}. ${other} punya ${b} ${o}. Berapa lebih banyak punya ${winner}?`
-                       :`Jean has ${a} ${o}. ${other} has ${b} ${o}. How many more does ${winner} have?`;
+      const hi=Math.max(a,b),lo=Math.min(a,b),winner=a>b?hero:other;ans=hi-lo;
+      story=lang==='id'?`${hero} punya ${a} ${o}. ${other} punya ${b} ${o}. Berapa lebih banyak punya ${winner}?`
+                       :`${hero} has ${a} ${o}. ${other} has ${b} ${o}. How many more does ${winner} have?`;
       if(lv){
         const row=(n,cls)=>`<div class="pbar one">${seg(n,cls,n)}${n<hi?seg(hi-n,'q','?'):''}</div>`;
-        bar=`<div class="barmodel"><b>Jean</b>${row(a,'a')}<b>${esc(other)}</b>${row(b,'b')}</div>`;
+        bar=`<div class="barmodel"><b>${esc(hero)}</b>${row(a,'a')}<b>${esc(other)}</b>${row(b,'b')}</div>`;
       }else{
         const row=(n,cls)=>`<div class="crow">${Array.from({length:n},(_,i)=>`<span class="cell ${cls}${i>=lo?' extra':''}">${o}</span>`).join('')}</div>`;
-        bar=`<div class="cmp" style="--n:${hi}"><span class="who">Jean</span>${row(a,'a')}<span class="who">${esc(other)}</span>${row(b,'b')}`
+        bar=`<div class="cmp" style="--n:${hi}"><span class="who">${esc(hero)}</span>${row(a,'a')}<span class="who">${esc(other)}</span>${row(b,'b')}`
           +`<span></span><div class="crow"><span class="diffbr" style="grid-column:${lo+1} / span ${ans}">?</span></div></div>`;
       }
       a=hi;b=lo;
@@ -1838,8 +1838,8 @@ function runSoal(mode){
         +`<div class="bartitle">${lang==='id'?'semua = ?':'all = ?'}</div></div>`;
     }else{
       a=lo_+rnd(maxV-lo_+1);b=1+rnd(a-1);ans=a-b;
-      story=lang==='id'?`Jean punya ${a} ${o}, lalu ${b} diberikan. Berapa sisanya?`
-                       :`Jean has ${a} ${o}, then gives away ${b}. How many left?`;
+      story=lang==='id'?`${hero} punya ${a} ${o}, lalu ${b} diberikan. Berapa sisanya?`
+                       :`${hero} has ${a} ${o}, then gives away ${b}. How many left?`;
       bar=`<div class="barmodel"><div class="bartitle">${(lang==='id'?'semua = ':'all = ')+a}</div>`
         +(lv?`<div class="pbar">${seg(a-b,'a','?')}${seg(b,'gone',b)}</div>`
             :`<div class="bmrow"><div class="cells">${cells(a-b,'a',o)}${cells(b,'gone',o)}</div></div>`)
@@ -2396,7 +2396,7 @@ window.LWJ_phrases=function(lg){
     if(!ID)Object.values(VOCAB).forEach(l=>l.forEach(w=>A(w[0])));
     readWords().forEach(w=>{A(w.text);w.parts.forEach(A)});
     if(ID)'bcdgjklmnprst'.split('').forEach(c=>'aiueo'.split('').forEach(v=>A(c+v)));
-    CAST.forEach(c=>{const q=ID?`Bagaimana perasaan ${CNAME[c]}?`:`How does ${CNAME[c]} feel?`;A(q);A((ID?'Halo Jean! Aku ':'Hi Jean! I am ')+CNAME[c]);
+    CAST.forEach(c=>{const q=ID?`Bagaimana perasaan ${CNAME[c]}?`:`How does ${CNAME[c]} feel?`;A(q);A((ID?'Halo! Aku ':'Hi! I am ')+CNAME[c]);
       SCEN.forEach(sc=>A((ID?sc[1]:sc[2]).replace('{c}',CNAME[c])+' '+q))});
     Object.keys(FEEL).forEach(p=>{A(tx(FEELTIP[p]));A(tx(FEEL[p])+'. '+tx(FEELTIP[p]))});
     ALESSON.forEach(p=>{A(tx(p.r)+' '+tx(p.q));A(tx(p.w))});
@@ -3382,7 +3382,7 @@ const NALAR={
   },
   siapa(t){
     const R=[['lebih tinggi dari','paling tinggi','paling pendek','is taller than','the tallest','the shortest'],['lebih cepat dari','paling cepat','paling lambat','is faster than','the fastest','the slowest'],['lebih tua dari','paling tua','paling muda','is older than','the oldest','the youngest']];
-    const r=R[rnd(3)],n=t.by([2,3,4,5]),who=shuffle(['Sora','Kiko','Taro','Mochi','Jean']).slice(0,n);
+    const r=R[rnd(3)],n=t.by([2,3,4,5]),me=kidNm(),who=shuffle(['Sora','Kiko','Taro','Mochi',me&&!/^(sora|kiko|taro|mochi)$/i.test(me)?me:'Leo']).slice(0,n);
     const low=t.lv>=1&&Math.random()<.4,ans=who[low?n-1:0];
     let p=who.slice(1).map((x,i)=>L(`${who[i]} ${r[0]} ${x}.`,`${who[i]} ${r[3]} ${x}.`));
     if(t.lv>=2)p=shuffle(p);
@@ -3664,7 +3664,7 @@ function qtDone(){
   if(p&&p-t>=300){
     document.querySelectorAll('.qfast').forEach(x=>x.remove());
     const b=document.createElement('div');b.className='qfast';b.setAttribute('role','status');
-    b.innerHTML=`<img src="${charSrc(hostOf(curAct),'merayakan')}" alt=""><span><b>🏆 ${qtStreak.n>1?L(`${qtStreak.n}× menang beruntun!`,`${qtStreak.n} wins in a row!`):L(`${esc(kidName())} menang!`,`${esc(kidName())} wins!`)}</b><small>${L(`Kamu ${qtFmt(p-t)} detik lebih cepat dari Kura-kura. Hebat!`,`You beat Turtle by ${qtFmt(p-t)}s. Great job!`)}</small></span>`;
+    b.innerHTML=`<img src="${charSrc(hostOf(curAct),'merayakan')}" alt=""><span><b>🏆 ${qtStreak.n>1?L(`${qtStreak.n}× menang beruntun!`,`${qtStreak.n} wins in a row!`):(kidNm()?L(`${esc(kidNm())} menang!`,`${esc(kidNm())} wins!`):L('Kamu menang!','You win!'))}</b><small>${L(`Kamu ${qtFmt(p-t)} detik lebih cepat dari Kura-kura. Hebat!`,`You beat Turtle by ${qtFmt(p-t)}s. Great job!`)}</small></span>`;
     document.body.appendChild(b);setTimeout(()=>b.remove(),2600);
     setTimeout(chime,450);
   }
@@ -3677,7 +3677,11 @@ const avSrc=a=>CAST.includes(a)?charSrc(a,'senang'):`assets/animals/${AVS.includ
    Profiles from v38–v40 had a PIN and a logged-in flag; both are dropped. */
 if(prefs.prof&&typeof prefs.prof==='object'){delete prefs.prof.pin;delete prefs.prof.in}
 const loggedIn=()=>!!(prefs.prof&&prefs.prof.name);
-const kidName=()=>loggedIn()?prefs.prof.name:'Jean';
+/* the child's own name, or '' before a profile exists (the app no longer calls everyone "Jean") */
+const kidNm=()=>loggedIn()?prefs.prof.name:'';
+const kidName=()=>kidNm()||L('si kecil','your child');
+/* ", Rafi" or "" — for greetings that read fine with or without a name */
+const commaName=()=>kidNm()?', '+kidNm():'';
 /* grown-up check before anything that leaves the app (sharing the certificate) */
 function parentGate(then){
   document.querySelectorAll('.pmodal').forEach(e=>e.remove());
@@ -3792,7 +3796,7 @@ function openProfile(o){
     paint(`<h2>${addKid?L('Tambah anak','Add a child'):isNew?L('Buat karaktermu','Create your character'):L('Ubah karaktermu','Change your character')}</h2>
       <img class="pbig" id="pbig" src="${avSrc(av)}" alt="">
       <div class="pavs">${AVS.map(a=>`<button type="button" data-a="${a}" class="${a===av?'on':''}" aria-label="${a}"><img src="${avSrc(a)}" alt=""></button>`).join('')}</div>
-      <label>${L('Namamu','Your name')}<input id="pname" maxlength="20" autocomplete="off" placeholder="${L('contoh: Jean','e.g. Jean')}"></label>
+      <label>${L('Namamu','Your name')}<input id="pname" maxlength="20" autocomplete="off" placeholder="${L('contoh: Nadia','e.g. Nadia')}"></label>
       <button class="big go" id="psave">${isNew?'🎉 '+L('Simpan','Save'):'✔ '+L('Simpan','Save')}</button>
       ${!isNew&&many?`<button class="big" id="pdel">🗑️ ${L('Hapus profil','Delete profile')} ${esc(p.name||'')}</button>`:''}`);
     q('#pname').value=p.name||'';
@@ -3834,7 +3838,7 @@ const wireKids=(root,pick)=>root.querySelectorAll('[data-kid]').forEach(b=>b.onc
 function switchKid(id){
   if(id===prefs.kid||!prefs.kidOrder.includes(id))return;
   stashKid();loadKid(id);save();renderHome();
-  toast('bintang',L(`Halo, ${kidName()}!`,`Hi, ${kidName()}!`));
+  toast('bintang',L(`Halo${commaName()}!`,`Hi${commaName()}!`));
 }
 function deleteKid(id){
   if(prefs.kidOrder.length<2||!prefs.kidOrder.includes(id))return;
@@ -4054,7 +4058,7 @@ function renderHome(){
     <div class="hero">
       <div class="mascot" id="mascot" role="button" aria-label="${L('Ganti teman','Switch friend')}"><img src="${charSrc(buddy,'senang')}" alt="${CNAME[buddy]}"></div>
       <div class="meter">
-        <div class="hello">${L('Halo','Hi')} ${esc(kidName())}! ${L('Aku','I’m')} ${CNAME[buddy]} 👋</div>
+        <div class="hello">${L('Halo','Hi')}${kidNm()?' '+esc(kidNm()):''}! ${L('Aku','I’m')} ${CNAME[buddy]} 👋</div>
         <div class="mtop"><b>${STAR} ${total}</b><span class="msub">${L('bintang terkumpul','stars collected')}</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="goal">${goal}</div>
@@ -4063,11 +4067,11 @@ function renderHome(){
           ${streakHTML()}</div>
       </div>
     </div>
-    <p class="tag">${L('Mau belajar apa hari ini,','What shall we learn today,')} ${esc(kidName())}? 🎈</p>
+    <p class="tag">${L('Mau belajar apa hari ini','What shall we learn today')}${esc(commaName())}? 🎈</p>
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Sora · v52 · ${privacyLink()}</p>`;
+    <p class="ver">Learn With Sora · v53 · ${privacyLink()}</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
@@ -4077,7 +4081,7 @@ function renderHome(){
   $('profbtn').onclick=()=>{sfx('tap');openProfile()};
   $('mascot').onclick=()=>{
     prefs.buddy=CAST[(CAST.indexOf(buddy)+1)%CAST.length];save();renderHome();sfx('tap');hop($('mascot'));
-    say(L('Halo Jean! Aku ','Hi Jean! I am ')+CNAME[prefs.buddy]);
+    say(L(`Halo${kidNm()?' '+kidNm():''}! Aku `,`Hi${kidNm()?' '+kidNm():''}! I am `)+CNAME[prefs.buddy]);
   };
 }
 /* true only while the language switch re-renders the current activity, so it can keep its place */
@@ -4113,15 +4117,16 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx)AC()
 
 /* ---------- tutorial ---------- */
 const TUT=[
- {c:'sora',p:'senang',at:null,t:['🌸 Konnichiwa, Jean!','🌸 Konnichiwa, Jean!'],d:['Aku Sora. Senang sekali bertemu kamu. Yuk, aku temani keliling sebentar. Pelan-pelan saja ya~','I’m Sora. I’m so happy to meet you. Let me show you around. We’ll go nice and slow~']},
+ {c:'sora',p:'senang',at:null,t:['🌸 Konnichiwa{n}!','🌸 Konnichiwa{n}!'],d:['Aku Sora. Senang sekali bertemu kamu. Yuk, aku temani keliling sebentar. Pelan-pelan saja ya~','I’m Sora. I’m so happy to meet you. Let me show you around. We’ll go nice and slow~']},
  {c:'kiko',p:'senang',at:'#mascot',t:['🐾 Pilih sahabatmu','🐾 Pick your friend'],d:['Wan wan! Ketuk di sini untuk ganti teman. Ada aku Kiko, Mochi, Sora, dan Taro. Siapa yang menemanimu hari ini?','Wan wan! Tap here to change your friend. There’s me Kiko, Mochi, Sora and Taro. Who will keep you company today?']},
  {c:'mochi',p:'senang',at:'.meter',t:['⭐ Kira kira!','⭐ Kira kira!'],d:['Kira kira itu artinya berkelap-kelip. Setiap kamu belajar, bintangmu berkumpul di sini sampai jadi medali. Fuwaa, cantik ya~','Kira kira means sparkly. Every time you learn, your stars gather here until they become a medal. Fuwaa, so pretty~']},
  {c:'taro',p:'senang',at:'.home',t:['🎒 Waku waku!','🎒 Waku waku!'],d:['Ini tempat bermainnya! Ada angka, huruf, cerita, sampai algoritma. Ketuk yang bikin kamu penasaran. Tidak ada pilihan yang salah kok.','This is where we play! Numbers, letters, stories, even algorithms. Tap whichever makes you curious. There’s no wrong choice.']},
  {c:'sora',p:'senang',at:'#sound',t:['🎐 Suara lembut','🎐 Gentle sounds'],d:['Kalau mau tenang, ketuk ini untuk mematikan efek suara. Kalau mau ramai lagi, ketuk sekali lagi ya.','If you’d like some quiet, tap this to turn the sound effects off. Tap again when you want them back.']},
  {c:'kiko',p:'senang',at:'#lang',t:['🌏 Dua bahasa','🌏 Two languages'],d:['Aku bisa bahasa Indonesia dan English lho. Pilih yang paling nyaman buat kamu.','I can speak English and Bahasa Indonesia. Pick the one that feels comfy for you.']},
  {c:'mochi',p:'sedih',at:null,t:['🍡 Daijoubu','🍡 Daijoubu'],d:['Kalau jawabanmu belum tepat, daijoubu... tidak apa-apa. Aku juga sering keliru. Tarik napas, lalu kita coba lagi sama-sama.','If your answer isn’t right yet, daijoubu... it’s okay. I get things wrong too. Take a breath, and we’ll try again together.']},
- {c:'taro',p:'merayakan',at:null,t:['🎏 Ganbatte ne!','🎏 Ganbatte ne!'],d:['Sudah siap! Kalau lupa caranya, ketuk tombol ? di atas, nanti kami datang lagi. Semangat ya, Jean~','You’re ready! If you forget anything, tap the ? up top and we’ll come back. You can do it, Jean~']}
+ {c:'taro',p:'merayakan',at:null,t:['🎏 Ganbatte ne!','🎏 Ganbatte ne!'],d:['Sudah siap! Kalau lupa caranya, ketuk tombol ? di atas, nanti kami datang lagi. Semangat ya{n}~','You’re ready! If you forget anything, tap the ? up top and we’ll come back. You can do it{n}~']}
 ];
+const tutTx=v=>tx(v).replace('{n}',commaName());
 function tutorial(){
   if(document.querySelector('.tut'))return;
   if(curAct)go('home');
@@ -4139,7 +4144,7 @@ function tutorial(){
     card.style.top=Math.max(8,Math.min(bot+24,H-h-12))+'px';
   };
   const show=()=>{const s=TUT[i],im=q('img');im.onload=place;im.src=charSrc(s.c,s.p);
-    q('h3').textContent=tx(s.t);q('p').textContent=tx(s.d);
+    q('h3').textContent=tutTx(s.t);q('p').textContent=tutTx(s.d);
     q('.pv').style.visibility=i?'visible':'hidden';
     q('.sk').textContent=L('Nanti saja','Maybe later');q('.sk').hidden=i===TUT.length-1;
     q('.nx').textContent=i===TUT.length-1?L('Ayo main! 🌸','Let’s play! 🌸'):L('Lanjut ▶','Next ▶');
@@ -4149,7 +4154,7 @@ function tutorial(){
   q('.pv').onclick=()=>{hush();i--;show()};
   q('.nx').onclick=()=>{hush();sfx('tap');if(i===TUT.length-1){end();celebrate()}else{i++;show()}};
   q('.sk').onclick=end;
-  q('.hr').onclick=()=>say(tx(TUT[i].d));
+  q('.hr').onclick=()=>say(tutTx(TUT[i].d));
   addEventListener('resize',place);
   setTimeout(()=>addEventListener('hashchange',end),100);
   show();
