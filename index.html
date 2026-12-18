@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Learn With Jean</title>
+<title>Learn With Sora</title>
 <meta name="description" content="Aplikasi belajar sambil bermain untuk anak TK sampai SD: angka, huruf, berhitung, bentuk & warna, penjumlahan, pasangan 10, latihan cepat, soal cerita, dan game memory. Layar sentuh, suara, dan menggambar. Versi mandiri untuk dihost sendiri.">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Learn With Jean">
+<meta name="apple-mobile-web-app-title" content="Learn With Sora">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffd23f">
@@ -709,7 +709,7 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 <main>
 <header>
   <button class="chip" id="back" hidden aria-label="Beranda">◀</button>
-  <h1 id="title">Learn With Jean</h1>
+  <h1 id="title">Learn With Sora</h1>
   <button class="chip" id="help" aria-label="Tutorial">?</button>
   <button class="chip" id="sound" aria-label="Nyalakan atau matikan efek suara">🔊</button>
   <select id="lang" aria-label="Language / Bahasa">
@@ -3478,7 +3478,7 @@ function openPaywall(parent){
   const ov=document.createElement('div');ov.className='pmodal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
   let plan=PLANS[0].k;
   const prem=PREMIUM_ACTS.map(k=>`${ACTS[k].emoji} ${tx(ACTS[k].label)}`).join(', ');
-  ov.innerHTML=`<div class="pcard"><button class="px" aria-label="${L('Tutup','Close')}">✕</button><h2>👑 Learn With Jean Premium</h2>
+  ov.innerHTML=`<div class="pcard"><button class="px" aria-label="${L('Tutup','Close')}">✕</button><h2>👑 Learn With Sora Premium</h2>
     <ul class="pfeat">
       <li>🌿 ${L('Semua level: Intermediate, Advanced, dan Expert','Every level: Intermediate, Advanced and Expert')}</li>
       <li>🔓 ${L('Menu premium','Premium menus')}: ${prem}</li>
@@ -3601,7 +3601,7 @@ async function drawCert(story,name,lg){
   x.translate(0,oy);
   rr(40,40,1000,1270,60);x.fillStyle='#fffdf6';x.fill();x.lineWidth=12;x.strokeStyle='#f5b931';x.stroke();
   rr(70,70,940,1210,42);x.lineWidth=4;x.setLineDash([16,14]);x.strokeStyle='#f3cf78';x.stroke();x.setLineDash([]);
-  txt('🌸  Learn With Jean  🌸',160,38,'#b05a86',700);
+  txt('🌸  Learn With Sora  🌸',160,38,'#b05a86',700);
   txt(T('SERTIFIKAT','CERTIFICATE','奖 状'),260,100,'#2c2458');
   txt(T('P R E S T A S I','O F   A C H I E V E M E N T','学 习 成 就 证 书'),320,38,'#7a4fd6',700);
   x.beginPath();x.arc(W/2,530,170,0,7);x.fillStyle='#fff0b8';x.fill();x.lineWidth=10;x.strokeStyle='#f5b931';x.stroke();
@@ -3665,7 +3665,7 @@ function openCert(ok){
   ov.querySelectorAll('#certsize button').forEach(b=>b.onclick=()=>{story=+b.dataset.s;ov.querySelectorAll('#certsize button').forEach(y=>y.classList.toggle('on',y===b));make()});
   q('#csave').onclick=()=>{dl();q('.cmsg').textContent=L('Gambar diunduh.','Image downloaded.')};
   q('#cshare').onclick=async()=>{
-    const d={files:[file],text:{id:'Yuk belajar bareng di Learn With Jean: ',en:'Come learn with us on Learn With Jean: ',zh:'来 Learn With Jean 一起学习吧：'}[lg]+refLink()};
+    const d={files:[file],text:{id:'Yuk belajar bareng di Learn With Sora: ',en:'Come learn with us on Learn With Sora: ',zh:'来 Learn With Sora 一起学习吧：'}[lg]+refLink()};
     if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d);return}catch(e){if(e.name==='AbortError')return}}
     dl();q('.cmsg').textContent=L('Browser ini belum bisa membagikan langsung. Gambarnya sudah diunduh, tinggal unggah ke WhatsApp, IG, atau Facebook.','This browser can’t share directly. The image was downloaded, so you can upload it to WhatsApp, IG or Facebook.');
   };
@@ -3676,7 +3676,7 @@ function openCert(ok){
 let homeCat='';
 function renderHome(){
   stopMic();nextRound=null;curAct=null;
-  $('back').hidden=true;$('title').innerHTML='Learn With Jean<span class="dot">!</span>';
+  $('back').hidden=true;$('title').innerHTML='Learn With Sora<span class="dot">!</span>';
   const total=Object.keys(ACTS).reduce((s,k)=>s+starsOf(k),0),buddy=buddyOf();
   const tiers=[0,20,50,100],ico=['','🥉','🥈','🥇'];
   let ti=0;while(ti<tiers.length-1&&total>=tiers[ti+1])ti++;
@@ -3702,7 +3702,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Jean · v46</p>`;
+    <p class="ver">Learn With Sora · v47</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});

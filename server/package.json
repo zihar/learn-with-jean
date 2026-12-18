@@ -2,7 +2,7 @@
   "name": "learn-with-jean-api",
   "private": true,
   "version": "1.0.0",
-  "description": "Parent accounts (Google Sign-In) and subscriptions for Learn With Jean",
+  "description": "Parent accounts (Google Sign-In) and subscriptions for Learn With Sora",
   "type": "module",
   "main": "index.js",
   "engines": { "node": ">=20" },

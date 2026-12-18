@@ -1,4 +1,4 @@
-/* Learn With Jean API: parent accounts (Google Sign-In) and paid periods of Premium.
+/* Learn With Sora API: parent accounts (Google Sign-In) and paid periods of Premium.
    Served behind nginx at https://learn.sekolain.com/api/ (same origin as the app, so the session
    cookie is first-party). Plain node:http on purpose: the box is short of memory.
 

@@ -1,4 +1,4 @@
--- Learn With Jean API schema. Applied on every start; every statement must stay idempotent.
+-- Learn With Sora API schema. Applied on every start; every statement must stay idempotent.
 -- Only grown-ups' data lives here: no child names, stars or progress (those stay on the device).
 
 create table if not exists parents (

@@ -1,4 +1,4 @@
-# Learn With Jean
+# Learn With Sora
 
 Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar sentuh (iPad & tablet). Beranda berisi 30 permainan dalam tujuh kategori (Matematika, Membaca & Cerita, Bahasa Dunia, Logika & Nalar, Fokus & Ketangkasan, Coding & Robotik, Sosial & Emosi) yang bisa disaring dengan tombol kategori, plus kartu **Latihan Hari Ini**; semua berbagi mesin yang sama (suara, animasi, skor, mode terang/gelap, dan pengenalan suara bila didukung).
 
