@@ -697,6 +697,18 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .rtips li{position:relative;padding:8px 10px 8px 12px;border-left:4px solid #7a4fd6;background:#faf8ff;border-radius:0 12px 12px 0;line-height:1.4}
 .plink{font-size:13px;font-weight:700;color:#7a4fd6;text-decoration:none}
 .ver .plink{font-weight:600}
+.pkids{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
+.pkid{display:grid;justify-items:center;gap:2px;width:96px;padding:8px 4px;border:3px solid #e2dbf7;border-radius:18px;background:#fff;color:#2c2458;font:inherit;cursor:pointer}
+.pkid>img{width:52px;height:52px;object-fit:contain;border-radius:50%;background:#f4f1ff}
+.pkid small img{width:15px;height:15px;vertical-align:-2px}
+.pkid i{width:52px;height:52px;display:grid;place-items:center;font-style:normal;font-size:26px;border-radius:50%;background:#f4f1ff}
+.pkid b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkid small{font-size:12px;opacity:.7}
+.pkid.add{border-style:dashed}
+.pkid.add b{white-space:normal;line-height:1.15}
+.pkid.on{border-color:#7a4fd6;background:#f3eeff}
+.pkids.pick .pkid{width:130px}
+.pkids.pick .pkid>img{width:84px;height:84px}
 .pfeat{margin:0;padding:0;list-style:none;display:grid;gap:6px;width:100%;font-size:14px;line-height:1.35;text-align:left}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .plans button{position:relative;display:grid;gap:2px;min-height:86px;place-content:center;border:3px solid #e2dbf7;border-radius:18px;background:#fff;color:#2c2458;font:inherit;cursor:pointer;padding:14px 6px 8px}
@@ -847,7 +859,8 @@ async function googleButton(el,onDone,onErr){
    copy this device and the server last agreed on, so counters add up what each side added since then
    (stars, coins, the practice log), collections are united, records keep the best, and the profile keeps
    whichever side changed it. With no base (first sign-in on this device, or storage wiped) the device's
-   progress is added to the account's. Signing in to a different account takes that account's progress. */
+   progress is added to the account's. Signing in to a different account takes that account's progress.
+   Since v52 this runs per child (mergeKids, below). */
 const SYNC={prof:'lww',stars:'add',coins:'add',hist:'add',stickers:'union',unl:'union',robot:'union',cepatBest:'min',fokusBest:'min',streak:'streak'};
 const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const stable=x=>JSON.stringify(x,(k,v)=>isObj(v)?Object.keys(v).sort().reduce((o,j)=>(o[j]=v[j],o),{}):v);
@@ -893,9 +906,56 @@ function merge3(b,l,s){
   return syncPick(o);
 }
 /* kept inside prefs so it is always saved and wiped together with the progress it describes */
+/* ---------- children (up to KIDS_MAX per device/account) ----------
+   The active child's progress lives in the usual prefs keys (prefs.stars, prefs.hist, ...), so every
+   activity keeps working unchanged. The other children wait in prefs.kids[id]; switching swaps them.
+   prefs.kid = active id, prefs.kidOrder = every id in order, prefs.kidRemoved = ids deleted (kept so a
+   sync from another device cannot bring a deleted child back). The child from before v52 is 'main' on
+   every device, so its progress from two devices merges instead of becoming two children. */
+const KIDS_MAX=4;
+const CHILD_ONLY=['daily','qt','lv3','fokusLv','kodeLv']; /* per child, but not synced */
+const childKeys=()=>[...Object.keys(SYNC),...CHILD_ONLY];
+const kidFresh=()=>Object.assign(syncFresh(),{qt:{},lv3:{}});
+if(!prefs.kid||!Array.isArray(prefs.kidOrder)){prefs.kid=prefs.kid||'main';prefs.kidOrder=[prefs.kid]}
+if(!prefs.kidOrder.includes(prefs.kid))prefs.kidOrder.unshift(prefs.kid);
+if(!isObj(prefs.kids))prefs.kids={};
+if(!isObj(prefs.kidRemoved))prefs.kidRemoved={};
+function stashKid(){const o={};for(const k of childKeys())if(prefs[k]!==undefined)o[k]=JSON.parse(JSON.stringify(prefs[k]));prefs.kids[prefs.kid]=o}
+function loadKid(id){
+  const o=prefs.kids[id]||{},f=kidFresh();
+  for(const k of childKeys()){if(o[k]!==undefined)prefs[k]=o[k];else if(f[k]!==undefined)prefs[k]=f[k];else delete prefs[k]}
+  delete prefs.kids[id];prefs.kid=id;
+}
+/* one child's data for lists: the active one from prefs, the others from prefs.kids */
+const kidData=id=>id===prefs.kid?prefs:(prefs.kids[id]||{});
+const kidStars=id=>Object.values(kidData(id).stars||{}).reduce((a,b)=>a+(+b||0),0);
+const newKidId=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>'abcdefghjkmnpqrstuvwxyz23456789'[v%31]).join('');
+/* sync shape: {kids:{id:synced keys}, order:[ids], removed:{id:true}}. v50 stored one child's keys flat. */
+const toKids=x=>isObj(x)&&isObj(x.kids)?x:{kids:isObj(x)&&Object.keys(x).length?{main:x}:{},order:isObj(x)&&Object.keys(x).length?['main']:[],removed:{}};
+function kidsPick(x){
+  x=toKids(x);const kids={};
+  for(const [id,d] of Object.entries(x.kids||{}))if(!(x.removed||{})[id])kids[id]=syncPick(d);
+  return {kids,order:(x.order||[]).filter(id=>kids[id]),removed:Object.assign({},x.removed)};
+}
+const kidsLocal=()=>kidsPick({kids:Object.fromEntries(prefs.kidOrder.map(id=>[id,kidData(id)])),order:prefs.kidOrder,removed:prefs.kidRemoved});
+function mergeKids(b,l,s){
+  const removed=Object.assign({},l.removed,s.removed);
+  const ids=[...new Set([...l.order,...Object.keys(l.kids),...s.order,...Object.keys(s.kids)])].filter(id=>!removed[id]&&(l.kids[id]||s.kids[id]));
+  const kids={};for(const id of ids)kids[id]=merge3((b.kids||{})[id]||{},l.kids[id]||{},s.kids[id]||{});
+  return {kids,order:ids,removed};
+}
+/* puts merged sync data back into prefs: active child into the top-level keys, the others into prefs.kids */
+function applyKids(m){
+  const f=syncFresh(),put=(dst,d)=>{for(const k of Object.keys(SYNC)){if(d[k]!==undefined)dst[k]=d[k];else if(f[k]!==undefined)dst[k]=f[k];else delete dst[k]}};
+  prefs.kidRemoved=m.removed;
+  for(const id of Object.keys(prefs.kids))if(!m.kids[id])delete prefs.kids[id];
+  if(!m.kids[prefs.kid]&&m.order.length)loadKid(m.order[0]); /* the active child was deleted on another device */
+  for(const [id,d] of Object.entries(m.kids))put(id===prefs.kid?prefs:(prefs.kids[id]||(prefs.kids[id]={})),d);
+  prefs.kidOrder=m.order.length?m.order.slice():[prefs.kid];
+}
 const getBase=()=>isObj(prefs.syncBase)?prefs.syncBase:null;
 /* a copy: sharing objects with prefs would make new stars look as if they were already synced */
-const setBase=(who,rev,data)=>{prefs.syncBase={acct:who,rev,data:syncPick(data)};syncHold=true;try{save()}finally{syncHold=false}};
+const setBase=(who,rev,data)=>{prefs.syncBase={acct:who,rev,data:kidsPick(data)};syncHold=true;try{save()}finally{syncHold=false}};
 let syncT=null,syncDue=0,syncing=false,syncAgain=false,syncHold=false;
 const syncOn=()=>!!(API&&acct&&!prefs.syncOff);
 /* called after every save while signed in: at most one sync per SYNC_MS while playing */
@@ -913,10 +973,11 @@ async function syncProgress(){
     for(let tries=0;tries<3;tries++){
       const who=acct.email,srv=await api('/progress');
       if(!syncOn()||acct.email!==who)return;
-      const base=getBase(),sd=syncPick(srv.data);
-      const merged=base&&base.acct!==who&&srv.data?Object.assign(syncFresh(),sd):merge3(base&&base.acct===who?base.data:{},syncPick(prefs),sd);
+      const base=getBase(),sd=kidsPick(srv.data);
+      /* signing in to another account's children replaces this device's; otherwise merge, child by child */
+      const merged=base&&base.acct!==who&&sd.order.length?sd:mergeKids(base&&base.acct===who?kidsPick(base.data):kidsPick(null),kidsLocal(),sd);
       syncHold=true;
-      try{Object.assign(prefs,merged);save()}finally{syncHold=false}
+      try{applyKids(merged);save()}finally{syncHold=false}
       /* this device now holds everything the server had: that is the common ancestor from here on */
       setBase(who,srv.rev,sd);
       if(srv.data&&stable(merged)===stable(sd))break;
@@ -3724,18 +3785,26 @@ function openProfile(o){
   const err=t=>{ov.querySelector('.perr').textContent=t;sfx('wrong')};
   const q=s=>ov.querySelector(s);
   const done=()=>{save();close();sfx('win');celebrate();if(o.then)o.then();else if(!curAct)renderHome()};
-  function edit(isNew){
-    const p=prefs.prof||{};let av=AVS.includes(p.av)?p.av:'sora';
-    paint(`<h2>${isNew?L('Buat karaktermu','Create your character'):L('Ubah karaktermu','Change your character')}</h2>
+  /* addKid: a new child's profile, made only when it is saved (closing leaves everything as it was) */
+  function edit(isNew,addKid){
+    const p=addKid?{}:prefs.prof||{};let av=AVS.includes(p.av)?p.av:'sora';
+    const many=prefs.kidOrder.length>1;
+    paint(`<h2>${addKid?L('Tambah anak','Add a child'):isNew?L('Buat karaktermu','Create your character'):L('Ubah karaktermu','Change your character')}</h2>
       <img class="pbig" id="pbig" src="${avSrc(av)}" alt="">
       <div class="pavs">${AVS.map(a=>`<button type="button" data-a="${a}" class="${a===av?'on':''}" aria-label="${a}"><img src="${avSrc(a)}" alt=""></button>`).join('')}</div>
       <label>${L('Namamu','Your name')}<input id="pname" maxlength="20" autocomplete="off" placeholder="${L('contoh: Jean','e.g. Jean')}"></label>
-      <button class="big go" id="psave">${isNew?'🎉 '+L('Simpan','Save'):'✔ '+L('Simpan','Save')}</button>`);
+      <button class="big go" id="psave">${isNew?'🎉 '+L('Simpan','Save'):'✔ '+L('Simpan','Save')}</button>
+      ${!isNew&&many?`<button class="big" id="pdel">🗑️ ${L('Hapus profil','Delete profile')} ${esc(p.name||'')}</button>`:''}`);
     q('#pname').value=p.name||'';
+    /* two taps, then the grown-up question: a child's stars and history go for good, on every device */
+    if(q('#pdel'))q('#pdel').onclick=e=>{const b=e.currentTarget;
+      if(!b.dataset.sure){b.dataset.sure=1;b.textContent='⚠️ '+L(`Ketuk lagi: semua bintang dan riwayat ${p.name} terhapus, juga di perangkat lain.`,`Tap again: all of ${p.name}’s stars and history are deleted, on other devices too.`);return}
+      parentGate(()=>{deleteKid(prefs.kid);renderHome();toast('bintang',L('Profil dihapus.','Profile deleted.'))})};
     ov.querySelectorAll('.pavs button').forEach(b=>b.onclick=()=>{av=b.dataset.a;sfx('tap');q('#pbig').src=avSrc(av);ov.querySelectorAll('.pavs button').forEach(x=>x.classList.toggle('on',x===b))});
     q('#psave').onclick=()=>{const name=q('#pname').value.trim();
       if(!name)return err(L('Isi namamu dulu ya.','Type your name first.'));
-      prefs.prof=Object.assign(prefs.prof||{},{name,av});
+      if(addKid){stashKid();const id=newKidId();prefs.kidOrder.push(id);loadKid(id);prefs.prof={name,av}}
+      else prefs.prof=Object.assign(prefs.prof||{},{name,av});
       done()};
   }
   function me(){
@@ -3743,14 +3812,47 @@ function openProfile(o){
     paint(`<h2>${L('Profilku','My profile')}</h2>
       <img class="pbig" src="${avSrc(p.av)}" alt=""><b class="pnm">${esc(p.name)}</b>
       <div class="pstats"><span>${STAR} ${total}</span><span><img src="${uiSrc('koin')}" alt="">${prefs.coins}</span></div>
+      ${kidsRow()}
       <button class="big go" id="pedit">✏️ ${L('Ubah karakter & nama','Change character & name')}</button>
       <button class="big" id="prep">📊 ${L('Laporan untuk Ayah & Bunda','Report for grown-ups')}</button>
       <button class="big" id="pacct">👨‍👩‍👧 ${L('Akun Ayah & Bunda','Grown-up account')}</button>`);
     q('#pedit').onclick=()=>edit(false);
+    wireKids(ov,id=>{close();switchKid(id)});
+    if(q('#padd'))q('#padd').onclick=()=>parentGate(()=>openProfile({add:true}));
     q('#prep').onclick=()=>parentGate(()=>openReport());
     q('#pacct').onclick=()=>parentGate(openAccount);
   }
-  if(!loggedIn())edit(true);else me();
+  if(o.add)edit(true,true);else if(!loggedIn())edit(true);else me();
+}
+/* the other children, as buttons to switch to, plus "add a child" while there is room */
+function kidsRow(){
+  const others=prefs.kidOrder.filter(id=>id!==prefs.kid&&kidData(id).prof);
+  return `<div class="pkids">${others.map(id=>{const k=kidData(id).prof;return `<button class="pkid" data-kid="${id}"><img src="${avSrc(k.av)}" alt=""><b>${esc(k.name)}</b><small>${STAR} ${kidStars(id)}</small></button>`}).join('')}
+    ${prefs.kidOrder.length<KIDS_MAX?`<button class="pkid add" id="padd"><i>➕</i><b>${L('Tambah anak','Add a child')}</b><small>${L('maks.','max')} ${KIDS_MAX}</small></button>`:''}</div>`;
+}
+const wireKids=(root,pick)=>root.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>{sfx('tap');pick(b.dataset.kid)});
+function switchKid(id){
+  if(id===prefs.kid||!prefs.kidOrder.includes(id))return;
+  stashKid();loadKid(id);save();renderHome();
+  toast('bintang',L(`Halo, ${kidName()}!`,`Hi, ${kidName()}!`));
+}
+function deleteKid(id){
+  if(prefs.kidOrder.length<2||!prefs.kidOrder.includes(id))return;
+  prefs.kidOrder=prefs.kidOrder.filter(x=>x!==id);prefs.kidRemoved[id]=true;
+  if(id===prefs.kid)loadKid(prefs.kidOrder[0]);else delete prefs.kids[id];
+  save();syncSoon(0);
+}
+/* "who is playing?" when the app opens on a device with more than one child */
+function openKids(){
+  document.querySelectorAll('.pmodal').forEach(e=>e.remove());
+  const ov=document.createElement('div');ov.className='pmodal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  const ids=prefs.kidOrder.filter(id=>kidData(id).prof);
+  ov.innerHTML=`<div class="pcard"><button class="px" aria-label="${L('Tutup','Close')}">✕</button><h2>${L('Siapa yang main?','Who’s playing?')}</h2>
+    <div class="pkids pick">${ids.map(id=>{const k=kidData(id).prof;return `<button class="pkid${id===prefs.kid?' on':''}" data-kid="${id}"><img src="${avSrc(k.av)}" alt=""><b>${esc(k.name)}</b><small>${STAR} ${kidStars(id)}</small></button>`}).join('')}</div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('.px').onclick=()=>ov.remove();
+  wireKids(ov,id=>{ov.remove();id===prefs.kid?renderHome():switchKid(id)});
+  say(L('Siapa yang main hari ini?','Who’s playing today?'));
 }
 
 /* ---------- report for grown-ups (behind parentGate), from prefs.hist on this device ----------
@@ -3946,7 +4048,7 @@ function renderHome(){
   const pct=top?100:Math.round((total-prev)/(nx-prev)*100);
   const goal=top?L('🏆 Juara! Semua medali terkumpul','🏆 Champion! Every medal collected'):L(`${nx-total} bintang lagi menuju ${ico[ti+1]}`,`${nx-total} more stars to ${ico[ti+1]}`);
   $('screen').innerHTML=`
-    <button class="profbtn" id="profbtn">${loggedIn()?`<img src="${avSrc(prefs.prof.av)}" alt=""><span><b>${esc(kidName())}</b><small>${L('Profilku','My profile')}</small></span>`:`<i>👤</i><span><b>${L('Buat karaktermu','Create your character')}</b><small>${L('Pilih avatar & nama','Pick an avatar & name')}</small></span>`}</button>
+    <button class="profbtn" id="profbtn">${loggedIn()?`<img src="${avSrc(prefs.prof.av)}" alt=""><span><b>${esc(kidName())}</b><small>${prefs.kidOrder.length>1?L('Profilku · ganti anak','My profile · switch child'):L('Profilku','My profile')}</small></span>`:`<i>👤</i><span><b>${L('Buat karaktermu','Create your character')}</b><small>${L('Pilih avatar & nama','Pick an avatar & name')}</small></span>`}</button>
     <button class="certbtn" id="certbtn"><i>🏆</i><span><b>${L('Sertifikat pencapaian','Achievement certificate')}</b><small>${L('Bagikan ke WhatsApp, IG, Facebook','Share to WhatsApp, IG, Facebook')}</small></span></button>
     ${isPremium()?'':`<button class="certbtn prembtn" id="prembtn"><i>👑</i><span><b>${L('Buka semua dengan Premium','Unlock everything with Premium')}</b><small>${L('Untuk Ayah & Bunda','For grown-ups')}</small></span></button>`}
     <div class="hero">
@@ -3965,7 +4067,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Sora · v51 · ${privacyLink()}</p>`;
+    <p class="ver">Learn With Sora · v52 · ${privacyLink()}</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
@@ -4056,6 +4158,7 @@ $('help').onclick=tutorial;
 const start=(location.hash||'').replace('#','');
 ACTS[start]?go(start):renderHome();
 if(!prefs.tut&&!ACTS[start])tutorial();
+else if(!ACTS[start]&&prefs.kidOrder.filter(id=>kidData(id).prof).length>1)openKids();
 /* Premium comes from the server when signed in; back from the payment page the URL carries ?paid=1 */
 if(API){const paid=QS.get('paid')==='1',ts=QS.get('transaction_status'),was=isPremium(),before=prefs.sub&&prefs.sub.until||0;
   if(paid)history.replaceState(null,'',location.pathname+location.hash);
