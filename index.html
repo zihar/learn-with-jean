@@ -558,6 +558,22 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 @keyframes fkrise{to{top:-30%}}
 .fkbal.pop{opacity:0;scale:1.5;transition:opacity .22s,scale .22s}
 .fkbal.nope{opacity:.3}
+.dotwrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%}
+.dotwrap figure{flex:1 1 240px;max-width:min(400px,calc(100vh - 240px));min-width:200px;margin:0;display:grid;gap:4px;justify-items:center}
+.dotwrap figcaption{font-weight:800;color:#2c2458;font-size:17px}
+.dotwrap svg{width:100%;aspect-ratio:1;background:#fff;border:3px solid #e2dbf7;border-radius:20px;display:block}
+.dotwrap .dme{touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;border-color:#c9bcf5}
+.dd{fill:#2c2458;transition:r .12s}
+.dd.sel{fill:#ffb703;stroke:#fff;stroke-width:5}
+.dl{stroke-width:12;stroke-linecap:round}
+.dl.ex{stroke:#14a3b8}
+.dl.me{stroke:#7a4fd6}
+.dl.me.bad{stroke:#ff5d73;stroke-dasharray:22 16}
+.dl.me.good{stroke:#1fb589}
+.dl.rub{stroke:#ffb703;stroke-width:8;stroke-dasharray:10 12;pointer-events:none}
+.dotbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.dotbtns .big{min-width:0;padding-left:18px;padding-right:18px}
+.dotbtns .big:disabled{opacity:.45}
 .fkdot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px}
 .fktarget{font-size:clamp(72px,24vw,110px);line-height:1.1}
 .fkbin{min-height:64px;min-width:0;padding:8px 4px;border:3px solid #e2dbf7;border-radius:18px;background:#fff;color:#2c2458;font:inherit;font-weight:800;font-size:clamp(13px,3.8vw,17px);display:grid;gap:2px;place-items:center;align-content:center;cursor:pointer;touch-action:manipulation;transition:background .15s,border-color .15s}
@@ -3185,8 +3201,9 @@ function runFokus(mode){
   const HINT={tangkap:L('Ketuk bintang ⭐ saja. Kalau yang muncul bukan bintang, tahan jarimu!','Tap only the star ⭐. If it is not a star, hold your finger back!'),
     beda:L('Ada satu gambar yang beda sendiri. Cari pelan-pelan!','One picture is different. Look carefully!'),
     urut:L('Ketuk angka berurutan, mulai dari 1.','Tap the numbers in order, starting from 1.'),
-    ikuti:L('Lihat bintangnya sembunyi di gelas mana, lalu ikuti gelasnya dengan mata.','See which cup hides the star, then follow that cup with your eyes.')};
-  renderShell({tabs:[{k:'tangkap',label:'⭐ '+L('Tangkap','Catch')},{k:'beda',label:'🔍 '+L('Beda','Odd one')},{k:'urut',label:'🔢 '+L('Urut','Order')},{k:'ikuti',label:'🥤 '+L('Ikuti','Follow')}],
+    ikuti:L('Lihat bintangnya sembunyi di gelas mana, lalu ikuti gelasnya dengan mata.','See which cup hides the star, then follow that cup with your eyes.'),
+    garis:L('Lihat contohnya, lalu sambungkan titik yang sama di papanmu: ketuk dua titik, atau geser dari titik ke titik. Pelan-pelan saja, lalu tekan Cek.','Look at the example, then join the same dots on your board: tap two dots, or slide from dot to dot. Take your time, then press Check.')};
+  renderShell({tabs:[{k:'tangkap',label:'⭐ '+L('Tangkap','Catch')},{k:'beda',label:'🔍 '+L('Beda','Odd one')},{k:'urut',label:'🔢 '+L('Urut','Order')},{k:'ikuti',label:'🥤 '+L('Ikuti','Follow')},{k:'garis',label:'✏️ '+L('Tiru Garis','Copy Lines')}],
     active:mode,onPick:runFokus,settings:levels('flv',FLV,lv,2),hint:HINT[mode]});
   wireLevels('flv',FLV,2,v=>{prefs.fokusLv=v;save();runFokus(mode)});
   let gen=0;
@@ -3267,6 +3284,81 @@ function runFokus(mode){
       cups.forEach(x=>x.disabled=true);cups[star].classList.add('peek');
       if(i===star){win();$('fkw').textContent='🎉 '+L('Matamu jeli!','Sharp eyes!')}else{miss();$('fkw').textContent=L('Belum pas, tadi di situ. Coba lagi ya!','Not quite, it was there. Try again!')}
       c.later(G.ikuti,2400)});
+  };
+  /* copy the lines: an example dot grid with lines, the child joins the same dots on an empty grid.
+     Every line is stored as unit steps between neighbouring dots, so one long line and its pieces match. */
+  G.garis=()=>{
+    const n=by([3,4,5,6]),want=by([3,5,7,10]),strokes=by([1,1,2,2]),S=100,P=50,W=(n-1)*S+2*P,guide=lv<2;
+    const ORTH=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],KNIGHT=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+    const KINDS=by([[[ORTH,1]],[[ORTH,2],[DIAG,1]],[[ORTH,2],[DIAG,1]],[[ORTH,2],[DIAG,1.2],[KNIGHT,.5]]]);
+    const gcd=(a,b)=>b?gcd(b,a%b):a,id=(x,y)=>y*n+x,xy=i=>[i%n,Math.floor(i/n)];
+    const steps=(a,b)=>{const [ax,ay]=xy(a),[bx,by2]=xy(b),dx=bx-ax,dy=by2-ay,g=gcd(Math.abs(dx),Math.abs(dy)),out=[];
+      for(let k=0;k<g;k++){const p=id(ax+dx/g*k,ay+dy/g*k),q=id(ax+dx/g*(k+1),ay+dy/g*(k+1));out.push(p<q?p+'-'+q:q+'-'+p)}return out};
+    const make=()=>{
+      for(let tries=0;tries<40;tries++){
+        const set=new Set();
+        for(let s=0;s<strokes;s++){
+          let cur=id(rnd(n),rnd(n)),last=null;const goal=Math.round(want*(s+1)/strokes);
+          for(let guard=0;set.size<goal&&guard<40;guard++){
+            const [cx,cy]=xy(cur),fits=([dx,dy])=>{const x=cx+dx,y=cy+dy;return x>=0&&y>=0&&x<n&&y<n&&!steps(cur,id(x,y)).some(k=>set.has(k))};
+            let d=last&&fits(last)&&Math.random()<.35?last:null;
+            if(!d){const ok=KINDS.map(([a,w])=>[a.filter(fits),w]).filter(([a])=>a.length);if(!ok.length)break;
+              let r=Math.random()*ok.reduce((t,[,w])=>t+w,0),pick=ok[0][0];for(const [a,w] of ok){if((r-=w)<0){pick=a;break}}d=pick[rnd(pick.length)]}
+            const nx=id(cx+d[0],cy+d[1]);steps(cur,nx).forEach(k=>set.add(k));cur=nx;last=d;
+          }
+        }
+        if(set.size>=want)return set;
+      }
+      return null};
+    const goal=make();if(!goal)return G.garis();
+    const c=paint(`<div class="dotwrap">
+        <figure><figcaption>👀 ${L('Contoh','Example')}</figcaption><svg id="dex" viewBox="0 0 ${W} ${W}" role="img" aria-label="${L('Contoh garis','Example lines')}"></svg></figure>
+        <figure><figcaption>✏️ ${L('Gambarmu','Your turn')}</figcaption><svg id="dme" class="dme" viewBox="0 0 ${W} ${W}" role="img" aria-label="${L('Papan titik untuk menggambar','Dot board to draw on')}"></svg></figure>
+      </div>
+      <div class="dotbtns"><button class="big" id="dundo" disabled>↶ ${L('Batal','Undo')}</button><button class="big" id="dclr" disabled>🧹 ${L('Hapus semua','Clear')}</button><button class="big go" id="dcheck" disabled>✔ ${L('Cek','Check')}</button></div>
+      <div class="word" id="fkw" aria-live="polite"></div>`);
+    const ex=$('dex'),me=$('dme');
+    let mine=new Set(),hist=[],sel=null,drag=null,marks=null,tried=false,done=false;
+    const at=i=>{const [x,y]=xy(i);return [P+x*S,P+y*S]};
+    const lines=(set,cls)=>[...set].map(k=>{const [a,b]=k.split('-').map(Number),[x1,y1]=at(a),[x2,y2]=at(b);
+      return `<line class="${typeof cls==='function'?cls(k):cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}).join('');
+    const dots=hi=>Array.from({length:n*n},(_,i)=>{const [x,y]=at(i);return `<circle class="dd${i===hi?' sel':''}" cx="${x}" cy="${y}" r="${i===hi?17:10}"/>`}).join('');
+    const draw=()=>{
+      ex.innerHTML=`<g>${lines(goal,'dl ex')}</g>${dots(guide?sel:null)}`;
+      me.innerHTML=`<g>${lines(mine,k=>'dl me'+(done?' good':marks&&marks.has(k)?' bad':''))}</g><line id="drub" class="dl rub" visibility="hidden"/>${dots(sel)}`;
+      $('dundo').disabled=done||!hist.length;$('dclr').disabled=done||!mine.size;$('dcheck').disabled=done||!mine.size;
+    };
+    const hit=e=>{const m=me.getScreenCTM();if(!m)return null;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+      const x=Math.round((p.x-P)/S),y=Math.round((p.y-P)/S);if(x<0||y<0||x>=n||y>=n)return null;
+      return Math.hypot(p.x-(P+x*S),p.y-(P+y*S))<S*.45?id(x,y):null};
+    const join=(a,b)=>{const ks=steps(a,b);hist.push(new Set(mine));
+      if(ks.every(k=>mine.has(k)))ks.forEach(k=>mine.delete(k));else ks.forEach(k=>mine.add(k));
+      marks=null;$('fkw').textContent='';sfx('tap')};
+    me.onpointerdown=e=>{if(done)return;e.preventDefault();const d=hit(e);
+      if(d===null){sel=null;draw();return}
+      if(sel!==null&&sel!==d){join(sel,d);sel=null;draw();return}
+      try{me.setPointerCapture(e.pointerId)}catch(_){}
+      drag={from:d,was:sel===d};sel=d;draw()};
+    me.onpointermove=e=>{if(!drag)return;const m=me.getScreenCTM(),r=$('drub');if(!m||!r)return;
+      const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()),[x,y]=at(drag.from);
+      r.setAttribute('x1',x);r.setAttribute('y1',y);r.setAttribute('x2',p.x);r.setAttribute('y2',p.y);r.setAttribute('visibility','visible')};
+    me.onpointerup=me.onpointercancel=e=>{if(!drag)return;const d=e.type==='pointerup'?hit(e):null,f=drag;drag=null;
+      if(d!==null&&d!==f.from){join(f.from,d);sel=null}else if(d===f.from&&f.was)sel=null;
+      draw()};
+    $('dundo').onclick=()=>{if(!hist.length)return;mine=hist.pop();marks=null;sel=null;$('fkw').textContent='';draw()};
+    $('dclr').onclick=()=>{if(!mine.size)return;hist.push(mine);mine=new Set();marks=null;sel=null;$('fkw').textContent='';draw()};
+    $('dcheck').onclick=()=>{
+      const extra=[...mine].filter(k=>!goal.has(k)),missing=[...goal].filter(k=>!mine.has(k)).length;sel=null;
+      if(!extra.length&&!missing){done=true;draw();
+        if(!tried)win();else{sfx('tap');praise()}
+        $('fkw').textContent='🎉 '+L('Sama persis! Kamu teliti dan sabar.','Exactly the same! Careful and patient.');
+        c.later(G.garis,2600);return}
+      marks=new Set(extra);draw();
+      if(!tried){tried=true;miss()}else sfx('wrong');
+      const msg=[extra.length?L(`${extra.length} garis merah belum sama dengan contoh.`,`${extra.length} red line${extra.length>1?'s are':' is'} not in the example.`):'',
+        missing?L(`Masih kurang ${missing} garis.`,`${missing} line${missing>1?'s':''} still missing.`):''].filter(Boolean).join(' ');
+      $('fkw').textContent=msg+' '+L('Lihat contohnya pelan-pelan ya.','Look at the example slowly.');say(msg)};
+    draw();
   };
   nextRound=G[mode];nextRound();
 }
@@ -3570,7 +3662,7 @@ const ACTS={
   cepat:{grp:'m',emoji:'⏱️',label:['Latihan Cepat','Speed Drill'],sub:['10 soal · kejar rekor','10 sums · beat your best'],color:'#14a3b8',run:runCepat},
   soal:{grp:'m',emoji:'🧩',label:['Soal Cerita','Word Problems'],sub:['Model batang','Bar model'],color:'#ef7d3a',run:runSoal},
   memory:{grp:'f',emoji:'🧠',label:['Memory','Memory'],sub:['Cocokkan pasangan','Match the pairs'],color:'#e0518a',run:runMemory},
-  fokus:{grp:'f',emoji:'🎯',label:['Latih Fokus','Focus Games'],sub:['4 permainan · sampai Expert','4 games · up to Expert'],color:'#14a3b8',run:runFokus,art:'assets/char/leo_berpikir.webp'},
+  fokus:{grp:'f',emoji:'🎯',label:['Latih Fokus','Focus Games'],sub:['5 permainan · sampai Expert','5 games · up to Expert'],color:'#14a3b8',run:runFokus,art:'assets/char/leo_berpikir.webp'},
   tangkas:{grp:'f',emoji:'⚡',label:['Tangkas & Cepat','Quick & Nimble'],sub:['Reaksi · Balon · Kilat','Reaction · Balloons · Flash'],color:'#ff8a3d',run:runTangkas,art:'assets/char/leo_merayakan.webp'},
   algo:{grp:'n',emoji:'🤖',label:['Algoritma','Algorithms'],sub:['Susun langkah · Cari salah','Plan steps · Find the bug'],color:'#4b63d8',run:runAlgo,art:'assets/char/kiko_berpikir.webp'},
   nilai:{grp:'m',emoji:'🧱',label:['Puluhan & Satuan','Tens & Ones'],sub:['Balok 10 · Susun · Urai','Blocks · Build · Split'],color:'#2f6fed',run:runNilai,art:'assets/char/kiko_merayakan.webp'},
@@ -3594,7 +3686,7 @@ const ACTS={
 const SECTS=[['m',['🔢 Matematika','🔢 Math']],['r',['📚 Membaca & Cerita','📚 Reading & Stories']],['b',['🌏 Bahasa Dunia','🌏 World Languages']],['n',['🧠 Logika & Nalar','🧠 Logic & Reasoning']],['f',['🎯 Fokus & Ketangkasan','🎯 Focus & Quickness']],['t',['🤖 Coding & Robotik','🤖 Coding & Robotics']],['s',['💛 Sosial & Emosi','💛 Feelings']]];
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
 /* ---------- question timer: counts up per question, praises + chimes when faster than the previous one ---------- */
-const QT_SKIP=/^(harian|robot|tangkas|cepat|memory|lafal)\||^(angka|huruf)\|(card|draw)\||^kata\|card\||^korea\|(hangul|kata|salam)\||^algo\|read\||^fokus\|(tangkap|ikuti)\|/;
+const QT_SKIP=/^(harian|robot|tangkas|cepat|memory|lafal)\||^(angka|huruf)\|(card|draw)\||^kata\|card\||^korea\|(hangul|kata|salam)\||^algo\|read\||^fokus\|(tangkap|ikuti|garis)\|/;
 if(!prefs.qt||typeof prefs.qt!=='object')prefs.qt={};
 let qt={key:null,run:false,t0:0,bad0:0};
 const qtKey=()=>curAct+'|'+(document.querySelector('#modes button.on')?.dataset.k||'')+'|'+(document.querySelector('.lvls button.on')?.dataset.i||0);
@@ -4074,7 +4166,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Sora · v54 · ${privacyLink()} · ${termsLink()}</p>`;
+    <p class="ver">Learn With Sora · v55 · ${privacyLink()} · ${termsLink()}</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
