@@ -809,13 +809,65 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .cmsg:empty{display:none}
 .oq .n{font-size:13px;font-weight:600;opacity:.55}
 .picks.otak button{font-size:clamp(20px,4.6vw,28px);line-height:1.25}
+/* ---- activity screen: one question fills the screen ---- */
+.onhome #score,.onhome #modebtn,.panel[hidden],#racebtn[hidden]{display:none!important}
+body:not(.onhome) main{max-width:1100px;display:flex;flex-direction:column;gap:10px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+body:not(.onhome) header{flex:none;flex-wrap:nowrap;position:relative;z-index:16}
+body:not(.onhome) #screen{flex:1 0 auto;display:flex;flex-direction:column;gap:10px}
+body:not(.onhome) .stage{flex:1 0 auto;min-height:0;align-content:center;padding:18px 22px;gap:16px}
+body:not(.onhome):not(.panelopen) :is(#help,#sound,#lang),.panelopen :is(#title,#score){display:none}
+.panelopen header{justify-content:flex-end}.panelopen #back{margin-right:auto}
+#score{flex:none;flex-wrap:nowrap}
+.modebtn{flex:none;max-width:46vw;min-height:48px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;box-shadow:0 4px 0 #d9c9ff;font-size:15px;font-weight:700}
+.modebtn img{width:36px;height:36px;object-fit:contain;margin-left:-6px}
+.modebtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modebtn i{font-style:normal;opacity:.6}
+.geoctl button,.hzpick button{padding:0}
+.panel{position:fixed;inset:0;z-index:15;display:grid;justify-items:center;align-content:start;padding:calc(76px + env(safe-area-inset-top)) 14px 14px;background:#2c245866;overflow-y:auto}
+.pbox{display:grid;gap:14px;width:min(640px,100%);background:#fff;border-radius:30px;padding:16px;box-shadow:0 10px 0 #e4d8ff}
+.pbox .tabs:not(.many){flex-wrap:wrap}.pbox .tabs button{flex:1 1 30%;font-size:15px}
+.racebtn{width:100%;font-size:17px;min-height:54px}
+body:not(.onhome) .buddy{flex:none;align-items:center}
+body:not(.onhome) .buddy img{height:clamp(64px,10vh,96px)}
+body:not(.onhome) .bubble{margin:0;min-height:0;padding:10px 16px}
+.qtimer{grid-template-columns:auto 1fr;align-items:center;width:100%;padding:6px 14px;gap:2px 12px;flex:none}
+.qtop{flex-direction:column;align-items:flex-start;gap:4px}.qtrack{height:64px}.qturtle{height:32px}.qturtle i{font-size:26px}.qme{height:34px;width:34px}
+.qmsg{grid-column:1/-1;min-height:1.3em}
+@media(min-width:700px){
+  body:not(.onhome) .prompt .objs{max-width:760px;gap:10px 16px}
+  body:not(.onhome) .prompt .objs span{font-size:72px}
+  body:not(.onhome) .picks{gap:16px}
+  body:not(.onhome) .picks:not(.wide):not(.bars):not(.jp) button{min-height:140px}
+  body:not(.onhome) .story{font-size:28px;max-width:760px}
+  body:not(.onhome) .bubble{font-size:19px}
+}
+/* landscape is wide but short: picture on the left, question and buttons on the right */
+@media(min-width:900px) and (orientation:landscape){
+  .stage:has(>.geowrap),.stage:has(>.agrid),.stage:has(>.picks.jp),.alesson.kode,.hz{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:28px;align-items:center;max-width:none}
+  .stage>.geowrap,.stage>.agrid,.kode>.agrid,.hz>#hzsvg{grid-column:1;grid-row:1/span 6;justify-self:center}
+  .stage:has(>.geowrap)>:not(.geowrap):not(.verdict),.stage:has(>.agrid)>:not(.agrid):not(.verdict),.kode>:not(.agrid),.hz>:not(#hzsvg){grid-column:2}
+  .stage>.geowrap,.hz>#hzsvg{width:min(100%,calc(100dvh - 250px));max-width:none}
+  .stage>.agrid,.kode>.agrid{max-width:min(100%,calc(100dvh - 270px))}
+  .stage:has(>.geowrap){row-gap:10px}
+  .stage:has(>.picks.jp)>.prompt{grid-column:1;grid-row:1/span 4}
+  .stage:has(>.picks.jp)>:not(.prompt):not(.verdict){grid-column:2}
+  .stage:has(>.picks.jp):not(:has(>.prompt)){grid-template-columns:minmax(0,1fr)!important}
+  .stage>.picks.jp{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stage:has(>.prompt)>.picks.jp{grid-template-columns:repeat(2,minmax(0,1fr));max-width:calc(100dvh - 360px);justify-self:center}
+  .gflag.big{width:min(200px,24dvh)}
+}
+body:not(.onhome) .drawwrap{max-height:max(220px,min(50dvh,calc(100dvh - 425px)))}
+.dotwrap figure{max-width:min(400px,calc(100dvh - 365px))}
+@media(max-width:599px){#title{font-size:18px}#score .mv{display:none}#score .pill{padding:5px 10px}.modebtn{padding:0 10px;font-size:13px}.modebtn img{display:none}}
 </style>
 </head>
 <body>
-<main>
+<main id="main">
 <header>
   <button class="chip" id="back" hidden aria-label="Beranda">◀</button>
   <h1 id="title">Learn With Sora</h1>
+  <div class="stars" id="score"></div>
+  <button class="modebtn" id="modebtn" aria-haspopup="dialog" aria-expanded="false"></button>
   <button class="chip" id="help" aria-label="Tutorial">?</button>
   <button class="chip" id="sound" aria-label="Nyalakan atau matikan efek suara">🔊</button>
   <select id="lang" aria-label="Language / Bahasa">
@@ -967,7 +1019,7 @@ function merge3(b,l,s){
    sync from another device cannot bring a deleted child back). The child from before v52 is 'main' on
    every device, so its progress from two devices merges instead of becoming two children. */
 const KIDS_MAX=4;
-const CHILD_ONLY=['daily','qt','lv3','fokusLv','kodeLv','recent']; /* per child, but not synced */
+const CHILD_ONLY=['daily','qt','lv3','fokusLv','kodeLv','recent','race']; /* per child, but not synced */
 const childKeys=()=>[...Object.keys(SYNC),...CHILD_ONLY];
 const kidFresh=()=>Object.assign(syncFresh(),{qt:{},lv3:{}});
 if(!prefs.kid||!Array.isArray(prefs.kidOrder)){prefs.kid=prefs.kid||'main';prefs.kidOrder=[prefs.kid]}
@@ -1413,7 +1465,8 @@ const colorName=c=>lang==='id'?c.id:c.en;
 const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="true">${s.svg(c)}</svg>`;
 
 /* ---------- shared UI ---------- */
-function drawScore(){logAnswers();const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf(curAct)}</b></span><span class="pill coin"><img class="ico" src="${uiSrc('koin')}" alt="${L('koin','coins')}"> <b>${prefs.coins}</b></span><span class="pill ok">${T('benar')} <b>${ok}</b></span><span class="pill bad">${T('belum')} <b>${bad}</b></span>`}
+/* the child sees stars only; right/not yet still go to the grown-ups' report through logAnswers() */
+function drawScore(){logAnswers();const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf(curAct)}</b></span>`}
 if(!prefs.lv3||typeof prefs.lv3!=='object')prefs.lv3={};
 const LV3=[[0,'🌱 Beginner'],[1,'🌿 Intermediate'],[2,'🌳 Advanced']];
 const LV=()=>isPremium()&&[0,1,2].includes(prefs.lv3[curAct])?prefs.lv3[curAct]:0;
@@ -1424,16 +1477,55 @@ const wireLv3=()=>wireLevels('lv3',LV3,2,v=>{prefs.lv3[curAct]=v;save();ACTS[cur
 const trimOpts=(all,isRight,n)=>shuffle([all.find(isRight)].concat(shuffle(all.filter(x=>!isRight(x))).slice(0,n-1)));
 function renderShell(o){
   ok=0;bad=0;seenOk=0;seenBad=0;
+  togglePanel(false);$('score').style.display='';if(!relang)$('main').scrollTop=0;
+  /* game type, level and settings live in a panel behind #modebtn, so the question gets the whole screen */
   $('screen').innerHTML=`
+    <div class="panel" id="panel" role="dialog" aria-label="${L('Pilih permainan dan level','Choose game and level')}" hidden><div class="pbox">
     ${o.tabs&&o.tabs.length?`<div class="row tabs${o.tabs.length>=6?' many':''}" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
     <div id="settings">${!['kode','robot','fokus','tangkas','nalar','harian','toolkit'].includes(curAct)?lv3HTML():''}${o.settings||''}</div>
+    <button class="big racebtn" id="racebtn"></button>
+    </div></div>
     ${buddyHTML(hostOf(curAct),o.hint)}
-    <section class="stage" id="stage"></section>
-    <div class="stars" id="score"></div>`;
+    <section class="stage" id="stage"></section>`;
   wireBuddy();if(!['kode','robot','fokus','tangkas','nalar','harian'].includes(curAct))wireLv3();
   if(o.tabs)document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>o.onPick(b.dataset.k));
   scoreRenderer=drawScore;drawScore();
+  const tab=(o.tabs||[]).find(t=>t.k===o.active),lvl=document.querySelector('#settings .lvls.pics button.on .lvic');
+  $('modebtn').innerHTML=`${lvl?`<img src="${lvl.getAttribute('src')}" alt="">`:''}<span>${tab?tab.label:'⚙️'}</span><i>▾</i>`;
+  $('modebtn').setAttribute('aria-label',L('Ganti permainan, level, atau pengaturan','Change game, level or settings'));
+  $('panel').onclick=e=>{if(e.target.id==='panel')togglePanel(false)};
+  $('racebtn').onclick=()=>{prefs.race=!prefs.race;save();sfx('tap');togglePanel(false);qt.key=null;qtCheck()};
 }
+function togglePanel(open){
+  const p=$('panel');if(p)p.hidden=!open;
+  document.body.classList.toggle('panelopen',!!open);$('modebtn').setAttribute('aria-expanded',String(!!open));
+  if(!open||!p)return;
+  const b=$('racebtn');b.hidden=QT_SKIP.test(qtKey());b.classList.toggle('yes',!!prefs.race);
+  b.textContent='🐢 '+(prefs.race?L('Balapan Kura-kura: nyala','Turtle race: on'):L('Balapan Kura-kura: mati','Turtle race: off'));
+}
+$('modebtn').onclick=()=>{sfx('tap');togglePanel($('panel').hidden)};
+/* A round is drawn large, then shrunk just enough to fit without scrolling. Quiz rounds and Memory start at
+   FIT_MAX on a tablet and always shrink to fit (down to FIT_MIN); long reading screens stay full size and scroll when they would get too small to read.
+   Drawing pads and the globe read pointer positions, so they keep their real size. */
+const FIT_MIN=.6,FIT_READ=.75,FIT_MAX=1.3;
+function fitStage(){
+  const st=$('stage'),m=$('main');if(!st)return;
+  st.style.zoom='';
+  if(!curAct||st.querySelector('canvas,#hzsvg,.dotwrap'))return;
+  const quiz=!!st.querySelector('.picks,.mem'),min=quiz?FIT_MIN:FIT_READ,over=()=>m.scrollHeight-m.clientHeight;
+  let z=quiz&&innerWidth>=700?FIT_MAX:1;if(z>1)st.style.zoom=z;
+  for(let i=0;i<12&&over()>1&&z>min;i++){
+    const h=st.getBoundingClientRect().height;
+    z=Math.max(min,z*Math.min(.97,(h-over())/h));st.style.zoom=z;
+  }
+  if(!quiz&&over()>1)st.style.zoom='';
+}
+let fitRaf=0;
+const fitSoon=()=>{cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(fitStage)};
+new MutationObserver(ms=>{if(ms.some(m=>!m.target.closest||!m.target.closest('#qtimer,#w')))fitSoon()}).observe($('screen'),{childList:true,subtree:true});
+$('screen').addEventListener('load',fitSoon,true);/* pictures arrive after the round is drawn */
+addEventListener('resize',fitSoon);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSoon);
 
 /* generic quiz round: prompt + 4 picks */
 function quizRound(cfg){
@@ -1916,16 +2008,8 @@ function runSoal(mode){
 /* ---------- ACTIVITY: Memory ---------- */
 function runMemory(){
   const pairs=byLv([3,6,10]);const theme=prefs.memTheme||'hewan';
-  $('screen').innerHTML=`
-    <div id="settings" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      ${lv3HTML()}
-      <select id="mtheme" aria-label="Tema">${Object.keys(MEM_THEMES).map(k=>`<option value="${k}" ${k===theme?'selected':''}>${tx(MEM_NAMES[k])}</option>`).join('')}</select>
-    </div>
-    ${buddyHTML(hostOf('memory'),L('Buka dua kartu yang sama. Temukan semua pasangannya!','Turn over two matching cards. Find all the pairs!'))}
-    <section class="stage" id="stage"></section>
-    <div class="stars" id="score"></div>`;
-  wireBuddy();
-  wireLv3();
+  renderShell({settings:`<select id="mtheme" aria-label="Tema">${Object.keys(MEM_THEMES).map(k=>`<option value="${k}" ${k===theme?'selected':''}>${tx(MEM_NAMES[k])}</option>`).join('')}</select>`,
+    hint:L('Buka dua kartu yang sama. Temukan semua pasangannya!','Turn over two matching cards. Find all the pairs!')});
   $('mtheme').onchange=e=>{prefs.memTheme=e.target.value;save();runMemory()};
   const syms=shuffle(MEM_THEMES[theme]).slice(0,pairs);
   const cards=shuffle(syms.concat(syms));
@@ -1933,7 +2017,7 @@ function runMemory(){
   let moves=0,found=0,first=null,lock=false;
   $('stage').innerHTML=`<div class="mem" id="mem" style="--cols:${cols}">${cards.map((s,i)=>`<button class="mcard" data-i="${i}"><span class="mface">${esc(s)}</span></button>`).join('')}</div>
     <div class="row center"><button class="big yes" id="again">${T('again')}</button></div>`;
-  const stat=()=>{const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf('memory')}</b></span><span class="pill">${L('Langkah','Moves')} <b>${moves}</b></span><span class="pill ok">${L('Pasangan','Pairs')} <b>${found}/${pairs}</b></span>`};
+  const stat=()=>{const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf('memory')}</b></span><span class="pill mv">${L('Langkah','Moves')} <b>${moves}</b></span><span class="pill ok">${L('Pasangan','Pairs')} <b>${found}/${pairs}</b></span>`};
   scoreRenderer=stat;stat();
   $('again').onclick=runMemory;
   const btns=[...document.querySelectorAll('.mcard')];
@@ -4187,12 +4271,13 @@ const ACTS={
 };
 const SECTS=[['m',['🔢 Matematika','🔢 Math']],['r',['📚 Membaca & Cerita','📚 Reading & Stories']],['b',['🌏 Bahasa Dunia','🌏 World Languages']],['n',['🧠 Logika & Nalar','🧠 Logic & Reasoning']],['f',['🎯 Fokus & Ketangkasan','🎯 Focus & Quickness']],['t',['🤖 Coding & Robotik','🤖 Coding & Robotics']],['g',['🌍 Dunia & Alam','🌍 World & Nature']],['s',['💛 Sosial & Emosi','💛 Feelings']]];
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
-/* ---------- question timer: counts up per question, praises + chimes when faster than the previous one ---------- */
+/* Off unless prefs.race is on (switch in the activity's panel, per child).
+   ---------- question timer: counts up per question, praises + chimes when faster than the previous one ---------- */
 const QT_SKIP=/^(harian|toolkit|robot|tangkas|cepat|memory|lafal)\||^geo\|(explore|sea)\||^(angka|huruf)\|(card|draw)\||^kata\|card\||^korea\|(hangul|kata|salam)\||^algo\|read\||^fokus\|(tangkap|ikuti|garis)\|/;
 if(!prefs.qt||typeof prefs.qt!=='object')prefs.qt={};
 let qt={key:null,run:false,t0:0,bad0:0};
 const qtKey=()=>curAct+'|'+(curAct==='geo'&&prefs.geoMode==='seaq'?'seaq':document.querySelector('#modes button.on')?.dataset.k||'')+'|'+(document.querySelector('.lvls button.on')?.dataset.i||0);
-const qtOn=k=>{const s=$('stage');if(!curAct||!s||!s.firstElementChild||QT_SKIP.test(k))return false;
+const qtOn=k=>{const s=$('stage');if(!prefs.race||!curAct||!s||!s.firstElementChild||QT_SKIP.test(k))return false;
   if(curAct==='putri')return !!s.querySelector('.ask');
   if(curAct==='tulis')return !!s.querySelector('#hzsvg');
   return true};
@@ -4674,7 +4759,7 @@ function wireHome(){
   };
 }
 function renderHome(){
-  document.body.classList.add('onhome');stopMic();nextRound=null;curAct=null;
+  document.body.classList.add('onhome');togglePanel(false);stopMic();nextRound=null;curAct=null;
   $('back').hidden=true;$('title').innerHTML='Learn With Sora<span class="dot">!</span>';
   const total=Object.keys(ACTS).reduce((s,k)=>s+starsOf(k),0),buddy=buddyOf();
   const tiers=[0,20,50,100],ico=['','🥉','🥈','🥇'];
@@ -4703,7 +4788,7 @@ function renderHome(){
     <p class="tag">${L('Mau belajar apa hari ini','What shall we learn today')}${esc(commaName())}? 🎈</p>
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     ${homeBody()}
-    <p class="ver">Learn With Sora · v61 · ${privacyLink()} · ${termsLink()}</p>`;
+    <p class="ver">Learn With Sora · v62 · ${privacyLink()} · ${termsLink()}</p>`;
   wireHome();
   $('dailycard').onclick=()=>go('harian');
   if($('repbtn'))$('repbtn').onclick=()=>{sfx('tap');parentGate(()=>openReport())};
@@ -4717,9 +4802,10 @@ function renderHome(){
   };
 }
 /* true only while the language switch re-renders the current activity, so it can keep its place */
-let relang=false;
+let relang=false,homeTop=0;
 function go(view){
-  if(view==='home'||!ACTS[view]){location.hash='home';renderHome();return}
+  if(document.body.classList.contains('onhome'))homeTop=$('main').scrollTop;
+  if(view==='home'||!ACTS[view]){location.hash='home';renderHome();$('main').scrollTop=homeTop;return}
   if(actLocked(view)){if(curAct||!document.body.classList.contains('onhome')){location.hash='home';renderHome()}openPaywall();return}
   if(view!=='harian'&&!relang){prefs.recent=[view].concat((prefs.recent||[]).filter(k=>k!==view)).slice(0,8);save()}
   document.body.classList.remove('onhome');location.hash=view;stopMic();nextRound=null;curAct=view;sfx('tap');
