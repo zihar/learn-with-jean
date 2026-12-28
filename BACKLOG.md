@@ -33,3 +33,5 @@ Di luar daftar ini, v18–v23 menambah: 💡 Asah Otak, 💻 Coding Anak, 🔊 P
 - [ ] Premium: tentukan harga (`PLANS`) dan daftar menu premium (`PREMIUM_ACTS`).
 - [ ] Premium: akun orang tua + server (status langganan dicek di server, bukan `localStorage`), payment gateway berlangganan (QRIS/e-wallet), kebijakan privasi & refund. Lalu nyalakan `PAYWALL`.
 - [ ] Link ajakan di sertifikat: dibiarkan, dihapus, atau dicatat (butuh server).
+- [ ] Suara Inggris: ganti rekaman Noelle (lisensi Apple tidak mengizinkan pemakaian komersial) sebelum aplikasi dijual.
+- [x] Suara Indonesia per karakter (v63).

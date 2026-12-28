@@ -1179,19 +1179,58 @@ const word=n=>lang==='id'?idWord(n):enWord(n);
 const normText=t=>String(t).trim().replace(/\s+/g,' ');
 const fnv=t=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(t)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
 const VPACK={},vcache=new Map();let vsrc=null,vtok=0;
-['en','id'].forEach(l=>fetch(`assets/audio/${l}/manifest.json`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.files)VPACK[l]=new Set(j.files)}).catch(()=>{}));
-function stopVoice(){vtok++;try{vsrc&&vsrc.stop()}catch(e){}vsrc=null}
-function playVoice(text,lg){
-  const set=VPACK[lg],h=fnv(lg+'|'+text);if(!set||!set.has(h))return false;
+['en','id'].forEach(l=>fetch(`assets/audio/${l}/manifest.json`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.files)VPACK[l]=Array.isArray(j.files)?{'':new Set(j.files)}:Object.fromEntries(Object.entries(j.files).map(([c,f])=>[c,new Set(f)]))}).catch(()=>{}));
+function stopSrc(){(vsrc||[]).forEach(s=>{try{s.stop()}catch(e){}});vsrc=null}
+function stopVoice(){vtok++;stopSrc()}
+/* Indonesian is recorded per character (assets/audio/id/<char>/, tools/make-voice-id.cjs). A sentence that is not
+   recorded whole is joined from recorded sentences and "~" fragments (numbers, objects, linking words). */
+const EMO={'🍎':'apel','⭐':'bintang','🎈':'balon','🐥':'anak ayam','🌸':'bunga','🚗':'mobil','🐟':'ikan','🍓':'stroberi','🧸':'boneka','🍀':'daun semanggi','🦆':'bebek','🍌':'pisang','🍇':'anggur','🍊':'jeruk','🍉':'semangka'};
+const deEmo=t=>normText(t.replace(/\p{Extended_Pictographic}\uFE0F?/gu,e=>EMO[e]||EMO[e.replace('\uFE0F','')]||'').replace(/\s+([.,!?])/g,'$1'));
+const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let NUMW=null;
+function fragPlan(sen,has){
+  if(!NUMW){NUMW=new Map();for(let n=0;n<=100;n++)NUMW.set(idWord(n),n)}
+  const w=sen.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,'').split(/\s+/).filter(Boolean),out=[];
+  for(let i=0;i<w.length;){
+    let hit=0;
+    for(let n=Math.min(8,w.length-i);n>0&&!hit;n--){const t=w.slice(i,i+n).join(' ');
+      if(has('~'+t)){out.push('~'+t);hit=n}else if(NUMW.has(t)&&has(String(NUMW.get(t)))){out.push(String(NUMW.get(t)));hit=n}}
+    if(!hit&&/^\d{1,3}$/.test(w[i])){const v=+w[i],r=v%100,h=String(v-r);
+      if(has(String(v))){out.push(String(v));hit=1}else if(v>100&&has(h)&&(!r||has(String(r)))){out.push(h);if(r)out.push(String(r));hit=1}}
+    if(!hit)return null;i+=hit;
+  }
+  return out.length?out:null;
+}
+/* -> [{t: recorded text, gap: seconds of silence before it}] or null */
+function voicePlan(text,has){
+  if(has(text))return[{t:text,gap:0}];
+  const nm=kidNm();
+  if(nm){const t=normText(text.replace(new RegExp('[, ]+'+reEsc(nm)+'(?![\\p{L}])','giu'),''));if(has(t))return[{t,gap:0}]}
+  const out=[];
+  for(const raw of deEmo(text).split(/(?<=[.!?])\s+/)){
+    const kamu=nm?raw.replace(new RegExp('(?<![\\p{L}])'+reEsc(nm)+'(?![\\p{L}])','giu'),(m,at)=>at?'kamu':'Kamu'):raw;
+    let got=null;
+    for(const x of new Set([raw,kamu])){const y=[x,x.replace(/\.$/,'')].find(has);got=y?[y]:fragPlan(x,has);if(got)break}
+    if(!got)return null;
+    got.forEach((t,i)=>out.push({t,gap:!out.length?0:i?.03:.25}));
+  }
+  return out.length?out:null;
+}
+function playVoice(text,lg,who){
+  const pack=VPACK[lg];if(!pack)return false;
+  const me=who||hostOf(curAct),chars=Object.keys(pack).sort((a,b)=>(b===me)-(a===me));
+  let plan=null,ch='';for(ch of chars){plan=voicePlan(text,t=>pack[ch].has(fnv(lg+'|'+t)));if(plan)break}
+  if(!plan)return false;
   const c=AC();if(!c)return false;
   const tok=vtok;
   /* Safari may still be waking the audio up (suspended/interrupted) at the moment of the tap: wait for it briefly
      rather than skipping the recording; fall back to the device voice only if it doesn't wake */
   const awake=c.state==='running'?Promise.resolve(true):Promise.race([c.resume().then(()=>c.state==='running',()=>false),new Promise(r=>setTimeout(()=>r(c.state==='running'),600))]);
-  const play=buf=>{if(tok!==vtok)return;try{vsrc&&vsrc.stop()}catch(e){}const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);s.start();vsrc=s};
-  const hit=vcache.get(h);
-  const buf=hit?Promise.resolve(hit):fetch(`assets/audio/${lg}/${h}.m4a`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>c.decodeAudioData(a)).then(b=>{vcache.set(h,b);return b});
-  Promise.all([awake,buf]).then(([on,b])=>{if(tok!==vtok)return;on?play(b):ttsSay(text,lg)}).catch(()=>{if(tok===vtok)ttsSay(text,lg)});
+  const play=bufs=>{stopSrc();let at=c.currentTime+.01;
+    vsrc=bufs.map((b,i)=>{const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);at+=plan[i].gap;s.start(at);at+=b.duration;return s})};
+  const load=t=>{const k=(ch?ch+'/':'')+fnv(lg+'|'+t),url=`assets/audio/${lg}/${k}.m4a`,hit=vcache.get(url);
+    return hit?Promise.resolve(hit):fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>c.decodeAudioData(a)).then(b=>{vcache.set(url,b);return b})};
+  Promise.all([awake,Promise.all(plan.map(x=>load(x.t)))]).then(([on,b])=>{if(tok!==vtok)return;on?play(b):ttsSay(text,lg)}).catch(()=>{if(tok===vtok)ttsSay(text,lg)});
   return true;
 }
 const NOVELTY=/bad news|bahh|bells|boing|bubbles|cellos|wobble|jester|organ|superstar|trinoids|whisper|zarvox|good news|albert|fred|junior|ralph|grandpa|grandma|rocko|eddy|reed|sandy|shelley|flo\b/i;
@@ -1215,11 +1254,11 @@ function ttsSay(text,lg){
     speakU(u);
   }catch(e){}
 }
-function say(text,lg){
+function say(text,lg,who){
   lg=lg||lang;text=normText(text);
   hushTTS();
   stopVoice();
-  if(!playVoice(text,lg))ttsSay(text,lg);
+  if(!playVoice(text,lg,who))ttsSay(text,lg);
 }
 const PRAISE={id:['Hebat!','Pintar!','Bagus sekali!','Keren!','Mantap!'],en:['Great!','Well done!','Awesome!','Super!','Nice!']};
 const praise=()=>{const a=PRAISE[lang];say(a[rnd(a.length)])};
@@ -1669,7 +1708,7 @@ function runAngka(mode){
 /* ---------- ACTIVITY: Huruf ---------- */
 const WTR={"🍎": ["Apple", "Apel", "苹果", "píngguǒ"], "⚽": ["Ball", "Bola", "球", "qiú"], "🍒": ["Cherry", "Ceri", "樱桃", "yīngtáo"], "🐱": ["Cat", "Kucing", "猫", "māo"], "🎲": ["Dice", "Dadu", "骰子", "tóuzi"], "🐶": ["Dog", "Anjing", "狗", "gǒu"], "🍦": ["Ice cream", "Es krim", "冰淇淋", "bīngqílín"], "🐘": ["Elephant", "Gajah", "大象", "dàxiàng"], "📷": ["Photo", "Foto", "照片", "zhàopiàn"], "🐟": ["Fish", "Ikan", "鱼", "yú"], "🦒": ["Giraffe", "Jerapah", "长颈鹿", "chángjǐnglù"], "🦈": ["Shark", "Hiu", "鲨鱼", "shāyú"], "🎩": ["Hat", "Topi", "帽子", "màozi"], "🧃": ["Juice", "Jus", "果汁", "guǒzhī"], "🍊": ["Orange", "Jeruk", "橙子", "chéngzi"], "🪁": ["Kite", "Layang-layang", "风筝", "fēngzheng"], "🐝": ["Bee", "Lebah", "蜜蜂", "mìfēng"], "🦁": ["Lion", "Singa", "狮子", "shīzi"], "🚗": ["Car", "Mobil", "汽车", "qìchē"], "🌙": ["Moon", "Bulan", "月亮", "yuèliang"], "🍍": ["Pineapple", "Nanas", "菠萝", "bōluó"], "🪺": ["Nest", "Sarang", "鸟窝", "niǎowō"], "🟧": ["Orange", "Oranye", "橙色", "chéngsè"], "🍌": ["Banana", "Pisang", "香蕉", "xiāngjiāo"], "🐷": ["Pig", "Babi", "猪", "zhū"], "👑": ["Queen", "Ratu", "女王", "nǚwáng"], "🤖": ["Robot", "Robot", "机器人", "jīqìrén"], "🐰": ["Rabbit", "Kelinci", "兔子", "tùzi"], "🐜": ["Ant", "Semut", "蚂蚁", "mǎyǐ"], "☀️": ["Sun", "Matahari", "太阳", "tàiyáng"], "🐯": ["Tiger", "Harimau", "老虎", "lǎohǔ"], "🐍": ["Snake", "Ular", "蛇", "shé"], "☂️": ["Umbrella", "Payung", "雨伞", "yǔsǎn"], "🚐": ["Van", "Van", "面包车", "miànbāochē"], "🎻": ["Violin", "Biola", "小提琴", "xiǎotíqín"], "🥕": ["Carrot", "Wortel", "胡萝卜", "húluóbo"], "🐳": ["Whale", "Paus", "鲸鱼", "jīngyú"], "🎼": ["Xylophone", "Xilofon", "木琴", "mùqín"], "🪀": ["Yoyo", "Yoyo", "悠悠球", "yōuyōuqiú"], "🦓": ["Zebra", "Zebra", "斑马", "bānmǎ"]};
 const WL={en:['English',0,'en-US'],id:['Indonesia',1,'id-ID'],zh:['中文',2,'zh-CN']};
-function sayIn(k,t){try{stopVoice();hushTTS();const u=new SpeechSynthesisUtterance(t);u.lang=WL[k][2];const all=speechSynthesis.getVoices(),f=x=>x.lang.replace('_','-').toLowerCase();const v=all.find(x=>f(x)===u.lang.toLowerCase())||all.find(x=>f(x).startsWith(k));if(v)u.voice=v;u.rate=.8;speakU(u)}catch(e){}}
+function sayIn(k,t){if(k==='id'){say(t,'id');return}try{stopVoice();hushTTS();const u=new SpeechSynthesisUtterance(t);u.lang=WL[k][2];const all=speechSynthesis.getVoices(),f=x=>x.lang.replace('_','-').toLowerCase();const v=all.find(x=>f(x)===u.lang.toLowerCase())||all.find(x=>f(x).startsWith(k));if(v)u.voice=v;u.rate=.8;speakU(u)}catch(e){}}
 function runHuruf(mode){
   mode=mode||prefs.hurufMode||'card';prefs.hurufMode=mode;save();
   let deck=[],cur='A';
@@ -2076,12 +2115,12 @@ function runAlgoRead(){
       <p class="read">${tx(p.r)}</p><button class="big go" id="hear">🔊 ${L('Bacakan','Read to me')}</button>
       <p class="ask">🤔 ${tx(p.q)}</p>${p.o.map((o,j)=>`<button class="opt" data-j="${j}">${tx(o)}</button>`).join('')}
       <p class="why" id="why"></p><button class="big go" id="nx" hidden>${i<NS-1?L('Cerita berikutnya ▶','Next story ▶'):L('Ayo latihan ▶','Let’s practise ▶')}</button></div>`;
-    $('hear').onclick=()=>say(tx(p.r)+' '+tx(p.q));
+    $('hear').onclick=()=>say(tx(p.r)+' '+tx(p.q),null,p.c);
     $('nx').onclick=()=>{if(i<NS-1){i++;show();document.querySelector('main').scrollTop=0}else runAlgo('walk')};
     document.querySelectorAll('.alesson .opt').forEach(b=>b.onclick=()=>{
       if(done)return;const im=document.querySelector('.alesson .who');
       if(+b.dataset.j===p.a){done=true;b.classList.add('right');im.src=charSrc(p.c,'merayakan');if(!tried)ok++;celebrate();addStar();drawScore();
-        $('why').textContent='💡 '+tx(p.w);say(tx(p.w));$('nx').hidden=false}
+        $('why').textContent='💡 '+tx(p.w);say(tx(p.w),null,p.c);$('nx').hidden=false}
       else{sfx('wrong');b.classList.add('wrong');b.disabled=true;im.src=charSrc(p.c,'sedih');if(!tried){tried=true;bad++;drawScore()}say(T('try'))}
     });
   };
@@ -2546,6 +2585,67 @@ window.LWJ_phrases=function(lg){
   return [...out];
 };
 
+/* Indonesian lines and who speaks them, for tools/make-voice-id.cjs: [[text, spoken text, [characters]]].
+   A text starting with "~" is a fragment for joining. Never contains a child's name. */
+window.LWJ_voices=async function(){
+  await geoLoad();
+  const base=window.LWJ_phrases('id'),keep=lang,out=new Map();lang='id';
+  const A=(who,...ts)=>ts.flat(3).forEach(t=>{t=normText(t);if(!t)return;const s=out.get(t)||out.set(t,new Set()).get(t);[].concat(who).forEach(c=>s.add(c))});
+  const F=(who,...ts)=>A(who,ts.flat(3).map(t=>'~'+t.toLowerCase())),R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+  try{
+    const H=HOST,has=(...x)=>t=>x.some(y=>t.includes(y));
+    /* the shared list, handed to the character of the activity that uses each line */
+    const words=new Set(readWords().flatMap(w=>[w.text,...w.parts])),alg=new Set(ALESSON.flatMap(p=>[tx(p.r)+' '+tx(p.q),tx(p.w)].map(normText)));
+    base.forEach(t=>{
+      if(PRAISE.id.includes(t)||t===T('try')){A(CAST,t);return}
+      if(alg.has(t))return;
+      const w=/^\d+$/.test(t)?[H.angka,H.soal]:/^[A-Z]$/.test(t)?[H.huruf,H.memory]:t===T('count')?[H.hitung,H.nilai]
+        :/^[a-z]$/.test(t)||has(' untuk ')(t)?H.huruf:/^jam |^Jam /.test(t)?H.jam:has('rupiah')(t)?H.uang
+        :/^sepuluh tambah| itu .*berapa\?$|butuh berapa|dipecah/.test(t)?H.sepuluh:/ tambah /.test(t)?H.tambah
+        :/^Halo! Aku (\w+)/.test(t)?CAST.filter(c=>t.endsWith(CNAME[c])):/langkah|bintang\./.test(t)?[...new Set(Object.values(AHOST))]
+        :/lebih banyak\?|^Buah|^Ada berapa .|^Berapa lebih banyak|panjang\?|pendek\?|berat\?|ringan\?|klip\?/.test(t)?H.ukur
+        :words.has(t)||/^[a-z]{2}$/.test(t)?H.baca:/perasaan|^Hore|^Senang|^Kalau|^Sedih|^Bingung|^Gembira/.test(t)?H.rasa:H.bentuk;
+      A(w,t)});
+    for(let h=1;h<=12;h++)A(H.jam,timeSay(h,15),timeSay(h,45));
+    A(H.uang,R(1,200).map(n=>`${n*500} rupiah`),SHOP.map(([,n])=>[8500,11500,12500,14000,16500,18000,19500].map(v=>`Harga ${tx(n)} ${v} rupiah. Bayar dengan uang pas ya.`)));
+    ALESSON.forEach(p=>A(p.c,tx(p.r)+' '+tx(p.q),tx(p.w)));
+    TUT.forEach(t=>A(t.c,tx(t.d).replace('{n}','')));
+    A(H.sepuluh,R(0,100));A(H.tambah,R(0,100));A(H.soal,R(1,9).map(n=>n*100));
+    F([H.sepuluh,H.tambah],'tambah');F(H.sepuluh,'itu','dan berapa','butuh berapa lagi supaya jadi','dipecah jadi');
+    /* story sums */
+    const ob=OBJS.map(o=>EMO[o]),who=['Sora','Kamu','Budi','Sari','Kakak','Adik'];
+    F(H.soal,ob,R(1,20).map(n=>ob.map(o=>`${n} ${o}`)),who.map(w=>w+' punya'),'lalu','lalu diberi','lagi','diberikan','tambah','kurang','sama dengan');
+    A(H.soal,'Berapa semuanya?','Berapa sisanya?',who.map(w=>`Berapa lebih banyak punya ${w==='Kamu'?'kamu':w}?`),ob.map(o=>`Berapa ${o} semuanya?`));
+    ['piring','kotak','keranjang'].forEach(b=>{A(H.soal,R(2,10).map(g=>`Ada ${g} ${b}.`));F(H.soal,`Tiap ${b} isinya`)});
+    /* reasoning, focus, Japanese maths, quiz sets, stories, robots */
+    const ns=['Sora','Kiko','Taro','Mochi','Leo','kamu'];
+    ['tinggi','cepat','tua'].forEach(r=>ns.forEach(a=>ns.forEach(b=>{if(a!==b)A(H.nalar,`${a==='kamu'?'Kamu':a} lebih ${r} dari ${b}.`)})));
+    A(H.nalar,['tinggi','pendek','cepat','lambat','tua','muda'].map(x=>`Siapa yang paling ${x}?`));
+    A(H.fokus,R(1,20).map(n=>[`${n} garis merah belum sama dengan contoh.`,`Masih kurang ${n} garis.`]));
+    A(H.jepang,[0,1,2].map(r=>[['banyak','sedikit'].map(x=>`Mana yang ${jpSup(r,x)}?`),['besar','kecil'].map(x=>`Mana lingkaran yang ${jpSup(r,x)}?`)]));
+    A(H.jepang,'Lihat kodenya. Ketuk angka untuk setiap bentuk, dari kiri.','Selesai!','Ini bayangan siapa?','Mana bentuk yang paling atas?','Mana bentuk yang paling bawah?','Ada berapa kubus?','Ada berapa kubus? Hitung juga yang tersembunyi.','Mana yang jumlahnya sama dengan kartu ini?');
+    A(H.otak,Object.values(OSET).flat().map(q=>tx(q.t)));
+    A(H.putri,PRI.map(d=>[d.p.map(tx),tx(d.q),tx(d.w)]),'Coba lagi');
+    A(H.robot,ROB.flat().map(r=>r.steps.map(tx)));
+    PH.id.huruf.forEach(x=>A(H.lafal,x[1],x[3]));PH.id.khusus.forEach(x=>A(H.lafal,x[1],x[2].map(w=>w[1])));
+    PH.id.gabung.concat(PRON.id).forEach(x=>A(H.lafal,x[1],x[1].join('')));
+    A(H.cepat,'Nyawanya habis. Ayo coba lagi!');
+    A(CAST,'Hmm… bukan yang itu. Pilih yang mana ya?');
+    A('kiko','Hore! Semua stiker sudah terkumpul!','Stiker baru!','Siapa yang main hari ini?','Ini untuk anggota Premium. Panggil Ayah atau Bunda, ya!');
+    F('kiko','kumpulkan','bintang lagi untuk membuka','koin lagi ya');
+    /* geography */
+    const G=H.geo,all=GEO.feats.map(x=>x.m.a).filter((a,i,l)=>a&&geoA(a)&&l.indexOf(a)===i),nm=a=>geoName(geoA(a));
+    const oc=geoOcList().map(geoOcName),places=[...all.map(nm),...oc,...Object.values(GEO_BEN).map(tx)];
+    A(G,places,places.map(n=>[`Ketuk ${n} di globe`,`Itu ${n}.`,`Ayo cari ${n}!`]),'Itu laut kecil.','Coba lagi!','Lihat sini ya.','Ini bendera negara apa?','Pulau apa yang menyala di peta?','Negara mana yang berbatasan dengan DUA samudra atau lebih?');
+    all.forEach(a=>{const x=geoA(a),m=x.m,os=geoOcs(a);if(m.f)A(G,nm(a)+'. '+m.f[1]);if(m.p&&m.u)A(G,geoCap(x),`Apa ibu kota ${nm(a)}?`);
+      if(os.length&&m.u)A(G,`${nm(a)}: ${os.map(geoOcName).join(' & ')}`)});
+    GP_MID.forEach(a=>{if(geoOcs(a).length)A(G,`${nm(a)} berbatasan dengan samudra apa?`)});
+    ['pac','atl','ind'].forEach(o=>{A(G,`Negara mana yang punya pantai di ${geoOcName(o)}?`);GP_EASY.forEach(a=>{if(geoOcs(a).includes(o))A(G,`${nm(a)} ${GEO_OCE[o]} ${geoOcName(o)}`)})});
+    geoA('ID').m.isl.forEach(t=>A(G,`${t[0]}. ${t[3]}`));
+  }finally{lang=keep}
+  return [...out].map(([t,c])=>[t,deEmo(t.replace(/^~/,'')),[...c]]);
+};
+
 
 /* ---------- ACTIVITY: Asah Otak ---------- */
 const PIC=Object.fromEntries(['pola','logika','ruang','angka','memori','kue','hujan','eskrim','sakura','bulan','laut','bintang'].map(k=>[k,`assets/pic/${k}.webp`]));
@@ -2700,11 +2800,11 @@ function runPutri(){
   /* v = [id,en]; z = [hanzi, hanzi+pinyin] */
   const txt=(v,z)=>sl==='zh'?z[1]:v[sl==='en'?1:0];
   const plain=(v,z)=>sl==='zh'?z[0]:v[sl==='en'?1:0];
-  const speak=t=>{if(sl==='zh'){sayIn('zh',t);return}try{stopVoice();hushTTS();const u=new SpeechSynthesisUtterance(t);u.lang=sl==='id'?'id-ID':'en-US';u.rate=.82;u.pitch=1.1;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(sl));if(v)u.voice=v;speakU(u)}catch(e){}};
+  const speak=t=>{if(sl==='zh'){sayIn('zh',t);return}if(sl==='id'){say(t,'id');return}try{stopVoice();hushTTS();const u=new SpeechSynthesisUtterance(t);u.lang=sl==='id'?'id-ID':'en-US';u.rate=.82;u.pitch=1.1;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(sl));if(v)u.voice=v;speakU(u)}catch(e){}};
   const sw=()=>`<select class="slang" aria-label="${L('Bahasa cerita','Story language')}">${LG.map(x=>`<option value="${x[0]}" ${x[0]===sl?'selected':''}>${x[1]}</option>`).join('')}</select>`;
-  const wire=again=>{document.querySelector('.slang').onchange=e=>{hushTTS();sfx('tap');sl=prefs.storyLang=e.target.value;save();again()}};
+  const wire=again=>{document.querySelector('.slang').onchange=e=>{hushTTS();stopVoice();sfx('tap');sl=prefs.storyLang=e.target.value;save();again()}};
   const list=()=>{
-    hushTTS();
+    hushTTS();stopVoice();
     $('footHint').textContent=L('Pilih satu putri, lalu kita baca ceritanya bareng ya.','Pick a princess and we’ll read her story together.');
     $('stage').innerHTML=`<div class="alesson">${sw()}<div class="pgrid">${PRI.map((d,j)=>`<button data-p="${j}"><img src="${PIC[d.k]}" alt=""><span>${txt(d.n,PZH[d.k].n)}</span></button>`).join('')}</div></div>`;
     wire(list);
@@ -2723,8 +2823,8 @@ function runPutri(){
         <button class="opt" id="pv" style="text-align:center">◀ ${i?L('Halaman sebelumnya','Previous page'):L('Pilih putri lain','Pick another princess')}</button></div>`;
       wire(()=>page(d,i,st));
       $('hear').onclick=()=>speak(plain(d.p[i],z.p[i]));
-      $('nx').onclick=()=>{hushTTS();page(d,i+1)};
-      $('pv').onclick=()=>{hushTTS();i?page(d,i-1):list()};
+      $('nx').onclick=()=>{hushTTS();stopVoice();page(d,i+1)};
+      $('pv').onclick=()=>{hushTTS();stopVoice();i?page(d,i-1):list()};
       return;
     }
     $('footHint').textContent=L('Masih ingat ceritanya?','Do you remember the story?');
@@ -4788,7 +4888,7 @@ function renderHome(){
     <p class="tag">${L('Mau belajar apa hari ini','What shall we learn today')}${esc(commaName())}? 🎈</p>
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     ${homeBody()}
-    <p class="ver">Learn With Sora · v62 · ${privacyLink()} · ${termsLink()}</p>`;
+    <p class="ver">Learn With Sora · v63 · ${privacyLink()} · ${termsLink()}<br>${L('Suara karakter dibuat dengan AI','Character voices are made with AI')}</p>`;
   wireHome();
   $('dailycard').onclick=()=>go('harian');
   if($('repbtn'))$('repbtn').onclick=()=>{sfx('tap');parentGate(()=>openReport())};
@@ -4874,7 +4974,7 @@ function tutorial(){
   q('.pv').onclick=()=>{hush();i--;show()};
   q('.nx').onclick=()=>{hush();sfx('tap');if(i===TUT.length-1){end();celebrate()}else{i++;show()}};
   q('.sk').onclick=end;
-  q('.hr').onclick=()=>say(tutTx(TUT[i].d));
+  q('.hr').onclick=()=>say(tutTx(TUT[i].d),null,TUT[i].c);
   addEventListener('resize',place);
   setTimeout(()=>addEventListener('hashchange',end),100);
   show();
