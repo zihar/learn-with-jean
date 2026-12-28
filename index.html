@@ -361,6 +361,12 @@ svg.shape{width:84px;height:84px;display:block}
 .gflag{width:84px;height:56px;object-fit:cover;border-radius:10px;box-shadow:0 3px 0 #0002,0 0 0 3px #fff;background:#fff;flex:none}
 .gflag.big{width:min(66vw,240px);height:auto;aspect-ratio:3/2}
 .seachips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.seachip{border:2px solid #cfe3ff;background:#fff;border-radius:999px;padding:6px 10px;font:700 13px inherit;color:#244}.seachip.on{background:#1c7ed6;color:#fff;border-color:#1c7ed6}.seals{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.seac{background:#eef5ff;border-radius:10px;padding:3px 8px;font-weight:600;font-size:13px;display:inline-flex;gap:5px;align-items:center}.seac .gflag{height:14px;width:auto}
+.tkbtns{flex-wrap:nowrap!important;gap:6px;width:100%}.tkbtns .big{flex:1;min-width:0!important;padding:0 4px}.tkmat{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:8px;width:100%}.tkcol{background:#ffffffcc;border-radius:14px;padding:6px;text-align:center;font-size:13px}.tkz{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:flex-end;min-height:90px;margin-top:4px}
+.tkrod{height:90px!important;width:14px!important;cursor:pointer}.flat{width:44px;height:44px;border-radius:6px;background:#1fb589;box-shadow:inset 0 0 0 3px #0f7f60,inset 0 0 0 5px #6fe0bd;cursor:pointer}.flatmini{display:inline-block;width:14px;height:14px;background:#1fb589;border-radius:3px;vertical-align:middle}
+.ones2 i{width:15px;height:15px;background:#ffb400;border-radius:3px}.tkmsg{min-height:1.3em;text-align:center;font-weight:700;color:#0f7f60}
+.tkline{background:#fff;border-radius:16px;padding:8px}.tkstory{font-weight:700;text-align:center;background:#fff6d8;border-radius:14px;padding:8px 12px}.tkstep{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:800}.tkstep b{min-width:26px;text-align:center;font-size:22px}.tkstep .big{min-width:44px;padding:0 10px}
+#tkb{background:#fff;border-radius:16px;padding:10px;display:grid;gap:6px;justify-items:start;overflow:hidden;width:100%}.tkrow{display:flex}.tkbar{height:36px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;border:2px solid #fff;border-radius:6px;box-sizing:border-box;white-space:nowrap}.b1{background:#1c7ed6}.b2{background:#f59f00}.b3{background:#9b59f6}.dif{background:repeating-linear-gradient(45deg,#9b59f6,#9b59f6 6px,#b78af9 6px,#b78af9 12px)}
+.tkbr{height:20px;border:3px solid #35406a;border-bottom:none;border-radius:8px 8px 0 0;text-align:center;font-weight:800;color:#35406a;line-height:1;position:relative}.tkbr span{position:absolute;left:50%;top:-18px;transform:translateX(-50%);background:#fff;padding:0 6px;white-space:nowrap}
 .gfact{background:#fff6d8;border-radius:14px;padding:8px 12px;font-weight:600}
 .geoask{display:grid;gap:8px;justify-items:center}
 .geoq{font-family:var(--disp);font-weight:800;font-size:clamp(20px,5vw,26px);text-align:center;line-height:1.25}
@@ -1228,7 +1234,7 @@ function sfx(name){
 const CAST=['kiko','mochi','sora','taro','leo'];
 const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro',leo:'Leo'};
 /* which friend hosts each activity */
-const HOST={jepang:'mochi',angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko',tulis:'sora',geo:'taro',fokus:'leo',tangkas:'leo',harian:'leo',nalar:'mochi'};
+const HOST={jepang:'mochi',angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko',tulis:'sora',geo:'taro',toolkit:'mochi',fokus:'leo',tangkas:'leo',harian:'leo',nalar:'mochi'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -1411,7 +1417,7 @@ function renderShell(o){
   ok=0;bad=0;seenOk=0;seenBad=0;
   $('screen').innerHTML=`
     ${o.tabs&&o.tabs.length?`<div class="row tabs${o.tabs.length>=6?' many':''}" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
-    <div id="settings">${!['kode','robot','fokus','tangkas','nalar','harian'].includes(curAct)?lv3HTML():''}${o.settings||''}</div>
+    <div id="settings">${!['kode','robot','fokus','tangkas','nalar','harian','toolkit'].includes(curAct)?lv3HTML():''}${o.settings||''}</div>
     ${buddyHTML(hostOf(curAct),o.hint)}
     <section class="stage" id="stage"></section>
     <div class="stars" id="score"></div>`;
@@ -4046,6 +4052,93 @@ function runGeo(mode){
     $('gretry').onclick=()=>runGeo(mode)});
 }
 
+/* ---------- Toolkit Singapore: blok · garis bilangan · model batang (free play) ---------- */
+function runToolkit(mode){
+  mode=mode||prefs.tkMode||'blok';prefs.tkMode=mode;save();
+  renderShell({tabs:[{k:'blok',label:'🧱 '+L('Balok','Blocks')},{k:'garis',label:'📏 '+L('Garis bilangan','Number line')},{k:'batang',label:'📊 '+L('Model batang','Bar model')}],active:mode,onPick:runToolkit});
+  const st=$('stage'),hint=s=>{const f=$('footHint');if(f)f.textContent=s};
+  if(mode==='blok'){
+    let h=0,t=0,o=0,msg='';
+    st.innerHTML=`<div class="tbig" id="tkn">0</div><div class="word" id="tkw"></div><div class="tkmat" id="tkm"></div>
+      <div class="row center"><button class="big" id="p1">+ <span class="cubemini"></span> 1</button><button class="big" id="p10">+ <span class="rodmini"></span> 10</button><button class="big" id="p100">+ <span class="flatmini"></span> 100</button></div>
+      <div class="row center"><button class="big" id="tkc">↺ ${L('Hapus','Clear')}</button><button class="big" id="tks">🔊</button></div><div class="tkmsg" id="tkg"></div>`;
+    const val=()=>h*100+t*10+o;
+    const paint=()=>{
+      $('tkn').textContent=val();
+      $('tkw').textContent=L(`${h} ratusan + ${t} puluhan + ${o} satuan`,`${h} hundreds + ${t} tens + ${o} ones`);
+      $('tkm').innerHTML=`<div class="tkcol"><b>${L('Ratusan','Hundreds')}</b><div class="tkz">${Array.from({length:h},()=>`<span class="flat" data-k="h"></span>`).join('')}</div></div>
+        <div class="tkcol"><b>${L('Puluhan','Tens')}</b><div class="tkz">${Array.from({length:t},()=>`<span class="rod tkrod" data-k="t">${'<i></i>'.repeat(10)}</span>`).join('')}</div></div>
+        <div class="tkcol"><b>${L('Satuan','Ones')}</b><div class="tkz ones2">${Array.from({length:o},()=>'<i></i>').join('')}</div></div>`;
+      $('tkm').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{
+        const k=e.dataset.k;
+        if(k==='t'){t--;o+=10;if(o>9){/* show 10 cubes as ones: break into 10 then regroup shown as exchange */}}
+        else if(k==='h'){h--;t+=10}
+        norm(true);sfx('tap');paint()});
+      $('tkg').textContent=msg;
+    };
+    const norm=breaking=>{
+      /* ones never exceed 9 except while a rod is being broken; keep it simple: break shows up to 19 ones, tens up to 19 */
+      if(!breaking){
+        if(o>=10){o-=10;t++;msg=L('10 kotak kuning = 1 batang biru!','10 yellow cubes = 1 blue rod!');praise()}
+        if(t>=10){t-=10;h++;msg=L('10 batang = 1 lempeng ratusan!','10 rods = 1 hundred flat!');praise()}
+        if(h>9)h=9;
+      }else msg=L('Ditukar! 1 balok besar = 10 balok kecil.','Swapped! 1 big block = 10 small ones.');
+    };
+    $('p1').onclick=()=>{if(val()>=999)return;msg='';o++;sfx('tap');norm();paint()};
+    $('p10').onclick=()=>{if(val()>=990)return;msg='';t++;sfx('tap');norm();paint()};
+    $('p100').onclick=()=>{if(h>=9)return;msg='';h++;sfx('tap');paint()};
+    $('tkc').onclick=()=>{h=t=o=0;msg='';paint()};
+    $('tks').onclick=()=>say(val());
+    paint();hint(L('Tekan + untuk menambah. Ketuk balok untuk menukarnya jadi balok kecil.','Press + to add. Tap a block to swap it for smaller ones.'));
+  }else if(mode==='garis'){
+    let p=0,s0=0,hops=[];const MAX=20,X0=20,DX=17;
+    st.innerHTML=`<div class="tkline"><svg id="tkl" viewBox="0 0 380 130" width="100%" role="img" aria-label="${L('Garis bilangan 0 sampai 20','Number line 0 to 20')}"></svg></div>
+      <div class="word" id="tke"></div>
+      <div class="row center tkbtns">${[1,2,5,10].map(v=>`<button class="big" data-d="${v}">+${v}</button>`).join('')}</div>
+      <div class="row center tkbtns">${[1,2,5,10].map(v=>`<button class="big" data-d="-${v}">−${v}</button>`).join('')}<button class="big" id="tkr">↺</button></div>`;
+    const draw=()=>{
+      let s=`<line x1="${X0}" y1="90" x2="${X0+MAX*DX}" y2="90" stroke="#5c6b8a" stroke-width="3" stroke-linecap="round"/>`;
+      for(let i=0;i<=MAX;i++){const x=X0+i*DX;s+=`<line x1="${x}" y1="84" x2="${x}" y2="96" stroke="#5c6b8a" stroke-width="2"/><text x="${x}" y="115" text-anchor="middle" font-size="${i%5?9.5:12}" font-weight="${i%5?500:800}" fill="#35406a">${i}</text>`}
+      let cur=s0;hops.forEach(d=>{const a=X0+cur*DX,b=X0+(cur+d)*DX,mid=(a+b)/2,hgt=Math.min(60,Math.abs(b-a)*.45+14);
+        s+=`<path d="M${a} 88 Q${mid} ${88-hgt*2} ${b} 88" fill="none" stroke="${d>0?'#1fb589':'#e5486a'}" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><text x="${mid}" y="${86-hgt*1.1}" text-anchor="middle" font-size="12" font-weight="800" fill="${d>0?'#0f7f60':'#b3213f'}">${d>0?'+':'−'}${Math.abs(d)}</text>`;cur+=d});
+      s+=`<text x="${X0+p*DX}" y="80" text-anchor="middle" font-size="26">🐸</text>`;
+      $('tkl').innerHTML=s;
+      $('tke').textContent=hops.length?hops.reduce((a,d)=>a+(d>0?' + ':' − ')+Math.abs(d),String(s0))+' = '+p:L('Mulai dari 0. Ayo lompat!','Start at 0. Let’s hop!');
+      };
+    st.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d,n=p+d;if(n<0||n>MAX){sfx('wrong');$('tke').textContent=L('Garisnya hanya sampai 0–20','The line only goes from 0 to 20');return}if(hops.length>=6){hops=[];s0=p}p=n;hops.push(d);sfx('tap');draw();if(Math.abs(d)>=5)say(p)});
+    $('tkr').onclick=()=>{p=0;s0=0;hops=[];draw()};
+    draw();hint(L('Si katak melompat di garis bilangan. Tambah = maju, kurang = mundur.','The frog hops on the number line. Add = forward, subtract = back.'));
+  }else{
+    let kind=prefs.tkKind||'add',x=8,y=5,shown=false;
+    const story=()=>kind==='add'?L(`Raka punya ${x} apel, Sari punya ${y} apel. Berapa semuanya?`,`Raka has ${x} apples, Sari has ${y}. How many altogether?`)
+      :kind==='sub'?L(`Ada ${x} apel. ${y} dimakan. Berapa sisanya?`,`There are ${x} apples. ${y} are eaten. How many are left?`)
+      :L(`Raka punya ${x} apel, Sari punya ${y}. Berapa selisihnya?`,`Raka has ${x} apples, Sari has ${y}. What is the difference?`);
+    const ans=()=>kind==='add'?x+y:x-y;
+    st.innerHTML=`<div class="seachips" id="tkk"></div><div class="tkstory" id="tks2"></div><div id="tkb"></div><div class="word" id="tkw2"></div>
+      <div class="tkstep"><span>x</span><button class="big" id="xm">−</button><b id="xv"></b><button class="big" id="xp">+</button><span style="margin-left:14px">y</span><button class="big" id="ym">−</button><b id="yv"></b><button class="big" id="yp">+</button></div>
+      <div class="row center"><button class="big go" id="tksh">👀 ${L('Tunjukkan jawaban','Show the answer')}</button></div>`;
+    const U=11,bar=(w,txt,cls)=>`<div class="tkbar ${cls}" style="width:${Math.max(w*U,26)}px"><span>${txt}</span></div>`;
+    const draw=()=>{
+      if(kind!=='add'&&y>x)y=x;
+      $('tkk').innerHTML=[['add',L('Tambah','Add'),'➕'],['sub',L('Kurang','Subtract'),'➖'],['cmp',L('Banding','Compare'),'⚖️']].map(([k,l,e])=>`<button class="seachip ${k===kind?'on':''}" data-k="${k}">${e} ${l}</button>`).join('');
+      $('tkk').querySelectorAll('button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;prefs.tkKind=kind;save();shown=false;draw()});
+      $('tks2').textContent=story();$('xv').textContent=x;$('yv').textContent=y;
+      const a=ans(),q=shown?a:'?';let h='';
+      if(kind==='add')h=`<div class="tkbr" style="width:${(x+y)*U}px"><span>${q}</span></div><div class="tkrow">${bar(x,'x = '+x,'b1')}${bar(y,'y = '+y,'b2')}</div>`;
+      else if(kind==='sub')h=`<div class="tkbr" style="width:${x*U}px"><span>x = ${x}</span></div><div class="tkrow">${bar(y,'− '+y,'b3')}${bar(x-y,q,'b2')}</div>`;
+      else h=`<div class="tkrow">${bar(x,'x = '+x,'b1')}</div><div class="tkrow">${bar(y,'y = '+y,'b2')}${bar(x-y,q,'b3 dif')}</div>`;
+      $('tkb').innerHTML=h;
+      $('tkw2').textContent=shown?`${kind==='add'?x+' + '+y:x+' − '+y} = ${a}`:'';
+      $('tksh').textContent='👀 '+L('Tunjukkan jawaban','Show the answer');
+    };
+    const clampv=v=>Math.max(1,Math.min(kind==='add'?12:20,v));
+    $('xm').onclick=()=>{x=clampv(x-1);shown=false;draw()};$('xp').onclick=()=>{x=clampv(x+1);shown=false;draw()};
+    $('ym').onclick=()=>{y=clampv(y-1);shown=false;draw()};$('yp').onclick=()=>{y=clampv(y+1);shown=false;draw()};
+    $('tksh').onclick=()=>{if(!shown){shown=true;draw();praise();if(!window.__tkStar||window.__tkStar<3){window.__tkStar=(window.__tkStar||0)+1;addStar();drawScore()}say(`${kind==='add'?x+' '+L('tambah','plus')+' '+y:x+' '+L('kurang','minus')+' '+y} ${L('sama dengan','equals')} ${ans()}`)}};
+    draw();hint(L('Ubah x dan y, lihat batangnya berubah. Tanda ? adalah yang dicari.','Change x and y and watch the bars. The ? is what we look for.'));
+  }
+}
+
 const ACTS={
   harian:{grp:'x',emoji:'📅',label:['Latihan Hari Ini','Today’s Practice'],sub:['15 menit bareng Leo','15 minutes with Leo'],color:'#f5a623',run:runHarian,art:'assets/char/leo_senang.webp'},
   angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
@@ -4060,6 +4153,7 @@ const ACTS={
   fokus:{grp:'f',emoji:'🎯',label:['Latih Fokus','Focus Games'],sub:['5 permainan · sampai Expert','5 games · up to Expert'],color:'#14a3b8',run:runFokus,art:'assets/char/leo_berpikir.webp'},
   tangkas:{grp:'f',emoji:'⚡',label:['Tangkas & Cepat','Quick & Nimble'],sub:['Reaksi · Balon · Kilat','Reaction · Balloons · Flash'],color:'#ff8a3d',run:runTangkas,art:'assets/char/leo_merayakan.webp'},
   algo:{grp:'n',emoji:'🤖',label:['Algoritma','Algorithms'],sub:['Susun langkah · Cari salah','Plan steps · Find the bug'],color:'#4b63d8',run:runAlgo,art:'assets/char/kiko_berpikir.webp'},
+  toolkit:{grp:'m',emoji:'🧰',label:['Toolkit Singapore','Singapore Toolkit'],sub:['Balok · Garis bilangan · Batang','Blocks · Number line · Bars'],color:'#0fa3a3',run:runToolkit,art:'assets/char/mochi_berpikir.webp'},
   nilai:{grp:'m',emoji:'🧱',label:['Puluhan & Satuan','Tens & Ones'],sub:['Balok 10 · Susun · Urai','Blocks · Build · Split'],color:'#2f6fed',run:runNilai,art:'assets/char/kiko_merayakan.webp'},
   jam:{grp:'m',emoji:'🕐',label:['Jam','Clock'],sub:['Baca jam · Atur jarum','Read · Set the hands'],color:'#ff8a3d',run:runJam,art:'assets/char/taro_berpikir.webp'},
   ukur:{grp:'m',emoji:'📏',label:['Ukur & Bandingkan','Measure'],sub:['Panjang · Berat · Ukur','Length · Weight · Measure'],color:'#1fb589',run:runUkur,art:'assets/char/mochi_berpikir.webp'},
@@ -4082,7 +4176,7 @@ const ACTS={
 const SECTS=[['m',['🔢 Matematika','🔢 Math']],['r',['📚 Membaca & Cerita','📚 Reading & Stories']],['b',['🌏 Bahasa Dunia','🌏 World Languages']],['n',['🧠 Logika & Nalar','🧠 Logic & Reasoning']],['f',['🎯 Fokus & Ketangkasan','🎯 Focus & Quickness']],['t',['🤖 Coding & Robotik','🤖 Coding & Robotics']],['g',['🌍 Dunia & Alam','🌍 World & Nature']],['s',['💛 Sosial & Emosi','💛 Feelings']]];
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
 /* ---------- question timer: counts up per question, praises + chimes when faster than the previous one ---------- */
-const QT_SKIP=/^(harian|robot|tangkas|cepat|memory|lafal)\||^geo\|(explore|sea)\||^(angka|huruf)\|(card|draw)\||^kata\|card\||^korea\|(hangul|kata|salam)\||^algo\|read\||^fokus\|(tangkap|ikuti|garis)\|/;
+const QT_SKIP=/^(harian|toolkit|robot|tangkas|cepat|memory|lafal)\||^geo\|(explore|sea)\||^(angka|huruf)\|(card|draw)\||^kata\|card\||^korea\|(hangul|kata|salam)\||^algo\|read\||^fokus\|(tangkap|ikuti|garis)\|/;
 if(!prefs.qt||typeof prefs.qt!=='object')prefs.qt={};
 let qt={key:null,run:false,t0:0,bad0:0};
 const qtKey=()=>curAct+'|'+(document.querySelector('#modes button.on')?.dataset.k||'')+'|'+(document.querySelector('.lvls button.on')?.dataset.i||0);
@@ -4435,7 +4529,7 @@ function refLink(){
   setTimeout(()=>toast(charSrc('leo','senang'),L('Kamu diajak teman. Ayo belajar bareng!','A friend invited you. Let’s learn together!')),900);
 })();
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-const CERT_ZH={harian:'今日练习',tangkas:'敏捷与速度',nalar:'推理训练',fokus:'专注训练',tulis:'写汉字',angka:'数字',huruf:'字母',hitung:'数数',bentuk:'形状和颜色',tambah:'加法',sepuluh:'凑十',cepat:'快速练习',soal:'应用题',memory:'记忆游戏',algo:'算法',nilai:'十位和个位',jam:'认时钟',ukur:'测量与比较',uang:'印尼盾',data:'象形统计图',baca:'音节',kata:'英语词汇',rasa:'情绪',kode:'少儿编程',robot:'少儿机器人',otak:'益智游戏',lafal:'拼读与发音',putri:'公主故事',korea:'韩语'};
+const CERT_ZH={harian:'今日练习',tangkas:'敏捷与速度',nalar:'推理训练',fokus:'专注训练',tulis:'写汉字',angka:'数字',huruf:'字母',hitung:'数数',bentuk:'形状和颜色',tambah:'加法',sepuluh:'凑十',cepat:'快速练习',soal:'应用题',memory:'记忆游戏',algo:'算法',nilai:'十位和个位',toolkit:'新加坡数学工具',jam:'认时钟',ukur:'测量与比较',uang:'印尼盾',data:'象形统计图',baca:'音节',kata:'英语词汇',rasa:'情绪',kode:'少儿编程',robot:'少儿机器人',otak:'益智游戏',lafal:'拼读与发音',putri:'公主故事',korea:'韩语'};
 async function drawCert(story,name,lg){
   const T=(id,en,zh)=>({id,en,zh})[lg],AN=k=>lg==='zh'?(CERT_ZH[k]||ACTS[k].label[1]):ACTS[k].label[lg==='en'?1:0];
   const W=1080,H=story?1920:1350,c=document.createElement('canvas');c.width=W;c.height=H;
@@ -4562,7 +4656,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Sora · v58 · ${privacyLink()} · ${termsLink()}</p>`;
+    <p class="ver">Learn With Sora · v59 · ${privacyLink()} · ${termsLink()}</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
