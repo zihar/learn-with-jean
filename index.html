@@ -57,6 +57,7 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--purple);outlin
 .chip:active{transform:translateY(3px);box-shadow:0 1px 0 #d9c9ff}
 .tabs{position:relative;z-index:2;background:#ffffffcc;border-radius:22px;padding:6px;gap:6px;box-shadow:0 5px 0 #e4d8ff}
 .tabs button{flex:1;min-height:50px;border-radius:16px;background:transparent;font-size:16px;font-weight:600;padding:0 8px}
+.tabs.many{gap:3px;padding:5px 4px}.tabs.many button{font-size:11px;padding:0 1px;min-width:0;line-height:1.2;overflow-wrap:anywhere}
 .tabs button.on{background:var(--blue);color:#fff;box-shadow:0 3px 0 #2a5fb8}
 #settings:empty{display:none}
 #settings{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -359,6 +360,7 @@ svg.shape{width:84px;height:84px;display:block}
 .gzh{font-size:16px;opacity:.8}
 .gflag{width:84px;height:56px;object-fit:cover;border-radius:10px;box-shadow:0 3px 0 #0002,0 0 0 3px #fff;background:#fff;flex:none}
 .gflag.big{width:min(66vw,240px);height:auto;aspect-ratio:3/2}
+.seachips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.seachip{border:2px solid #cfe3ff;background:#fff;border-radius:999px;padding:6px 10px;font:700 13px inherit;color:#244}.seachip.on{background:#1c7ed6;color:#fff;border-color:#1c7ed6}.seals{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.seac{background:#eef5ff;border-radius:10px;padding:3px 8px;font-weight:600;font-size:13px;display:inline-flex;gap:5px;align-items:center}.seac .gflag{height:14px;width:auto}
 .gfact{background:#fff6d8;border-radius:14px;padding:8px 12px;font-weight:600}
 .geoask{display:grid;gap:8px;justify-items:center}
 .geoq{font-family:var(--disp);font-weight:800;font-size:clamp(20px,5vw,26px);text-align:center;line-height:1.25}
@@ -1408,7 +1410,7 @@ const trimOpts=(all,isRight,n)=>shuffle([all.find(isRight)].concat(shuffle(all.f
 function renderShell(o){
   ok=0;bad=0;seenOk=0;seenBad=0;
   $('screen').innerHTML=`
-    ${o.tabs&&o.tabs.length?`<div class="row tabs" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
+    ${o.tabs&&o.tabs.length?`<div class="row tabs${o.tabs.length>=6?' many':''}" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
     <div id="settings">${!['kode','robot','fokus','tangkas','nalar','harian'].includes(curAct)?lv3HTML():''}${o.settings||''}</div>
     ${buddyHTML(hostOf(curAct),o.hint)}
     <section class="stage" id="stage"></section>
@@ -3853,6 +3855,12 @@ function geoRevealView(x,k){const c=x.m.o||x.cen;geoFocus(c[0],c[1],k||1.25,1000
 function geoHost(small){const w=document.createElement('div');w.className='geowrap'+(small?' small':'');return w}
 
 /* ---- the five modes ---- */
+const GEO_OCN={"YE":"i","VN":"p","VE":"a","VU":"p","UY":"a","FM":"p","MH":"p","MP":"p","VI":"a","PR":"a","US":"rap","GS":"a","SH":"a","FK":"a","KY":"a","VG":"a","TC":"a","IM":"a","GB":"a","AE":"i","UA":"a","TR":"a","TN":"a","TT":"a","TO":"p","TL":"i","TH":"ip","TZ":"i","TW":"p","SY":"a","SE":"a","SR":"a","SD":"i","LK":"i","ES":"a","KR":"p","ZA":"ai","SO":"i","SB":"p","SG":"ip","SL":"a","SN":"a","SA":"i","ST":"a","WS":"p","VC":"a","KN":"a","RU":"rap","RO":"a","QA":"i","PT":"a","PL":"a","PH":"p","PE":"p","PG":"p","PA":"ap","PW":"p","PK":"i","OM":"i","NO":"ra","KP":"p","NG":"a","NI":"ap","NZ":"p","NL":"a","NA":"a","MZ":"i","MA":"a","MX":"ap","MU":"i","MR":"a","MT":"a","MV":"i","MY":"ip","MG":"i","LT":"a","LY":"a","LR":"a","LV":"a","KW":"i","KI":"p","KE":"i","JO":"i","JP":"p","JM":"a","IT":"a","IL":"ai","IE":"a","IR":"i","ID":"ip","IN":"i","IS":"ar","HN":"ap","HT":"a","GY":"a","GW":"a","GN":"a","GT":"ap","GR":"a","GH":"a","DE":"a","GE":"a","GM":"a","GA":"a","FR":"ai","PM":"a","WF":"p","PF":"p","NC":"p","TF":"i","AX":"a","FI":"a","FJ":"p","EE":"a","ER":"i","GQ":"a","SV":"p","EG":"ai","EC":"p","DO":"a","DJ":"i","GL":"ra","FO":"a","DK":"a","CY":"a","CU":"a","HR":"a","CI":"a","CR":"ap","KM":"i","CO":"ap","CN":"p","HK":"p","CL":"pa","CV":"a","CA":"rap","CM":"a","KH":"p","MM":"i","BG":"a","BN":"p","BR":"a","BZ":"a","BD":"i","BS":"a","AU":"ip","AR":"a","AG":"a","AO":"a","DZ":"a","AL":"a","AQ":"s"};
+const GEO_OCK={r:'arc',a:'atl',p:'pac',i:'ind',s:'sou'},GEO_OCE={pac:'🌊',atl:'🐋',ind:'🐠',arc:'🧊',sou:'🐧'};
+const geoOcs=a=>(GEO_OCN[a]||'').split('').filter(Boolean).map(c=>GEO_OCK[c]);
+const geoOcName=o=>tx(GEO_SAM[o][0]);
+const geoOcList=()=>['pac','atl','ind','arc','sou'];
+const geoOcCountries=o=>geoPoolAll().filter(a=>geoOcs(a).includes(o));
 const GEO_MODES={
 explore(){
   const st=$('stage'),seen=(prefs.geo&&prefs.geo.seen)||(prefs.geo={seen:{}}).seen,n=()=>Object.keys(seen).filter(a=>GP_FEAT.includes(a)).length;
@@ -3958,6 +3966,59 @@ cap(){
   };
   nextRound();
 },
+sea(){
+  const st=$('stage');let cur=prefs.geoSea&&GEO_SAM[prefs.geoSea]?prefs.geoSea:'pac';
+  st.innerHTML=`<div id="gw"></div><div class="seachips" id="sch"></div><div class="geocard" id="gc"></div><div class="row center"><button class="big go" id="gseaq">🎯 ${L('Main kuis samudra','Ocean quiz')}</button></div>`;
+  const gw=geoHost();$('gw').replaceWith(gw);geoMount(gw,{labels:true,spin:false,rot:[-150,-5,0],k:1});
+  const draw=()=>{
+    $('sch').innerHTML=geoOcList().map(o=>`<button class="seachip ${o===cur?'on':''}" data-o="${o}">${GEO_OCE[o]} ${esc(geoOcName(o))}</button>`).join('');
+    $('sch').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.o;prefs.geoSea=cur;save();sfx&&sfx.tap&&sfx.tap();draw()});
+    const all=geoOcCountries(cur),multi=all.filter(a=>geoOcs(a).length>1),feat=all.filter(a=>geoA(a).m.f||GP_MID.includes(a));
+    GEO.hl={ids:all,ok:false,ocean:GEO_SAM[cur][1]};
+    const c=GEO_SAM[cur][1];geoFocus(c[0],c[1]*.7,cur==='arc'||cur==='sou'?1.1:.95,900);
+    const chips=a=>`<span class="seac">${geoFlag(geoA(a).m.a)} ${esc(geoName(geoA(a)))}</span>`;
+    const multiTxt=multi.length?`<div class="gfact">🔗 ${L('Juga berbatasan dengan samudra lain','Also on another ocean')}: ${multi.slice(0,8).map(a=>geoName(geoA(a))+' '+geoOcs(a).map(o=>GEO_OCE[o]).join('')).join(', ')}</div>`:'';
+    $('gc').innerHTML=`<div class="gchead"><div><div class="gnm">${GEO_OCE[cur]} ${esc(geoOcName(cur))}</div><div class="gzh">${L(`${all.length} negara punya pantai di sini`,`${all.length} countries have a coast here`)}</div></div></div>
+      <div class="seals">${feat.slice(0,14).map(chips).join('')}</div>${multiTxt}`;
+  };
+  draw();
+  $('gseaq').onclick=()=>runGeo('seaq');
+},
+seaq(){
+  const lv=LV(),pool=geoPool(),land=geoPoolAll().filter(a=>geoOcs(a).length===0),all=geoPoolAll();
+  const nm=a=>geoName(geoA(a)),withO=pool.filter(a=>geoOcs(a).length);
+  nextRound=()=>{
+    let q,opts,correct,right,hlIds=[],pre='';
+    if(lv===1){ /* country -> which ocean */
+      const t=geoPick(withO),good=geoOcs(t),bad=geoOcList().filter(o=>!good.includes(o)),g=good.filter(o=>o!=='sou')[0]||good[0];
+      const set=new Set([g]);for(const o of shuffle(bad)){if(set.size>=4)break;set.add(o)}
+      q=L(`${nm(t)} berbatasan dengan samudra apa?`,`Which ocean does ${nm(t)} border?`);
+      opts=shuffle([...set]).map(o=>({val:o,html:`<span class="tw">${GEO_OCE[o]} ${esc(geoOcName(o))}</span>`}));correct=g;pre=geoFlag(geoA(t).m.a)+'<br>';
+      right=()=>`${nm(t)}: ${good.map(geoOcName).join(' & ')}`;hlIds=[t];
+      var focus=t;
+    }else if(lv===2){ /* which country touches 2+ oceans */
+      const multi=pool.filter(a=>geoOcs(a).length>1),t=geoPick(multi.length?multi:withO);
+      const others=shuffle(all.filter(a=>geoOcs(a).length<=1)).slice(0,3);
+      q=L('Negara mana yang berbatasan dengan DUA samudra atau lebih?','Which country touches TWO or more oceans?');
+      opts=shuffle([t,...others]).map(a=>({val:a,html:`<span class="tw">${esc(nm(a))}</span>`}));correct=t;
+      right=()=>`${nm(t)}: ${geoOcs(t).map(geoOcName).join(' & ')}`;hlIds=[t];focus=t;
+    }else{ /* which country has coast on ocean X */
+      const o=geoPick(['pac','atl','ind']),yes=pool.filter(a=>geoOcs(a).includes(o)),t=geoPick(yes);
+      const no=shuffle(pool.filter(a=>!geoOcs(a).includes(o)).concat(land.slice(0,3))).slice(0,3);
+      q=L(`Negara mana yang punya pantai di ${geoOcName(o)}?`,`Which country has a coast on the ${geoOcName(o)}?`);
+      opts=shuffle([t,...no]).map(a=>({val:a,html:`<span class="tw">${esc(nm(a))}</span>`}));correct=t;
+      right=()=>`${nm(t)} ${GEO_OCE[o]} ${geoOcName(o)}`;hlIds=[];focus=null;var ocn=o;
+    }
+    quizRound({hearLabel:L('Dengar soal','Hear it'),hearFn:()=>say(q),autoHear:true,
+      promptHTML:`<div class="geoq">${pre}${esc(q)}</div>`,pickClass:'wide',options:opts,correct,
+      rightText:right,speakRight:()=>{praise();if(focus)GEO.hl={ids:hlIds,ok:true};setTimeout(()=>say(right()),600)},
+      hint:L('Lihat globe: samudra mana yang dekat dengan negaranya?','Look at the globe: which ocean is next to the country?')});
+    const gw=geoHost(true);$('stage').insertBefore(gw,$('stage').firstChild);
+    if(focus){const t=geoA(focus),c=t.m.o||t.cen;geoMount(gw,{rot:[-c[0],-c[1]*.8,0],k:t.m.o?2:1.15});GEO.hl={ids:hlIds}}
+    else{const c=GEO_SAM[ocn][1];geoMount(gw,{labels:true,rot:[-c[0],-c[1]*.7,0],k:.95});GEO.hl={ocean:c}}
+  };
+  nextRound();
+},
 isle(){
   const idn=geoA('ID'),isl=idn.m.isl,lv=LV(),pool=isl.slice(0,lv===0?5:lv===1?8:isl.length);
   nextRound=()=>{
@@ -3976,8 +4037,8 @@ isle(){
 };
 function runGeo(mode){
   mode=GEO_MODES[mode]?mode:(GEO_MODES[prefs.geoMode]?prefs.geoMode:'explore');prefs.geoMode=mode;save();
-  renderShell({tabs:[{k:'explore',label:'🌍 '+L('Jelajah','Explore')},{k:'find',label:'📍 '+L('Temukan','Find it')},{k:'flag',label:'🚩 '+L('Bendera','Flags')},{k:'cap',label:'🏛️ '+L('Ibu kota','Capitals')},{k:'isle',label:'🏝️ '+L('Pulau kita','Our islands')}],active:mode,onPick:runGeo,
-    hint:{explore:L('Putar globe, zoom, lalu ketuk negara untuk kenalan!','Spin and zoom the globe, then tap a country to meet it!'),find:L('Cari tempatnya di globe lalu ketuk.','Find the place on the globe, then tap it.'),flag:L('Lihat bendera, pilih nama negaranya.','Look at the flag, pick the country.'),cap:L('Cari ibu kota negara yang menyala.','Find the capital of the glowing country.'),isle:L('Kenali pulau-pulau Indonesia!','Meet the islands of Indonesia!')}[mode]});
+  renderShell({tabs:[{k:'explore',label:'🌍 '+L('Jelajah','Explore')},{k:'find',label:'📍 '+L('Temukan','Find it')},{k:'flag',label:'🚩 '+L('Bendera','Flags')},{k:'cap',label:'🏛️ '+L('Ibu kota','Capitals')},{k:'isle',label:'🏝️ '+L('Pulau kita','Our islands')},{k:'sea',label:'🌊 '+L('Samudra','Oceans')}],active:mode==='seaq'?'sea':mode,onPick:runGeo,
+    hint:{explore:L('Putar globe, zoom, lalu ketuk negara untuk kenalan!','Spin and zoom the globe, then tap a country to meet it!'),find:L('Cari tempatnya di globe lalu ketuk.','Find the place on the globe, then tap it.'),flag:L('Lihat bendera, pilih nama negaranya.','Look at the flag, pick the country.'),cap:L('Cari ibu kota negara yang menyala.','Find the capital of the glowing country.'),isle:L('Kenali pulau-pulau Indonesia!','Meet the islands of Indonesia!'),sea:L('Pilih samudra, lihat negara di sekitarnya!','Pick an ocean and see its countries!'),seaq:L('Negara mana ada di samudra mana?','Which countries touch which ocean?')}[mode]});
   const run=++GEO.run,st=$('stage');nextRound=null;
   st.innerHTML=`<div class="geoload">🌍 ${L('Memuat globe…','Loading the globe…')}</div>`;
   geoLoad().then(()=>{if(run!==GEO.run||curAct!=='geo')return;GEO_MODES[mode]()}).catch(()=>{if(run!==GEO.run)return;
@@ -4021,7 +4082,7 @@ const ACTS={
 const SECTS=[['m',['🔢 Matematika','🔢 Math']],['r',['📚 Membaca & Cerita','📚 Reading & Stories']],['b',['🌏 Bahasa Dunia','🌏 World Languages']],['n',['🧠 Logika & Nalar','🧠 Logic & Reasoning']],['f',['🎯 Fokus & Ketangkasan','🎯 Focus & Quickness']],['t',['🤖 Coding & Robotik','🤖 Coding & Robotics']],['g',['🌍 Dunia & Alam','🌍 World & Nature']],['s',['💛 Sosial & Emosi','💛 Feelings']]];
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
 /* ---------- question timer: counts up per question, praises + chimes when faster than the previous one ---------- */
-const QT_SKIP=/^(harian|robot|tangkas|cepat|memory|lafal)\||^geo\|explore\||^(angka|huruf)\|(card|draw)\||^kata\|card\||^korea\|(hangul|kata|salam)\||^algo\|read\||^fokus\|(tangkap|ikuti|garis)\|/;
+const QT_SKIP=/^(harian|robot|tangkas|cepat|memory|lafal)\||^geo\|(explore|sea)\||^(angka|huruf)\|(card|draw)\||^kata\|card\||^korea\|(hangul|kata|salam)\||^algo\|read\||^fokus\|(tangkap|ikuti|garis)\|/;
 if(!prefs.qt||typeof prefs.qt!=='object')prefs.qt={};
 let qt={key:null,run:false,t0:0,bad0:0};
 const qtKey=()=>curAct+'|'+(document.querySelector('#modes button.on')?.dataset.k||'')+'|'+(document.querySelector('.lvls button.on')?.dataset.i||0);
@@ -4501,7 +4562,7 @@ function renderHome(){
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
     ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Sora · v57 · ${privacyLink()} · ${termsLink()}</p>`;
+    <p class="ver">Learn With Sora · v58 · ${privacyLink()} · ${termsLink()}</p>`;
   document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('dailycard').onclick=()=>go('harian');
   document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
