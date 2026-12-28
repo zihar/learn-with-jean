@@ -367,6 +367,15 @@ svg.shape{width:84px;height:84px;display:block}
 .tkline{background:#fff;border-radius:16px;padding:8px}.tkstory{font-weight:700;text-align:center;background:#fff6d8;border-radius:14px;padding:8px 12px}.tkstep{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:800}.tkstep b{min-width:26px;text-align:center;font-size:22px}.tkstep .big{min-width:44px;padding:0 10px}
 #tkb{background:#fff;border-radius:16px;padding:10px;display:grid;gap:6px;justify-items:start;overflow:hidden;width:100%}.tkrow{display:flex}.tkbar{height:36px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;border:2px solid #fff;border-radius:6px;box-sizing:border-box;white-space:nowrap}.b1{background:#1c7ed6}.b2{background:#f59f00}.b3{background:#9b59f6}.dif{background:repeating-linear-gradient(45deg,#9b59f6,#9b59f6 6px,#b78af9 6px,#b78af9 12px)}
 .tkbr{height:20px;border:3px solid #35406a;border-bottom:none;border-radius:8px 8px 0 0;text-align:center;font-weight:800;color:#35406a;line-height:1;position:relative}.tkbr span{position:absolute;left:50%;top:-18px;transform:translateX(-50%);background:#fff;padding:0 6px;white-space:nowrap}
+.qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.qb{display:grid;justify-items:center;align-content:center;gap:2px;min-height:68px;padding:6px 4px;border-radius:20px;background:#fff;box-shadow:0 4px 0 #e4d8ff;font-size:13px}.qb i,.qb img{width:34px;height:34px;border-radius:50%;object-fit:contain;display:grid;place-items:center;font-style:normal;font-size:24px;background:#f3eeff}.qb b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qb.prem{background:#fff3c4;box-shadow:0 4px 0 #ecd9a6}.qb.prem i{background:#fff}
+.hsearch{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:0 14px;box-shadow:0 4px 0 #e4d8ff}.hsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;min-height:46px;color:var(--ink)}
+.ctiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ctile{--c2:color-mix(in srgb,var(--cc) 42%,#c6b4ef);display:grid;justify-items:start;align-content:end;gap:2px;min-height:118px;padding:12px 14px;border-radius:26px;background:color-mix(in srgb,var(--cc) 18%,#fff);box-shadow:0 8px 0 var(--c2);text-align:left}.ctile:active{transform:translateY(5px);box-shadow:0 3px 0 var(--c2)}.ctile .ce{font-size:40px;line-height:1}.ctile b{font-family:var(--disp);font-weight:800;font-size:17px;line-height:1.15}.ctile small{font-size:12px;font-weight:600;opacity:.75}
+.recent{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.qcard{flex:none;width:92px;display:grid;justify-items:center;gap:2px;padding:8px 6px;min-height:0;border-radius:20px;background:color-mix(in srgb,var(--cc) 17%,#fff);box-shadow:0 5px 0 color-mix(in srgb,var(--cc) 42%,#c6b4ef);font-size:12px;font-weight:700;line-height:1.1;text-align:center}.qcard{align-content:start!important;min-height:104px!important;height:auto}.qcard img{display:block;width:64px!important;height:64px!important;max-width:none;object-fit:contain}.onhome h1{flex:1 1 100%;text-align:center;order:-1}
+.catbar{display:flex;align-items:center;gap:10px}.cback{min-height:44px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:0 3px 0 #e4d8ff;font-weight:700;font-size:14px}
+#hmain[hidden]{display:none}
+.hero{padding:10px 14px!important;gap:10px!important}.hero .mascot{height:96px}.hero .meter{min-width:160px;gap:5px}.hero .hello{font-size:clamp(16px,4.2vw,19px)}
+.home{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}.actcard{min-height:140px!important;padding:12px 8px!important}.actcard .art{height:clamp(84px,22vw,108px)!important}.actcard .acl{font-size:16px!important}
+h1{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(20px,5.4vw,30px)}
 .gfact{background:#fff6d8;border-radius:14px;padding:8px 12px;font-weight:600}
 .geoask{display:grid;gap:8px;justify-items:center}
 .geoq{font-family:var(--disp);font-weight:800;font-size:clamp(20px,5vw,26px);text-align:center;line-height:1.25}
@@ -3093,7 +3102,7 @@ function runRobot(k){
   $('score').style.display='none';
   const st=x=>prefs.robot[x.k]||(prefs.robot[x.k]={m:[],s:[],done:false});
   if(!p){
-    $('stage').innerHTML=`<div class="rlist">${list.map(x=>{const n=st(x).s.length;return `<button class="rcard" data-k="${x.k}">
+    $('stage').innerHTML=`<div class="rlist">${list.map(x=>{const n=st(x).s.length;return `<button class="qcard" data-k="${x.k}">
       <span class="re">${x.e}</span><span class="rt"><b>${tx(x.t)}</b><small>⏱ ${tx(x.time)} · 💰 ± ${tx(x.cost)}</small>
       <small>${st(x).done?'✅ '+L('Selesai dibuat','Finished'):n?`${n} / ${x.steps.length} ${L('langkah','steps')}`:'🧰 '+x.mat.length+' '+L('bahan','materials')}</small></span></button>`}).join('')}</div>`;
     document.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>{sfx('tap');runRobot(b.dataset.k);document.querySelector('main').scrollTop=0});
@@ -4627,8 +4636,41 @@ function streakHTML(){
   const sub=done?L('hari ini beres!','done today!'):L(`hari ini ${Math.min(min,4)}/5 menit`,`today ${Math.min(min,4)}/5 min`);
   return `<span class="streak${done?'':' off'}" title="${L('Main 5 menit sehari supaya apinya tetap menyala','Play 5 minutes a day to keep the fire going')}"><i>🔥</i><b>${n}</b><span>${L('hari','days')}<small>${sub}</small></span></span>`;
 }
+const homeCard=([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`;
+const secEmoji=t=>tx(t).split(' ')[0],secName=t=>tx(t).split(' ').slice(1).join(' ');
+const SECT_CC={m:'#2f6fed',r:'#ff5d73',b:'#9b59f6',n:'#4b63d8',f:'#ff8a3d',t:'#14a3b8',g:'#1c7ed6',s:'#e0518a'};
+function homeBody(){
+  const entries=Object.entries(ACTS).filter(([k])=>k!=='harian');
+  const search=`<div class="hsearch"><span aria-hidden="true">🔍</span><input id="hsearch" type="search" placeholder="${L('Cari permainan…','Search games…')}" aria-label="${L('Cari permainan','Search games')}" autocomplete="off"></div><div id="hres"></div>`;
+  if(!homeCat){
+    const rec=(prefs.recent||[]).filter(k=>ACTS[k]&&k!=='harian'&&!actLocked(k)).slice(0,6);
+    const recent=rec.length?`<h2 class="sect">⏩ ${L('Lanjutkan','Continue')}</h2><div class="recent">${rec.map(k=>`<button class="qcard" data-k="${k}" style="--cc:${ACTS[k].color}"><img src="${ACTS[k].art||`assets/menu/${k}.webp`}" alt=""><span>${tx(ACTS[k].label)}</span></button>`).join('')}</div>`:'';
+    const tiles=SECTS.map(([g,t])=>{const ks=entries.filter(([k,a])=>a.grp===g);if(!ks.length)return '';const st=ks.reduce((n,[k])=>n+starsOf(k),0);
+      return `<button class="ctile" data-g="${g}" style="--cc:${SECT_CC[g]||'#7a4fd6'}"><span class="ce">${secEmoji(t)}</span><b>${secName(t)}</b><small>${ks.length} ${L('kegiatan','activities')}${st?` · ${STAR} ${st}`:''}</small></button>`}).join('');
+    return `${search}<div id="hmain">${recent}<h2 class="sect">🗂️ ${L('Pilih kategori','Pick a category')}</h2><div class="ctiles">${tiles}</div></div>`;
+  }
+  const sec=SECTS.find(x=>x[0]===homeCat)||SECTS[0];
+  return `${search}<div id="hmain"><div class="catbar"><button class="cback" id="cback">◀ ${L('Semua','All')}</button><h2 class="sect" style="margin:0">${tx(sec[1])}</h2></div>
+    <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${SECTS.map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${secEmoji(t)}</button>`).join('')}</div>
+    <div class="home">${entries.filter(([k,a])=>a.grp===homeCat).map(homeCard).join('')}</div></div>`;
+}
+function wireHome(){
+  document.querySelectorAll('.actcard,.qcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
+  document.querySelectorAll('.ctile').forEach(b=>b.onclick=()=>{homeCat=b.dataset.g;sfx('tap');renderHome()});
+  document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{homeCat=b.dataset.g;sfx('tap');renderHome()});
+  if($('cback'))$('cback').onclick=()=>{homeCat='';sfx('tap');renderHome()};
+  const inp=$('hsearch');
+  if(inp)inp.oninput=()=>{
+    const q=inp.value.trim().toLowerCase(),res=$('hres'),main=$('hmain');
+    if(!q){res.innerHTML='';main.hidden=false;return}
+    const hit=Object.entries(ACTS).filter(([k,a])=>k!=='harian'&&(a.label.join(' ')+' '+a.sub.join(' ')).toLowerCase().includes(q));
+    main.hidden=true;
+    res.innerHTML=hit.length?`<div class="home">${hit.map(homeCard).join('')}</div>`:`<p class="tag">😅 ${L('Belum ketemu. Coba kata lain ya!','Not found. Try another word!')}</p>`;
+    res.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
+  };
+}
 function renderHome(){
-  stopMic();nextRound=null;curAct=null;
+  document.body.classList.add('onhome');stopMic();nextRound=null;curAct=null;
   $('back').hidden=true;$('title').innerHTML='Learn With Sora<span class="dot">!</span>';
   const total=Object.keys(ACTS).reduce((s,k)=>s+starsOf(k),0),buddy=buddyOf();
   const tiers=[0,20,50,100],ico=['','🥉','🥈','🥇'];
@@ -4637,9 +4679,11 @@ function renderHome(){
   const pct=top?100:Math.round((total-prev)/(nx-prev)*100);
   const goal=top?L('🏆 Juara! Semua medali terkumpul','🏆 Champion! Every medal collected'):L(`${nx-total} bintang lagi menuju ${ico[ti+1]}`,`${nx-total} more stars to ${ico[ti+1]}`);
   $('screen').innerHTML=`
-    <button class="profbtn" id="profbtn">${loggedIn()?`<img src="${avSrc(prefs.prof.av)}" alt=""><span><b>${esc(kidName())}</b><small>${prefs.kidOrder.length>1?L('Profilku · ganti anak','My profile · switch child'):L('Profilku','My profile')}</small></span>`:`<i>👤</i><span><b>${L('Buat karaktermu','Create your character')}</b><small>${L('Pilih avatar & nama','Pick an avatar & name')}</small></span>`}</button>
-    <button class="certbtn" id="certbtn"><i>🏆</i><span><b>${L('Sertifikat pencapaian','Achievement certificate')}</b><small>${L('Bagikan ke WhatsApp, IG, Facebook','Share to WhatsApp, IG, Facebook')}</small></span></button>
-    ${isPremium()?'':`<button class="certbtn prembtn" id="prembtn"><i>👑</i><span><b>${L('Buka semua dengan Premium','Unlock everything with Premium')}</b><small>${L('Untuk Ayah & Bunda','For grown-ups')}</small></span></button>`}
+    <div class="qrow">
+      <button class="qb" id="profbtn">${loggedIn()?`<img src="${avSrc(prefs.prof.av)}" alt=""><b>${esc(kidName())}</b>`:`<i>👤</i><b>${L('Karakterku','My character')}</b>`}</button>
+      <button class="qb" id="certbtn"><i>🏆</i><b>${L('Sertifikat','Certificate')}</b></button>
+      ${isPremium()?`<button class="qb" id="repbtn"><i>📊</i><b>${L('Laporan','Report')}</b></button>`:`<button class="qb prem" id="prembtn"><i>👑</i><b>Premium</b></button>`}
+    </div>
     <div class="hero">
       <div class="mascot" id="mascot" role="button" aria-label="${L('Ganti teman','Switch friend')}"><img src="${charSrc(buddy,'senang')}" alt="${CNAME[buddy]}"></div>
       <div class="meter">
@@ -4654,12 +4698,11 @@ function renderHome(){
     </div>
     <p class="tag">${L('Mau belajar apa hari ini','What shall we learn today')}${esc(commaName())}? 🎈</p>
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
-    <div class="cats" id="cats" role="group" aria-label="${L('Kategori','Categories')}">${[['',['✨ Semua','✨ All']],...SECTS].map(([g,t])=>`<button data-g="${g}" class="${g===homeCat?'on':''}">${tx(t)}</button>`).join('')}</div>
-    ${SECTS.filter(([g])=>!homeCat||g===homeCat).map(([g,t])=>`<h2 class="sect">${tx(t)}</h2><div class="home">${Object.entries(ACTS).filter(([k,a])=>a.grp===g).map(([k,a],i)=>`<button class="actcard" data-k="${k}" style="--cc:${a.color};--i:${i}"><img class="art" src="${a.art||`assets/menu/${k}.webp`}" alt=""><span class="acl">${tx(a.label)}</span><span class="acs">${tx(a.sub)}</span><span class="starbadge">${STAR} ${starsOf(k)}${medal(k)}</span>${actLocked(k)?`<span class="prembadge">👑 Premium</span>`:''}</button>`).join('')}</div>`).join('')}
-    <p class="ver">Learn With Sora · v59 · ${privacyLink()} · ${termsLink()}</p>`;
-  document.querySelectorAll('.actcard').forEach(b=>b.onclick=()=>go(b.dataset.k));
+    ${homeBody()}
+    <p class="ver">Learn With Sora · v60 · ${privacyLink()} · ${termsLink()}</p>`;
+  wireHome();
   $('dailycard').onclick=()=>go('harian');
-  document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{const x=$('cats').scrollLeft;homeCat=b.dataset.g;sfx('tap');renderHome();$('cats').scrollLeft=x});
+  if($('repbtn'))$('repbtn').onclick=()=>{sfx('tap');openReport(7)};
   $('album').onclick=openAlbum;
   $('certbtn').onclick=()=>{sfx('tap');openCert()};
   if($('prembtn'))$('prembtn').onclick=()=>openPaywall();
@@ -4674,7 +4717,8 @@ let relang=false;
 function go(view){
   if(view==='home'||!ACTS[view]){location.hash='home';renderHome();return}
   if(actLocked(view)){if(curAct||!$('screen').querySelector('.actcard')){location.hash='home';renderHome()}openPaywall();return}
-  location.hash=view;stopMic();nextRound=null;curAct=view;sfx('tap');
+  if(view!=='harian'&&!relang){prefs.recent=[view].concat((prefs.recent||[]).filter(k=>k!==view)).slice(0,8);save()}
+  document.body.classList.remove('onhome');location.hash=view;stopMic();nextRound=null;curAct=view;sfx('tap');
   $('back').hidden=false;$('title').textContent=actTitle(view);
   preloadChar(hostOf(view));
   ACTS[view].run();
