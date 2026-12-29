@@ -72,20 +72,18 @@ Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 
 
 **Bahasa Indonesia (v63)** memakai rekaman di `assets/audio/id/<karakter>/` (±3.700 file kecil, 40 MB): tiap karakter punya suara sendiri, dan yang bicara adalah karakter yang menemani kegiatan itu. Suaranya buatan AI (Google Cloud Text-to-Speech, WaveNet id-ID A dan D), nadanya dinaikkan dengan ffmpeg supaya terdengar muda. Soal acak (soal cerita, angka besar) dirangkai dari potongan rekaman (`voicePlan` di `index.html`). Nama anak tidak pernah dikirim atau direkam: di suara, namanya diganti "kamu".
 
-**Bahasa Inggris** masih memakai rekaman Noelle (Apple) di `assets/audio/en/` (±720 file). ⚠️ Lisensi suara Apple tidak mengizinkan pemakaian komersial: ganti sebelum aplikasi dijual.
+**Bahasa Inggris (v64)** dibuat dengan cara yang sama di `assets/audio/en/<karakter>/` (±3.850 file, 41 MB): WaveNet en-US F (Mochi), C (Sora), G (Kiko), D (Taro), B (Leo). Nama anak diganti "you". Rekaman lama dari Apple (Noelle) sudah dihapus karena lisensinya tidak mengizinkan pemakaian komersial.
 
 Saat aplikasi dibuka hanya `manifest.json` yang diunduh; setiap file baru diambil saat kalimatnya pertama kali diucapkan. Kalimat yang tidak punya rekaman memakai suara perangkat.
 
-Merekam ulang bahasa Indonesia setelah kalimat berubah (hanya yang baru yang direkam; perlu ffmpeg, Playwright, dan `GOOGLE_TTS_KEY=...` di `~/.config/google-tts.env`, jangan pernah masuk repo):
+Merekam ulang setelah kalimat berubah (hanya yang baru yang direkam; perlu ffmpeg, Playwright, dan `GOOGLE_TTS_KEY=...` di `~/.config/google-tts.env`, jangan pernah masuk repo):
 
 ```
-NODE_PATH=/path/to/node_modules node tools/make-voice-id.cjs --dry   # lihat dulu
-NODE_PATH=/path/to/node_modules node tools/make-voice-id.cjs
+NODE_PATH=/path/to/node_modules node tools/make-voice.cjs id --dry   # lihat dulu; en untuk Inggris
+NODE_PATH=/path/to/node_modules node tools/make-voice.cjs id
 ```
 
-Daftar kalimatnya dari `window.LWJ_voices()` dan `tools/voice-hints.json`. Semua rekaman ulang sekitar 240 ribu karakter; kuota gratis WaveNet 4 juta per bulan. Setelan suara tiap karakter ada di `CHAR` dalam alat itu.
-
-Rekaman Inggris: `node tools/make-audio.cjs en "Noelle (Enhanced)"` (macOS).
+Daftar kalimatnya dari `window.LWJ_voices(bahasa)` dan `tools/voice-hints.json`. Merekam ulang semuanya sekitar 240 ribu karakter (Indonesia) dan 175 ribu (Inggris); kuota gratis WaveNet 4 juta per bulan. Setelan suara tiap karakter ada di `CHAR` dalam alat itu.
 
 ## Fitur suara (mikrofon)
 

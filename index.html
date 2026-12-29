@@ -1195,7 +1195,7 @@ function enWord(n){
 const word=n=>lang==='id'?idWord(n):enWord(n);
 
 /* ---------- speech out ---------- */
-/* Speech: a recorded voice pack (assets/audio/<lang>/, made by tools/make-audio.cjs) is used when it
+/* Speech: a recorded voice pack (assets/audio/<lang>/<char>/, made by tools/make-voice.cjs) is used when it
    has the sentence; anything else falls back to the device voice, preferring Premium/Enhanced voices. */
 const normText=t=>String(t).trim().replace(/\s+/g,' ');
 const fnv=t=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(t)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -1206,14 +1206,23 @@ function stopSrc(){(vsrc||[]).forEach(s=>{try{s.stop()}catch(e){}});vsrc=null}
 let talkHook=null,talking=false;
 function setTalk(on){talking=on;if(talkHook)talkHook(on)}
 function stopVoice(){vtok++;stopSrc();setTalk(false)}
-/* Indonesian is recorded per character (assets/audio/id/<char>/, tools/make-voice-id.cjs). A sentence that is not
+/* Lines are recorded per character (assets/audio/<lang>/<char>/, tools/make-voice.cjs). A sentence that is not
    recorded whole is joined from recorded sentences and "~" fragments (numbers, objects, linking words). */
 const EMO={'🍎':'apel','⭐':'bintang','🎈':'balon','🐥':'anak ayam','🌸':'bunga','🚗':'mobil','🐟':'ikan','🍓':'stroberi','🧸':'boneka','🍀':'daun semanggi','🦆':'bebek','🍌':'pisang','🍇':'anggur','🍊':'jeruk','🍉':'semangka'};
-const deEmo=t=>normText(t.replace(/\p{Extended_Pictographic}\uFE0F?/gu,e=>EMO[e]||EMO[e.replace('\uFE0F','')]||'').replace(/\s+([.,!?])/g,'$1'));
+const EMO_EN={'🍎':'apples','⭐':'stars','🎈':'balloons','🐥':'chicks','🌸':'flowers','🚗':'cars','🐟':'fish','🍓':'strawberries','🧸':'teddy bears','🍀':'clovers','🦆':'ducks','🍌':'bananas','🍇':'grapes','🍊':'oranges','🍉':'watermelons'};
+const oneEN=w=>w==='fish'?w:w.replace(/rries$/,'rry').replace(/s$/,'');
+const deEmo=(t,lg)=>normText(t.replace(/(?:(?<!\d)(1) )?(\p{Extended_Pictographic}\uFE0F?)/gu,(m,one,e)=>{const M=lg==='en'?EMO_EN:EMO,w=M[e]||M[e.replace('\uFE0F','')]||'';return one?'1 '+(lg==='en'?oneEN(w):w):w}).replace(/\s+([.,!?])/g,'$1'));
 const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-let NUMW=null;
-function fragPlan(sen,has){
-  if(!NUMW){NUMW=new Map();for(let n=0;n<=100;n++)NUMW.set(idWord(n),n)}
+const NUMWS={};
+/* a child's name is never recorded: in English lines it becomes "you", with the verbs to match */
+function youEN(t,nm){
+  const n=reEsc(nm),y=t.replace(new RegExp('(?<![\\p{L}])does '+n+'(?![\\p{L}])','giu'),'do you')
+    .replace(new RegExp('^'+n+' has(?![\\p{L}])','iu'),'You have').replace(new RegExp('^'+n+' is(?![\\p{L}])','iu'),'You are');
+  return (y.startsWith('You have')?y.replace(', then gets ',', then get ').replace(', then gives away ',', then give away '):y)
+    .replace(new RegExp('(?<![\\p{L}])'+n+'(?![\\p{L}])','giu'),(m,at)=>at?'you':'You');
+}
+function fragPlan(sen,has,lg){
+  const NUMW=NUMWS[lg]||(NUMWS[lg]=new Map(Array.from({length:101},(_,n)=>[lg==='en'?enWord(n):idWord(n),n])));
   const w=sen.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,'').split(/\s+/).filter(Boolean),out=[];
   for(let i=0;i<w.length;){
     let hit=0;
@@ -1226,15 +1235,15 @@ function fragPlan(sen,has){
   return out.length?out:null;
 }
 /* -> [{t: recorded text, gap: seconds of silence before it}] or null */
-function voicePlan(text,has){
+function voicePlan(text,has,lg){
   if(has(text))return[{t:text,gap:0}];
   const nm=kidNm();
   if(nm){const t=normText(text.replace(new RegExp('[, ]+'+reEsc(nm)+'(?![\\p{L}])','giu'),''));if(has(t))return[{t,gap:0}]}
   const out=[];
-  for(const raw of deEmo(text).split(/(?<=[.!?])\s+/)){
-    const kamu=nm?raw.replace(new RegExp('(?<![\\p{L}])'+reEsc(nm)+'(?![\\p{L}])','giu'),(m,at)=>at?'kamu':'Kamu'):raw;
+  for(const raw of deEmo(text,lg).split(/(?<=[.!?])\s+/)){
+    const kamu=nm&&lg==='en'?youEN(raw,nm):nm?raw.replace(new RegExp('(?<![\\p{L}])'+reEsc(nm)+'(?![\\p{L}])','giu'),(m,at)=>at?'kamu':'Kamu'):raw;
     let got=null;
-    for(const x of new Set([raw,kamu])){const y=[x,x.replace(/\.$/,'')].find(has);got=y?[y]:fragPlan(x,has);if(got)break}
+    for(const x of new Set([raw,kamu])){const y=[x,x.replace(/\.$/,'')].find(has);got=y?[y]:fragPlan(x,has,lg);if(got)break}
     if(!got)return null;
     got.forEach((t,i)=>out.push({t,gap:!out.length?0:i?.03:.25}));
   }
@@ -1243,7 +1252,7 @@ function voicePlan(text,has){
 function playVoice(text,lg,who){
   const pack=VPACK[lg];if(!pack)return false;
   const me=who||hostOf(curAct),chars=Object.keys(pack).sort((a,b)=>(b===me)-(a===me));
-  let plan=null,ch='';for(ch of chars){plan=voicePlan(text,t=>pack[ch].has(fnv(lg+'|'+t)));if(plan)break}
+  let plan=null,ch='';for(ch of chars){plan=voicePlan(text,t=>pack[ch].has(fnv(lg+'|'+t)),lg);if(plan)break}
   if(!plan)return false;
   const c=AC();if(!c)return false;
   const tok=vtok;
@@ -1734,7 +1743,7 @@ function runAngka(mode){
 /* ---------- ACTIVITY: Huruf ---------- */
 const WTR={"🍎": ["Apple", "Apel", "苹果", "píngguǒ"], "⚽": ["Ball", "Bola", "球", "qiú"], "🍒": ["Cherry", "Ceri", "樱桃", "yīngtáo"], "🐱": ["Cat", "Kucing", "猫", "māo"], "🎲": ["Dice", "Dadu", "骰子", "tóuzi"], "🐶": ["Dog", "Anjing", "狗", "gǒu"], "🍦": ["Ice cream", "Es krim", "冰淇淋", "bīngqílín"], "🐘": ["Elephant", "Gajah", "大象", "dàxiàng"], "📷": ["Photo", "Foto", "照片", "zhàopiàn"], "🐟": ["Fish", "Ikan", "鱼", "yú"], "🦒": ["Giraffe", "Jerapah", "长颈鹿", "chángjǐnglù"], "🦈": ["Shark", "Hiu", "鲨鱼", "shāyú"], "🎩": ["Hat", "Topi", "帽子", "màozi"], "🧃": ["Juice", "Jus", "果汁", "guǒzhī"], "🍊": ["Orange", "Jeruk", "橙子", "chéngzi"], "🪁": ["Kite", "Layang-layang", "风筝", "fēngzheng"], "🐝": ["Bee", "Lebah", "蜜蜂", "mìfēng"], "🦁": ["Lion", "Singa", "狮子", "shīzi"], "🚗": ["Car", "Mobil", "汽车", "qìchē"], "🌙": ["Moon", "Bulan", "月亮", "yuèliang"], "🍍": ["Pineapple", "Nanas", "菠萝", "bōluó"], "🪺": ["Nest", "Sarang", "鸟窝", "niǎowō"], "🟧": ["Orange", "Oranye", "橙色", "chéngsè"], "🍌": ["Banana", "Pisang", "香蕉", "xiāngjiāo"], "🐷": ["Pig", "Babi", "猪", "zhū"], "👑": ["Queen", "Ratu", "女王", "nǚwáng"], "🤖": ["Robot", "Robot", "机器人", "jīqìrén"], "🐰": ["Rabbit", "Kelinci", "兔子", "tùzi"], "🐜": ["Ant", "Semut", "蚂蚁", "mǎyǐ"], "☀️": ["Sun", "Matahari", "太阳", "tàiyáng"], "🐯": ["Tiger", "Harimau", "老虎", "lǎohǔ"], "🐍": ["Snake", "Ular", "蛇", "shé"], "☂️": ["Umbrella", "Payung", "雨伞", "yǔsǎn"], "🚐": ["Van", "Van", "面包车", "miànbāochē"], "🎻": ["Violin", "Biola", "小提琴", "xiǎotíqín"], "🥕": ["Carrot", "Wortel", "胡萝卜", "húluóbo"], "🐳": ["Whale", "Paus", "鲸鱼", "jīngyú"], "🎼": ["Xylophone", "Xilofon", "木琴", "mùqín"], "🪀": ["Yoyo", "Yoyo", "悠悠球", "yōuyōuqiú"], "🦓": ["Zebra", "Zebra", "斑马", "bānmǎ"]};
 const WL={en:['English',0,'en-US'],id:['Indonesia',1,'id-ID'],zh:['中文',2,'zh-CN']};
-function sayIn(k,t){if(k==='id'){say(t,'id');return}try{stopVoice();hushTTS();const u=new SpeechSynthesisUtterance(t);u.lang=WL[k][2];const all=speechSynthesis.getVoices(),f=x=>x.lang.replace('_','-').toLowerCase();const v=all.find(x=>f(x)===u.lang.toLowerCase())||all.find(x=>f(x).startsWith(k));if(v)u.voice=v;u.rate=.8;speakU(u)}catch(e){}}
+function sayIn(k,t){if(k==='id'||k==='en'){say(t,k);return}try{stopVoice();hushTTS();const u=new SpeechSynthesisUtterance(t);u.lang=WL[k][2];const all=speechSynthesis.getVoices(),f=x=>x.lang.replace('_','-').toLowerCase();const v=all.find(x=>f(x)===u.lang.toLowerCase())||all.find(x=>f(x).startsWith(k));if(v)u.voice=v;u.rate=.8;speakU(u)}catch(e){}}
 function runHuruf(mode){
   mode=mode||prefs.hurufMode||'card';prefs.hurufMode=mode;save();
   let deck=[],cur='A';
@@ -2577,7 +2586,7 @@ function runRasa(mode){
   nextRound();
 }
 
-/* ---------- fixed phrases the app speaks (read by tools/make-audio.cjs to build the voice pack) ---------- */
+/* ---------- fixed phrases the app speaks (shared by both voice packs, see LWJ_voices) ---------- */
 window.LWJ_phrases=function(lg){
   const keep=lang;lang=lg;const out=new Set(),A=x=>out.add(normText(x)),ID=lg==='id';
   try{
@@ -2611,10 +2620,10 @@ window.LWJ_phrases=function(lg){
   return [...out];
 };
 
-/* Indonesian lines and who speaks them, for tools/make-voice-id.cjs: [[text, spoken text, [characters]]].
+/* All recorded lines and who speaks them, for tools/make-voice.cjs: [[text, spoken text, [characters]]].
    A text starting with "~" is a fragment for joining. Never contains a child's name. */
-window.LWJ_voices=async function(){
-  await geoLoad();
+window.LWJ_voices=async function(lg){
+  await geoLoad();if(lg==='en')return voicesEN();
   const base=window.LWJ_phrases('id'),keep=lang,out=new Map();lang='id';
   const A=(who,...ts)=>ts.flat(3).forEach(t=>{t=normText(t);if(!t)return;const s=out.get(t)||out.set(t,new Set()).get(t);[].concat(who).forEach(c=>s.add(c))});
   const F=(who,...ts)=>A(who,ts.flat(3).map(t=>'~'+t.toLowerCase())),R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
@@ -2672,6 +2681,64 @@ window.LWJ_voices=async function(){
   }finally{lang=keep}
   return [...out].map(([t,c])=>[t,deEmo(t.replace(/^~/,'')),[...c]]);
 };
+function voicesEN(){
+  const base=window.LWJ_phrases('en'),keep=lang,out=new Map();lang='en';
+  const A=(who,...ts)=>ts.flat(3).forEach(t=>{t=normText(t);if(!t)return;const s=out.get(t)||out.set(t,new Set()).get(t);[].concat(who).forEach(c=>s.add(c))});
+  const F=(who,...ts)=>A(who,ts.flat(3).map(t=>'~'+t.toLowerCase())),R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+  try{
+    const H=HOST,words=new Set(readWords().flatMap(w=>[w.text,...w.parts])),vocab=new Set(Object.values(VOCAB).flat().map(w=>w[0])),alg=new Set(ALESSON.flatMap(p=>[tx(p.r)+' '+tx(p.q),tx(p.w)].map(normText)));
+    const feel=new Set(Object.keys(FEEL).flatMap(p=>[tx(FEELTIP[p]),tx(FEEL[p])+'. '+tx(FEELTIP[p])]).map(normText));
+    base.forEach(t=>{
+      if(PRAISE.en.includes(t)||t===T('try')){A(CAST,t);return}
+      if(alg.has(t))return;
+      if(words.has(t))A(H.baca,t);if(vocab.has(t))A(H.kata,t);
+      if((words.has(t)&&t.length>1)||(vocab.has(t)&&!COLORS.some(x=>colorName(x)===t)&&!SHAPES.some(x=>shapeName(x)===t)))return;
+      const w=/^\d+$/.test(t)?[H.angka,H.soal]:/^[A-Z]$/.test(t)?[H.huruf,H.memory]:t===T('count')?[H.hitung,H.nilai]:t===T('more')?H.hitung
+        :/^[a-z]$/.test(t)||/^[A-Z] for /.test(t)?H.huruf:/o'clock$|^half past|^What time/.test(t)?H.jam:/rupiah|How much money/.test(t)?H.uang
+        :/^ten plus| is .* and what\?$|needs how many|^Split /.test(t)?H.sepuluh:/ plus /.test(t)?H.tambah
+        :/^Hi! I am (\w+)/.test(t)?CAST.filter(c=>t.endsWith(CNAME[c])):/at step|the star yet/.test(t)?[...new Set(Object.values(AHOST))]
+        :feel.has(t)||/ feel\?$/.test(t)?H.rasa
+        :/^How many|longest|shortest|heavier|lighter|fruit has/.test(t)?H.ukur:H.bentuk;
+      A(w,t)});
+    for(let h=1;h<=12;h++)A(H.jam,timeSay(h,15),timeSay(h,45));
+    A(H.uang,R(1,200).map(n=>`${n*500} rupiah`),SHOP.map(([,n])=>[8500,11500,12500,14000,16500,18000,19500].map(v=>`The ${tx(n)} costs ${v} rupiah. Pay the exact amount.`)));
+    ALESSON.forEach(p=>A(p.c,tx(p.r)+' '+tx(p.q),tx(p.w)));
+    TUT.forEach(t=>A(t.c,tx(t.d).replace('{n}','')));
+    A(H.sepuluh,R(0,100));A(H.tambah,R(0,100));A(H.soal,R(1,9).map(n=>n*100));
+    F([H.sepuluh,H.tambah],'plus');F(H.sepuluh,'is','and what','needs how many more to make','split','into');
+    /* story sums; "you" stands in for the child's name */
+    const ob=OBJS.map(o=>EMO_EN[o]),who=['Sora','Ben','Sara','Sister','Brother'];
+    F(H.soal,ob,ob.map(oneEN),ob.map(o=>['1 '+oneEN(o),...R(2,20).map(n=>`${n} ${o}`)]),who.map(w=>w+' has'),'you have','each has','then gets','then get','more','then gives away','then give away',
+      R(1,20).map(n=>['then gets','then get'].map(v=>`${v} ${n} more`).concat(['then gives away','then give away'].map(v=>`${v} ${n}`))),'plus','minus','equals');
+    A(H.soal,'How many in all?','How many left?',who.map(w=>`How many more does ${w} have?`),'How many more do you have?',ob.map(o=>`How many ${o} in all?`));
+    ['plates','boxes','baskets'].forEach(b=>A(H.soal,R(2,10).map(g=>`There are ${g} ${b}.`)));
+    const ns=['Sora','Kiko','Taro','Mochi','Leo','you'];
+    ['taller','faster','older'].forEach(r=>ns.forEach(a=>ns.forEach(b=>{if(a!==b)A(H.nalar,`${a==='you'?'You are':a+' is'} ${r} than ${b}.`)})));
+    A(H.nalar,['tallest','shortest','fastest','slowest','oldest','youngest'].map(x=>`Who is the ${x}?`));
+    A(H.fokus,R(1,20).map(n=>[`${n} red line${n>1?'s are':' is'} not in the example.`,`${n} line${n>1?'s':''} still missing.`]));
+    A(H.jepang,[0,1,2].map(r=>[['most','fewest'].map(x=>`Which one has ${jpSup(r,'',x)}?`),['biggest','smallest'].map(x=>`Which circle is ${jpSup(r,'',x)}?`)]));
+    A(H.jepang,'Look at the code. Tap the number for each shape, from the left.','Done!','Whose shadow is this?','Which shape is on top?','Which shape is at the very bottom?','How many cubes?','How many cubes? Count the hidden ones too.','Which one has the same amount as this card?');
+    A(H.otak,Object.values(OSET).flat().map(q=>tx(q.t)));
+    A(H.putri,PRI.map(d=>[d.p.map(tx),tx(d.q),tx(d.w)]),'Try again');
+    BIC.forEach(d=>{d.p.forEach(p=>{A(p.w||H.bicara,p.t[1]);A(H.bicara,p.t[1].split(' ').map(w=>w.toLowerCase().replace(/[^\p{L}-]/gu,'')))});A(H.bicara,d.ask[1])});
+    A(H.robot,ROB.flat().map(r=>r.steps.map(tx)));
+    PH.en.huruf.forEach(x=>A(H.lafal,x[1],x[3]));PH.en.khusus.forEach(x=>A(H.lafal,x[1],x[2].map(w=>w[1])));
+    PH.en.gabung.concat(PRON.en).forEach(x=>A(H.lafal,x[1].join('')));
+    A(H.cepat,'Out of lives. Let’s try again!');
+    A(CAST,'Hmm… not those ones. Which one is it?');
+    A('kiko','Hooray! You collected every sticker!','A new sticker!','Who’s playing today?','This part is for Premium members. Ask a grown-up!');
+    F('kiko','collect','more stars to unlock','more coins');
+    const G=H.geo,all=GEO.feats.map(x=>x.m.a).filter((a,i,l)=>a&&geoA(a)&&l.indexOf(a)===i),nm=a=>geoName(geoA(a));
+    const oc=geoOcList().map(geoOcName),places=[...all.map(nm),...oc,...Object.values(GEO_BEN).map(tx)];
+    A(G,places,places.map(n=>[`Tap ${n} on the globe`,`Let's find ${n}!`]),all.map(a=>`That is ${nm(a)}.`),oc.map(o=>`That is the ${o}.`),'That is a small sea.','Try again!','Look over here.','Whose flag is this?','Which island is glowing on the map?','Which country touches TWO or more oceans?');
+    all.forEach(a=>{const x=geoA(a),m=x.m,os=geoOcs(a);if(m.f)A(G,nm(a)+'. '+m.f[2]);if(m.p&&m.u)A(G,geoCap(x),`What is the capital of ${nm(a)}?`);
+      if(os.length&&m.u)A(G,`${nm(a)}: ${os.map(geoOcName).join(' & ')}`)});
+    GP_MID.forEach(a=>{if(geoOcs(a).length)A(G,`Which ocean does ${nm(a)} border?`)});
+    ['pac','atl','ind'].forEach(o=>{A(G,`Which country has a coast on the ${geoOcName(o)}?`);GP_EASY.forEach(a=>{if(geoOcs(a).includes(o))A(G,`${nm(a)} ${GEO_OCE[o]} ${geoOcName(o)}`)})});
+    geoA('ID').m.isl.forEach(t=>A(G,`${t[1]}. ${t[4]}`));
+  }finally{lang=keep}
+  return [...out].map(([t,c])=>[t,deEmo(t.replace(/^~/,''),'en'),[...c]]);
+}
 
 
 /* ---------- ACTIVITY: Asah Otak ---------- */
@@ -2827,7 +2894,7 @@ function runPutri(){
   /* v = [id,en]; z = [hanzi, hanzi+pinyin] */
   const txt=(v,z)=>sl==='zh'?z[1]:v[sl==='en'?1:0];
   const plain=(v,z)=>sl==='zh'?z[0]:v[sl==='en'?1:0];
-  const speak=t=>{if(sl==='zh'){sayIn('zh',t);return}if(sl==='id'){say(t,'id');return}try{stopVoice();hushTTS();const u=new SpeechSynthesisUtterance(t);u.lang=sl==='id'?'id-ID':'en-US';u.rate=.82;u.pitch=1.1;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(sl));if(v)u.voice=v;speakU(u)}catch(e){}};
+  const speak=t=>{if(sl==='zh'){sayIn('zh',t);return}say(t,sl)};
   const sw=()=>`<select class="slang" aria-label="${L('Bahasa cerita','Story language')}">${LG.map(x=>`<option value="${x[0]}" ${x[0]===sl?'selected':''}>${x[1]}</option>`).join('')}</select>`;
   const wire=again=>{document.querySelector('.slang').onchange=e=>{hushTTS();stopVoice();sfx('tap');sl=prefs.storyLang=e.target.value;save();again()}};
   const list=()=>{
@@ -3106,7 +3173,7 @@ const PH={
   gabung:[['⚽',['bo','la']],['📖',['bu','ku']],['🍞',['ro','ti']],['🐄',['sa','pi']],['👕',['ba','ju']],['🥛',['su','su']],['👟',['se','pa','tu']],['🚲',['se','pe','da']],['🧸',['bo','ne','ka']],['🥥',['ke','la','pa']],['🌺',['bu','nga']],['🦟',['nya','muk']]]
  },
  en:{
-  huruf:[['a','ah','🍎','apple'],['b','buh','⚽','ball'],['c','kuh','🐱','cat'],['d','duh','🐶','dog'],['e','eh','🥚','egg'],['f','fff','🐟','fish'],['g','guh','🐐','goat'],['h','huh','🎩','hat'],['i','ih','🐛','insect'],['j','juh','🧃','juice'],['k','kuh','🪁','kite'],['l','lll','🦁','lion'],['m','mmm','🌙','moon'],['n','nnn','🪺','nest'],['o','o','🐙','octopus'],['p','puh','🐷','pig'],['q','kwuh','👑','queen'],['r','rrr','🐰','rabbit'],['s','sss','☀️','sun'],['t','tuh','🐯','tiger'],['u','uh','☂️','umbrella'],['v','vvv','🚐','van'],['w','wuh','🐳','whale'],['x','ks','📦','box'],['y','yuh','🪀','yoyo'],['z','zzz','🦓','zebra']],
+  huruf:[['a','ah','🍎','apple'],['b','buh','⚽','ball'],['c','kuh','🐱','cat'],['d','duh','🐶','dog'],['e','eh','🥚','egg'],['f','fff','🐟','fish'],['g','guh','🐐','goat'],['h','huh','🎩','hat'],['i','ih','🐛','insect'],['j','juh','🧃','juice'],['k','kuh','🪁','kite'],['l','lll','🦁','lion'],['m','mmm','🌙','moon'],['n','nnn','🪺','nest'],['o','ŏ','🐙','octopus'],['p','puh','🐷','pig'],['q','kwuh','👑','queen'],['r','rrr','🐰','rabbit'],['s','sss','☀️','sun'],['t','tuh','🐯','tiger'],['u','uh','☂️','umbrella'],['v','vvv','🚐','van'],['w','wuh','🐳','whale'],['x','ks','📦','box'],['y','yuh','🪀','yoyo'],['z','zzz','🦓','zebra']],
   khusus:[['sh','shh',[['🚢','ship'],['🦈','shark'],['🐟','fish']]],['ch','chuh',[['🐥','chick'],['🧀','cheese'],['🪑','chair']]],['th','thh',[['👍','thumb'],['🛁','bath'],['🦷','tooth']]],['ee','ee',[['🐝','bee'],['🌳','tree'],['🐑','sheep']]],['oo','oo',[['🌙','moon'],['🥄','spoon'],['🦘','kangaroo']]],['ai','ay',[['🌧️','rain'],['🚆','train'],['🐌','snail']]],['ng','ng',[['💍','ring'],['👑','king'],['🎵','song']]]],
   gabung:[['🐱',['c','a','t']],['🐶',['d','o','g']],['☀️',['s','u','n']],['🎩',['h','a','t']],['🐷',['p','i','g']],['🚌',['b','u','s']],['🛏️',['b','e','d']],['🦊',['f','o','x']],['🥤',['c','u','p']],['🐔',['h','e','n']],['🚢',['sh','i','p']],['🐟',['f','i','sh']]]
  }
