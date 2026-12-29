@@ -1200,7 +1200,8 @@ const word=n=>lang==='id'?idWord(n):enWord(n);
 const normText=t=>String(t).trim().replace(/\s+/g,' ');
 const fnv=t=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(t)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
 const VPACK={},vcache=new Map();let vsrc=null,vtok=0;
-['en','id'].forEach(l=>fetch(`assets/audio/${l}/manifest.json`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.files)VPACK[l]=Array.isArray(j.files)?{'':new Set(j.files)}:Object.fromEntries(Object.entries(j.files).map(([c,f])=>[c,new Set(f)]))}).catch(()=>{}));
+/* no-cache: the server lets browsers keep files for 7 days, and an old list would point at recordings that are gone */
+['en','id'].forEach(l=>fetch(`assets/audio/${l}/manifest.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.files)VPACK[l]=Array.isArray(j.files)?{'':new Set(j.files)}:Object.fromEntries(Object.entries(j.files).map(([c,f])=>[c,new Set(f)]))}).catch(()=>{}));
 function stopSrc(){(vsrc||[]).forEach(s=>{try{s.stop()}catch(e){}});vsrc=null}
 /* told when a voice starts and stops, so an animated character can move its mouth */
 let talkHook=null,talking=false;
@@ -5174,7 +5175,7 @@ function renderHome(){
     <p class="tag">${L('Mau belajar apa hari ini','What shall we learn today')}${esc(commaName())}? 🎈</p>
     <button class="dailycard" id="dailycard"><img src="${charSrc('leo','senang')}" alt="Leo"><span><b>📅 ${L('Latihan Hari Ini','Today’s Practice')}</b><small>${(n=>n===3?L('Selesai semua, hebat!','All done, great job!'):L(`15 menit bareng Leo · ${n} dari 3 selesai`,`15 minutes with Leo · ${n} of 3 done`))(PLAN.filter(x=>(daily().t[x[0]]||0)>=PLAN_S).length)}</small></span><i>▶</i></button>
     ${homeBody()}
-    <p class="ver">Learn With Sora · v64 · ${privacyLink()} · ${termsLink()}<br>${L('Suara karakter dibuat dengan AI','Character voices are made with AI')}</p>`;
+    <p class="ver">Learn With Sora · v65 · ${privacyLink()} · ${termsLink()}<br>${L('Suara karakter dibuat dengan AI','Character voices are made with AI')}</p>`;
   wireHome();
   $('dailycard').onclick=()=>go('harian');
   if($('repbtn'))$('repbtn').onclick=()=>{sfx('tap');parentGate(()=>openReport())};
