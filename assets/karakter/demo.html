@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo karakter</title>
+<style>
+body{font:16px system-ui,sans-serif;margin:0;padding:20px;background:#eaf4ff;color:#23324a}
+#panggung{display:flex;flex-wrap:wrap;gap:70px 60px;justify-content:center;align-items:flex-end;padding:70px 20px 40px}
+#panggung>div{width:150px}
+#tombol{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;padding:10px 16px;border:0;border-radius:12px;background:#2f6fed;color:#fff;cursor:pointer}
+</style>
+<div id="panggung"></div><div id="tombol"></div>
+<script src="karakter.js"></script>
+<script>
+const semua = [];
+window.siap = Promise.all(Karakter.daftar.map(async (n) => {
+  const el = document.createElement('div'); el.id = n; panggung.append(el);
+  semua.push(await Karakter.pasang(el, n, { label: n, cadangan: '../char/' }));
+}));
+let bicara = false;
+const aksi = { netral: (k) => k.ekspresi('netral'), senang: (k) => k.ekspresi('senang'), sedih: (k) => k.ekspresi('sedih'), kesal: (k) => k.ekspresi('kesal'),
+  'berpikir (gambar diam)': (k) => k.ekspresi('berpikir'), 'bicara nyala/mati': (k) => k.bicara(bicara), lambai: (k) => k.lambai(), rayakan: (k) => k.rayakan(), angguk: (k) => k.angguk(), geleng: (k) => k.geleng() };
+for (const [n, f] of Object.entries(aksi)) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { if (n.startsWith('bicara')) bicara = !bicara; semua.forEach(f); }; tombol.append(b); }
+</script></html>
