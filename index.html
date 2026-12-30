@@ -1108,7 +1108,7 @@ function merge3(b,l,s){
    sync from another device cannot bring a deleted child back). The child from before v52 is 'main' on
    every device, so its progress from two devices merges instead of becoming two children. */
 const KIDS_MAX=4;
-const CHILD_ONLY=['daily','qt','lv3','fokusLv','kodeLv','recent','race','path','pathBonus']; /* per child, but not synced */
+const CHILD_ONLY=['daily','qt','lv3','fokusLv','kodeLv','recent','race','path','pathBonus','auto']; /* per child, but not synced */
 const childKeys=()=>[...Object.keys(SYNC),...CHILD_ONLY];
 const kidFresh=()=>Object.assign(syncFresh(),{qt:{},lv3:{}});
 if(!prefs.kid||!Array.isArray(prefs.kidOrder)){prefs.kid=prefs.kid||'main';prefs.kidOrder=[prefs.kid]}
@@ -1224,7 +1224,7 @@ let seenOk=0,seenBad=0;
 function logAnswers(){
   if(!curAct||!ACTS[curAct])return;
   if(ok<seenOk)seenOk=0;if(bad<seenBad)seenBad=0;
-  if(ok>seenOk||bad>seenBad){const r=histAct(curAct);r[0]+=ok-seenOk;r[1]+=bad-seenBad;save()}
+  if(ok>seenOk||bad>seenBad){const r=histAct(curAct);r[0]+=ok-seenOk;r[1]+=bad-seenBad;autoLog(ok-seenOk,bad-seenBad);save()}
   seenOk=ok;seenBad=bad;
 }
 /* the streak still stands today if yesterday counted; it is gone once a whole day is missed */
@@ -1612,10 +1612,12 @@ const shapeSVG=(s,c)=>`<svg class="shape" viewBox="0 0 100 100" aria-hidden="tru
 function drawScore(){logAnswers();const el=$('score');if(el)el.innerHTML=`<span class="pill star">${STAR} <b>${starsOf(curAct)}</b></span>`}
 if(!prefs.lv3||typeof prefs.lv3!=='object')prefs.lv3={};
 const LV3=[[0,'🌱 Beginner'],[1,'🌿 Intermediate'],[2,'🌳 Advanced']];
-const LV=()=>isPremium()&&[0,1,2].includes(prefs.lv3[curAct])?prefs.lv3[curAct]:0;
+/* on the Play path the level follows the child (autoLog); a game opened from a friend keeps the level picked in the panel */
+const lvNow=(own,max)=>{const v=pathRun&&pathRun.k===curAct?pathRun.lv:own;return isPremium()&&Number.isInteger(v)&&v>=0&&v<=max?v:0};
+const LV=()=>lvNow(prefs.lv3[curAct],2);
 const byLv=a=>a[LV()];
 const lv3HTML=()=>levels('lv3',LV3,LV(),2);
-const wireLv3=()=>wireLevels('lv3',LV3,2,v=>{prefs.lv3[curAct]=v;save();ACTS[curAct].run()});
+const wireLv3=()=>wireLevels('lv3',LV3,2,v=>{prefs.lv3[curAct]=v;lvPicked(v);save();ACTS[curAct].run()});
 /* n options including the right one */
 const trimOpts=(all,isRight,n)=>shuffle([all.find(isRight)].concat(shuffle(all.filter(x=>!isRight(x))).slice(0,n-1)));
 function renderShell(o){
@@ -2173,7 +2175,7 @@ function runMemory(){
       first.b.classList.add('done');b.classList.add('done');found++;addStar();stat();
       if(/^[0-9A-Za-z]+$/.test(sym))say(sym);
       first=null;
-      if(found===pairs){sfx('win');celebrate();setTimeout(()=>{say(PRAISE[lang][0]);},200);$('footHint').textContent='🎉 '+T('nice')+' '+L('Semua pasangan ketemu!','All pairs found!');}
+      if(found===pairs){if(moves<=pairs*2)autoLog(5,0);else if(moves>pairs*4)autoLog(0,5);else autoLog(3,2);sfx('win');celebrate();setTimeout(()=>{say(PRAISE[lang][0]);},200);$('footHint').textContent='🎉 '+T('nice')+' '+L('Semua pasangan ketemu!','All pairs found!');}
     }else{
       sfx('wrong');
       lock=true;const a=first;first=null;
@@ -3810,7 +3812,7 @@ const TIRU_GARIS=[
 const FLV=[[0,'🌱 Beginner'],[1,'🌿 Intermediate'],[2,'🌳 Advanced'],[3,'👑 Expert']];
 function runFokus(mode){
   mode=mode||prefs.fokusMode||'tangkap';prefs.fokusMode=mode;save();
-  const lv=isPremium()&&[0,1,2,3].includes(prefs.fokusLv)?prefs.fokusLv:0,by=a=>a[lv];
+  const lv=lvNow(prefs.fokusLv,3),by=a=>a[lv];
   const HINT={tangkap:L('Ketuk bintang ⭐ saja. Kalau yang muncul bukan bintang, tahan jarimu!','Tap only the star ⭐. If it is not a star, hold your finger back!'),
     beda:L('Ada satu gambar yang beda sendiri. Cari pelan-pelan!','One picture is different. Look carefully!'),
     urut:L('Ketuk angka berurutan, mulai dari 1.','Tap the numbers in order, starting from 1.'),
@@ -3818,7 +3820,7 @@ function runFokus(mode){
     garis:L('Lihat contohnya, lalu sambungkan titik yang sama di papanmu: ketuk dua titik, atau geser dari titik ke titik. Pelan-pelan saja, lalu tekan Cek.','Look at the example, then join the same dots on your board: tap two dots, or slide from dot to dot. Take your time, then press Check.')};
   renderShell({tabs:[{k:'tangkap',label:'⭐ '+L('Tangkap','Catch')},{k:'beda',label:'🔍 '+L('Beda','Odd one')},{k:'urut',label:'🔢 '+L('Urut','Order')},{k:'ikuti',label:'🥤 '+L('Ikuti','Follow')},{k:'garis',label:'✏️ '+L('Tiru Garis','Copy Lines')}],
     active:mode,onPick:runFokus,settings:levels('flv',FLV,lv,2),hint:HINT[mode]});
-  wireLevels('flv',FLV,2,v=>{prefs.fokusLv=v;save();runFokus(mode)});
+  wireLevels('flv',FLV,2,v=>{prefs.fokusLv=v;lvPicked(v);save();runFokus(mode)});
   let gen=0;
   /* timers die as soon as a new round starts or the child leaves this screen */
   const paint=html=>{const g=++gen;$('stage').innerHTML=`<div class="fk">${html}</div>`;const root=$('stage').firstElementChild;
@@ -3967,9 +3969,9 @@ function runFokus(mode){
 /* ---------- ACTIVITIES: Tangkas & Cepat, Latih Nalar (3 mini games x 4 levels each) ---------- */
 function trainer(act,id,mode,tabs,hints,games,rerun){
   mode=mode||prefs[act+'Mode']||tabs[0].k;if(!games[mode])mode=tabs[0].k;prefs[act+'Mode']=mode;save();
-  const lv=isPremium()&&[0,1,2,3].includes(prefs[act+'Lv'])?prefs[act+'Lv']:0;
+  const lv=lvNow(prefs[act+'Lv'],3);
   renderShell({tabs,active:mode,onPick:rerun,settings:levels(id,FLV,lv,2),hint:hints[mode]});
-  wireLevels(id,FLV,2,v=>{prefs[act+'Lv']=v;save();rerun(mode)});
+  wireLevels(id,FLV,2,v=>{prefs[act+'Lv']=v;lvPicked(v);save();rerun(mode)});
   let gen=0;
   const t={lv,by:a=>a[lv],
     paint(html){const g=++gen;$('stage').innerHTML=`<div class="fk">${html}</div>`;const root=$('stage').firstElementChild;
@@ -5291,8 +5293,28 @@ function pathView(){
 }
 function pathGo(k){
   const m=PATH_MODE[k];if(m)prefs[m[0]]=m[1];
-  go(k);if(curAct===k)pathRun={k,s0:starsOf(k),t:0,ready:false};
+  go(k,{k,lv:autoOf(k).lv,s0:starsOf(k),t:0,ready:false});
 }
+/* Automatic levels, only on the path. prefs.auto[act] = {lv, r}: r holds the results at that level, '1' right first
+   time, '0' not. Every AUTO_N results: AUTO_UP or more right moves up, fewer than AUTO_DOWN moves down. The new level
+   starts at the next visit, never in the middle of a game, and the child is not told. It starts from the level picked by hand. */
+const AUTO_N=10,AUTO_UP=8,AUTO_DOWN=5,AUTO_LV4={fokus:'fokusLv',tangkas:'tangkasLv',nalar:'nalarLv'};
+function autoOf(k){
+  if(!prefs.auto||typeof prefs.auto!=='object')prefs.auto={};
+  return prefs.auto[k]||(prefs.auto[k]={lv:(AUTO_LV4[k]?prefs[AUTO_LV4[k]]:prefs.lv3[k])||0,r:''});
+}
+function autoLog(good,miss){
+  const run=pathRun;if(!run||run.k!==curAct||!isPremium())return;
+  const a=autoOf(run.k),w=AUTO_LV4[run.k]?2:1;if(a.lv!==run.lv)return;/* already decided: wait for the next visit */
+  a.r+='1'.repeat(good*w)+'0'.repeat(miss*w);
+  if(a.r.length>=AUTO_N){
+    const n=[...a.r.slice(-AUTO_N)].filter(x=>x==='1').length;
+    a.lv=Math.max(0,Math.min(AUTO_LV4[run.k]?3:2,a.lv+(n>=AUTO_UP?1:n<AUTO_DOWN?-1:0)));a.r='';
+  }
+  save();
+}
+/* a level picked by hand always wins, and the automatic level goes on from there */
+function lvPicked(v){if(prefs.auto)prefs.auto[curAct]={lv:v,r:''};if(pathRun&&pathRun.k===curAct)pathRun.lv=v}
 function pathNext(){
   const p=pathNow();pathRun=null;p.pos++;
   if(p.pos>=5&&prefs.pathBonus!==p.day){prefs.pathBonus=p.day;prefs.coins+=PATH_COINS;setTimeout(()=>toast('koin',L(`Lima permainan selesai! +${PATH_COINS} koin`,`Five games done! +${PATH_COINS} coins`)),300)}
@@ -5338,11 +5360,11 @@ function openParents(){
 }
 /* true only while the language switch re-renders the current activity, so it can keep its place */
 let relang=false;
-function go(view){
+function go(view,run){
   if(view==='home'||!ACTS[view]){location.hash='home';renderHome();return}
   if(actLocked(view)){if(curAct||!document.body.classList.contains('onhome')){location.hash='home';renderHome()}openPaywall();return}
   if(view!=='harian'&&!relang){prefs.recent=[view].concat((prefs.recent||[]).filter(k=>k!==view)).slice(0,8);save()}
-  homeOff();if(pathRun){if(relang&&pathRun.k===view)pathRun.ready=false;else pathRun=null}
+  homeOff();if(run)pathRun=run;else if(pathRun){if(relang&&pathRun.k===view)pathRun.ready=false;else pathRun=null}
   document.body.classList.remove('onhome');location.hash=view;stopMic();nextRound=null;curAct=view;sfx('tap');
   $('back').hidden=false;$('title').textContent=actTitle(view);
   preloadChar(hostOf(view));

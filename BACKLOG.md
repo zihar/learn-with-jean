@@ -40,6 +40,6 @@ Di luar daftar ini, v18–v23 menambah: 💡 Asah Otak, 💻 Coding Anak, 🔊 P
 
 - [x] Layar soal satu layar penuh (v62).
 - [x] Beranda satu tombol Play dan lima teman (v66).
-- [ ] Jalur Play: versi pertama ada di v66 (5 permainan). Level naik turun otomatis menyusul, setelah ada rekaman layar Khan Kids.
+- [x] Jalur Play: 5 permainan dengan level otomatis (v66). Batas 8 dan 5 dari 10 masih perlu dicoba anak.
 - [ ] Satu sistem hadiah: pilih topi atau mainan untuk karakter, lihat di kamarnya.
 - [ ] Interaksi lain: seret benda, mewarnai bebas, buku cerita bersuara (Cerita & Bicara sudah ada, v64).

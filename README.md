@@ -46,7 +46,7 @@ Saat pertama dibuka, tutorial singkat memperkenalkan beranda; bisa diputar lagi 
 
 ## Beranda (v66)
 
-- ▶️ **Play**: lima permainan pendek, satu dari tiap teman (`FRIENDS` dan `pathMake()` di `index.html`). Yang dipilih: permainan yang perlu latihan (di bawah 70% benar), lalu yang paling lama tidak dimainkan, dan paling banyak satu yang baru. Setelah 5 bintang baru atau 3 menit muncul tombol **Lanjut**; anak yang menentukan kapan pindah. **Ganti yang lain** menukar permainannya. Bonus 5 koin sekali sehari. Level belum naik turun otomatis.
+- ▶️ **Play**: lima permainan pendek, satu dari tiap teman (`FRIENDS` dan `pathMake()` di `index.html`). Yang dipilih: permainan yang perlu latihan (di bawah 70% benar), lalu yang paling lama tidak dimainkan, dan paling banyak satu yang baru. Setelah 5 bintang baru atau 3 menit muncul tombol **Lanjut**; anak yang menentukan kapan pindah. **Ganti yang lain** menukar permainannya. Bonus 5 koin sekali sehari. **Level otomatis**, hanya di jalur Play: tiap 10 hasil, 8 atau lebih langsung benar naik satu level, kurang dari 5 turun satu level, dan berlaku mulai kunjungan berikutnya (`autoLog()`). Level yang dipilih sendiri lewat ▾ selalu menang.
 - 🧑‍🤝‍🧑 **Lima teman**: ketuk untuk memilih permainan sendiri. **Main lagi** di pojok berisi 3 permainan terakhir.
 - ⭐ **Bintang** di kiri atas: medali berikutnya, koin, streak, koleksi stiker, dan profil.
 - 🌐 **ID / EN** di kanan atas. **Orang tua** (lewat gerbang): laporan, sertifikat, profil, akun, cari permainan, efek suara, tutorial.
