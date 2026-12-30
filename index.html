@@ -853,6 +853,28 @@ body:not(.onhome) .bubble{margin:0;min-height:0;padding:10px 16px}
 body:not(.onhome) .drawwrap{max-height:max(220px,min(50dvh,calc(100dvh - 425px)))}
 .dotwrap figure{max-width:min(400px,calc(100dvh - 365px))}
 @media(max-width:599px){#title{font-size:18px}#score .mv{display:none}#score .pill{padding:5px 10px}.modebtn{padding:0 10px;font-size:13px}.modebtn img{display:none}}
+/* ---- Beri Makan Mochi: drag fruit from the basket to the plate ---- */
+#screen:has(.fd)>.buddy{display:none}
+.fd{--f:clamp(40px,min(11vw,7.4vh),82px);width:100%;max-width:900px;display:grid;gap:clamp(8px,1.8vh,16px);justify-items:center;-webkit-user-select:none;user-select:none}
+.fdask{display:flex;align-items:center;justify-content:center;gap:12px}
+.fdask b{font-family:var(--disp);font-size:clamp(23px,4.4vw,38px);line-height:1.2;text-align:center}
+.fdask .big{flex:none;min-width:58px;padding:0 14px}
+.fdzone{width:100%;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:end;gap:clamp(6px,2vw,24px);padding:10px;border-radius:30px;transition:background .15s}
+.fdzone.on{background:#fff4de}
+.fdchar{justify-self:center;width:min(100%,25vh,230px);cursor:pointer}
+.fdchar img{display:block;width:100%;height:auto}
+.fdplate{position:relative;width:100%;box-sizing:border-box;min-height:calc(var(--f)*2 + 40px);padding:14px 12px 22px;border-radius:34px 34px 70px 70px;background:#eaf4ff;box-shadow:inset 0 0 0 5px #fff,0 6px 0 #bcd6f2,0 0 0 2px #cfe2f7;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-content:flex-end}
+.fdn{position:absolute;right:-4px;top:-16px;min-width:46px;height:46px;box-sizing:border-box;padding:0 8px;border-radius:23px;background:var(--blue);color:#fff;font:800 26px/46px var(--disp);text-align:center}
+.fdn[hidden]{display:none}
+.fdbox{display:grid;grid-template-columns:repeat(6,var(--f));gap:6px clamp(4px,1.4vw,16px);justify-content:center;padding:12px 16px;border-radius:24px;background:#f3dcb8;box-shadow:inset 0 0 0 4px #e0bd8a,0 6px 0 #c99f66}
+.fdbox i{width:var(--f);height:var(--f);border-radius:50%;background:#0000000d}
+.fdf{position:relative;width:var(--f);height:var(--f);min-width:0;min-height:0;padding:0;border-radius:50%;background:none;box-shadow:none;font-size:calc(var(--f)*.8);line-height:1;display:grid;place-items:center;touch-action:none;cursor:grab;-webkit-touch-callout:none}
+.fdf:active{transform:none;box-shadow:none}
+.fdf.up{z-index:20;cursor:grabbing;filter:drop-shadow(0 8px 6px #0003)}
+.fdf.fix{cursor:default}
+.fdf em{position:absolute;right:-2px;bottom:-2px;min-width:22px;height:22px;border-radius:11px;background:#fff;color:#2c2458;font:800 15px/22px var(--disp)}
+@media(max-width:699px){.fdbox{padding:10px}.fd{--f:clamp(36px,11.5vw,50px)}}
+@media(max-height:500px) and (orientation:landscape){.fd{--f:min(5.4vw,12vh);grid-template-columns:1fr 1fr;align-items:center;gap:6px 14px}.fdask{grid-column:1/-1}.fdzone{grid-row:2/span 2;padding:4px}.fdchar{width:min(100%,34vh)}}
 /* ---- home (v66) ---- */
 .onhome header{display:none}
 .onhome main{max-width:none;padding:0;display:block;overflow:hidden}
@@ -1657,7 +1679,7 @@ const FIT_MIN=.6,FIT_READ=.75,FIT_MAX=1.3;
 function fitStage(){
   const st=$('stage'),m=$('main');if(!st)return;
   st.style.zoom='';
-  if(!curAct||st.querySelector('canvas:not(.bcchar canvas),#hzsvg,.dotwrap'))return;
+  if(!curAct||st.querySelector('canvas:not(.bcchar canvas),#hzsvg,.dotwrap,.fd'))return;
   const quiz=!!st.querySelector('.picks,.mem'),min=quiz?FIT_MIN:FIT_READ,over=()=>m.scrollHeight-m.clientHeight;
   let z=quiz&&innerWidth>=700?FIT_MAX:1;if(z>1)st.style.zoom=z;
   for(let i=0;i<12&&over()>1&&z>min;i++){
@@ -1873,8 +1895,9 @@ const objsHTML=(n,obj)=>n<=10?`<div class="objs">${`<span>${obj}</span>`.repeat(
 function runHitung(mode){
   mode=mode||prefs.hitungMode||'count';prefs.hitungMode=mode;save();
   renderShell({
-    tabs:[{k:'count',label:'🍎 '+L('Hitung','Count')},{k:'more',label:'⚖️ '+L('Lebih banyak','Which is more')}],active:mode,onPick:runHitung
+    tabs:[{k:'count',label:'🍎 '+L('Hitung','Count')},{k:'more',label:'⚖️ '+L('Lebih banyak','Which is more')},{k:'feed',label:'😋 '+L('Beri makan Mochi','Feed Mochi')}],active:mode,onPick:runHitung
   });
+  if(mode==='feed')return runFeed();
   const [min,max]=byLv([[1,10],[11,30],[31,100]]);
   if(mode==='count'){
     nextRound=()=>{const obj=OBJS[rnd(OBJS.length)];const target=min+rnd(max-min+1);
@@ -1893,6 +1916,97 @@ function runHitung(mode){
   }
   nextRound();
 }
+
+/* Beri Makan Mochi: the child drags (or taps) fruit onto the plate and decides when it is enough.
+   Beginner: 1-10, every fruit is counted aloud. Intermediate: some fruit is already there, count on to 10.
+   Advanced: two kinds at once, with a third kind Mochi does not want. */
+const FEED=['🍎','🍌','🍓'],feedName=(o,n)=>lang==='id'?EMO[o]:n===1?oneEN(EMO_EN[o]):EMO_EN[o];
+const FSAY={want:(n,o)=>L(`Mochi mau ${n} ${feedName(o,n)}!`,`Mochi wants ${n} ${feedName(o,n)}!`),
+  and:(n,o)=>L(`Dan ${n} ${feedName(o,n)}!`,`And ${n} ${feedName(o,n)}!`),
+  have:n=>L(`Di piring sudah ada ${n}.`,n===1?'There is already 1 on the plate.':`There are already ${n} on the plate.`),
+  less:o=>L(`Kurang! Ayo tambah ${feedName(o,2)}.`,`Not enough! Add more ${feedName(o,2)}.`),
+  many:o=>L(`Kebanyakan! Kembalikan ${feedName(o,2)}nya.`,`Too many! Put some ${feedName(o,2)} back.`),
+  nope:o=>L(`Mochi tidak mau ${feedName(o,2)}.`,`Mochi does not want ${feedName(o,2)}.`),
+  yum:()=>L('Nyam, nyam! Enak sekali!','Yum, yum! So tasty!')};
+function runFeed(){
+  stopMic();const lv=LV(),gen=bcGen,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let k=null,want=new Map(),done=false,tried=false,numbers=false,ask='',last='';
+  $('stage').innerHTML=`<div class="fd">
+    <div class="fdask"><b id="fdq"></b><button class="big go" id="hear" aria-label="${T('listen')}">🔊</button></div>
+    <div class="fdzone" id="fdz"><div class="fdchar bcchar" id="fdc"><img src="${charSrc('mochi','senang')}" alt="Mochi"></div><div class="fdplate" id="fdp"><span class="fdn" id="fdn" hidden></span></div></div>
+    <div class="fdbox" id="fdb"></div>
+    <button class="big yes" id="fdok">✅ ${L('Sudah!','Done!')}</button></div>`;
+  const zone=$('fdz'),plate=$('fdp'),box=$('fdb'),badge=$('fdn'),face=$('fdc');
+  $('footHint').textContent=L('Seret buah ke piring Mochi, lalu tekan Sudah.','Drag fruit to Mochi’s plate, then tap Done.');
+  const on=o=>[...plate.querySelectorAll('.fdf')].filter(f=>!o||f.dataset.o===o);
+  const mood=(e,ms)=>{if(!k)return;k.ekspresi(e);if(ms)setTimeout(()=>{if(gen===bcGen&&!done)k.ekspresi('senang')},ms)};
+  /* slide from where it was to where it is now */
+  const glide=(f,from)=>{const to=f.getBoundingClientRect();if(!calm&&f.animate)f.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px)`},{transform:'none'}],{duration:220,easing:'ease-out'})};
+  const count=()=>{const n=on().length;badge.hidden=!n||want.size>1||!(lv===0||numbers);badge.textContent=n;
+    plate.querySelectorAll('.fdf em').forEach(e=>e.remove());
+    if(numbers)for(const o of FEED)on(o).forEach((f,i)=>{const e=document.createElement('em');e.textContent=i+1;f.append(e)})};
+  function put(f,from){
+    if(!want.has(f.dataset.o)){sfx('flip');say(FSAY.nope(f.dataset.o),null,'mochi');glide(f,from);if(k)k.geleng();return}
+    plate.append(f);glide(f,from);sfx('tap');count();if(lv===0)say(on().length,null,'mochi');
+  }
+  function back(f,from){f.home.append(f);glide(f,from);sfx('flip');count()}
+  function fruit(o,home){
+    const f=document.createElement('button');f.className='fdf'+(home?'':' fix');f.dataset.o=o;f.textContent=o;f.setAttribute('aria-label',feedName(o,1));
+    if(!home){f.tabIndex=-1;return f}
+    f.home=home;home.append(f);
+    let id=null,x=0,y=0,moved=false,skip=false;
+    const inside=e=>{const r=zone.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top-60&&e.clientY<r.bottom+10};
+    const drop=()=>{id=null;f.classList.remove('up');f.style.transform='';zone.classList.remove('on')};
+    f.onpointerdown=e=>{if(done||id!==null)return;id=e.pointerId;x=e.clientX;y=e.clientY;moved=skip=false;try{f.setPointerCapture(id)}catch(_){}};
+    f.onpointermove=e=>{if(e.pointerId!==id)return;const dx=e.clientX-x,dy=e.clientY-y;
+      if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;f.classList.add('up');f.style.transform=`translate(${dx}px,${dy}px) scale(1.2)`;zone.classList.toggle('on',inside(e))};
+    f.onpointerup=e=>{if(e.pointerId!==id)return;const was=moved,from=f.getBoundingClientRect(),hit=inside(e);drop();if(!was)return;
+      skip=true;if(done){glide(f,from);return}
+      const here=f.parentElement===plate;if(hit&&!here)put(f,from);else if(!hit&&here)back(f,from);else glide(f,from)};
+    f.onpointercancel=e=>{if(e.pointerId===id){const from=f.getBoundingClientRect();drop();glide(f,from)}};
+    /* the click that ends a drag is not a tap; a keyboard click (detail 0) always counts */
+    f.onclick=e=>{if((skip&&e.detail)||done)return;const from=f.getBoundingClientRect();f.parentElement===plate?back(f,from):put(f,from)};
+  }
+  const hear=()=>say(ask,null,'mochi');
+  $('hear').onclick=hear;face.onclick=()=>{hear();if(k)k.lambai()};
+  nextRound=()=>{
+    if(gen!==bcGen||!face.isConnected)return;
+    done=tried=numbers=false;let a=shuffle(FEED),n,pre=0,items;
+    do{n=lv===0?1+rnd(10):lv===1?5+rnd(6):2+rnd(4)}while(n+a[0]===last);last=n+a[0];
+    want=new Map([[a[0],n]]);
+    if(lv===2){want.set(a[1],1+rnd(5));items=FEED.flatMap(o=>Array(6).fill(o))}
+    else{if(lv===1)pre=1+rnd(n-2);items=Array(12-pre).fill(a[0])}
+    ask=[...want].map(([o,m],i)=>FSAY[i?'and':'want'](m,o)).join(' ')+(pre?' '+FSAY.have(pre):'');
+    $('fdq').textContent=lv===2?`${n} ${a[0]}  +  ${want.get(a[1])} ${a[1]}`:FSAY.want(n,a[0]).replace('!','')+' '+a[0];
+    on().forEach(f=>f.remove());box.innerHTML='';
+    for(let i=0;i<pre;i++)plate.append(fruit(a[0]));
+    items.forEach(o=>{const s=document.createElement('i');box.append(s);fruit(o,s)});
+    count();$('fdok').disabled=false;if(k)k.ekspresi('senang');qtCheck(true);setTimeout(()=>{if(gen===bcGen&&!done)hear()},300);
+  };
+  $('fdok').onclick=()=>{
+    if(done)return;
+    const off=[...want].find(([o,m])=>on(o).length!==m);
+    if(off){sfx('wrong');if(!tried){tried=true;bad++;drawScore()}numbers=true;count();mood('sedih',1800);
+      say(on(off[0]).length<off[1]?FSAY.less(off[0]):FSAY.many(off[0]),null,'mochi');return}
+    done=true;$('fdok').disabled=true;if(!tried)ok++;addStar();drawScore();celebrate();say(FSAY.yum(),null,'mochi');
+    /* Mochi eats them one by one, then the next order comes */
+    const all=on(),m=face.getBoundingClientRect(),own=nextRound;badge.hidden=true;
+    all.forEach((f,i)=>{const r=f.getBoundingClientRect(),dx=m.left+m.width/2-r.left-r.width/2,dy=m.top+m.height*.5-r.top-r.height/2;
+      if(f.animate)f.animate([{transform:'none',opacity:1},{transform:calm?'none':`translate(${dx}px,${dy}px) scale(.35)`,opacity:calm?0:1,offset:.9},{transform:calm?'none':`translate(${dx}px,${dy}px) scale(0)`,opacity:0}],{duration:420,delay:200+i*110,easing:'ease-in',fill:'forwards'})});
+    if(k)setTimeout(()=>{if(gen===bcGen)k.rayakan()},400+all.length*110);
+    setTimeout(()=>{if(nextRound===own)own()},2100+all.length*110);
+  };
+  nextRound();
+  /* the still picture stays if the moving character cannot load */
+  (async()=>{
+    const K=await bcLoad();if(!K||gen!==bcGen||!await K.muat('mochi')||gen!==bcGen)return;
+    const pic=face.querySelector('img'),c=await K.pasang(face,'mochi',{label:'Mochi',cadangan:'assets/char/'});
+    if(gen!==bcGen){c.lepas();return}
+    if(pic)pic.remove();k=c;bcCast.push(c);c.ekspresi('senang');c.lambai();talkHook=v=>c.bicara(v);if(talking)c.bicara(true);
+  })();
+}
+/* every line above, for the voice packs */
+const feedLines=()=>[FEED.flatMap(o=>[...Array.from({length:10},(_,i)=>FSAY.want(i+1,o)),...[1,2,3,4,5].map(n=>FSAY.and(n,o)),FSAY.less(o),FSAY.many(o),FSAY.nope(o)]),[1,2,3,4,5,6,7,8].map(FSAY.have),FSAY.yum()];
 
 /* ---------- ACTIVITY: Bentuk & Warna ---------- */
 function runBentuk(mode){
@@ -2737,7 +2851,7 @@ window.LWJ_voices=async function(lg){
     A(H.robot,ROB.flat().map(r=>r.steps.map(tx)));
     PH.id.huruf.forEach(x=>A(H.lafal,x[1],x[3]));PH.id.khusus.forEach(x=>A(H.lafal,x[1],x[2].map(w=>w[1])));
     PH.id.gabung.concat(PRON.id).forEach(x=>A(H.lafal,x[1],x[1].join('')));
-    A(H.cepat,'Nyawanya habis. Ayo coba lagi!');
+    A(H.cepat,'Nyawanya habis. Ayo coba lagi!');A('mochi',feedLines());
     A(CAST,'Hmm… bukan yang itu. Pilih yang mana ya?');
     A('kiko','Hore! Semua stiker sudah terkumpul!','Stiker baru!','Siapa yang main hari ini?','Ini untuk anggota Premium. Panggil Ayah atau Bunda, ya!');
     F('kiko','kumpulkan','bintang lagi untuk membuka','koin lagi ya');
@@ -2796,7 +2910,7 @@ function voicesEN(){
     A(H.robot,ROB.flat().map(r=>r.steps.map(tx)));
     PH.en.huruf.forEach(x=>A(H.lafal,x[1],x[3]));PH.en.khusus.forEach(x=>A(H.lafal,x[1],x[2].map(w=>w[1])));
     PH.en.gabung.concat(PRON.en).forEach(x=>A(H.lafal,x[1].join('')));
-    A(H.cepat,'Out of lives. Let’s try again!');
+    A(H.cepat,'Out of lives. Let’s try again!');A('mochi',feedLines());
     A(CAST,'Hmm… not those ones. Which one is it?');
     A('kiko','Hooray! You collected every sticker!','A new sticker!','Who’s playing today?','This part is for Premium members. Ask a grown-up!');
     F('kiko','collect','more stars to unlock','more coins');
@@ -4696,7 +4810,7 @@ const ACTS={
   harian:{grp:'x',emoji:'📅',label:['Latihan Hari Ini','Today’s Practice'],sub:['15 menit bareng Leo','15 minutes with Leo'],color:'#f5a623',run:runHarian,art:'assets/char/leo_senang.webp'},
   angka:{grp:'m',emoji:'🔢',label:['Angka','Numbers'],sub:['Kartu · Dengar · Gambar','Cards · Listen · Draw'],color:'#2f6fed',run:runAngka},
   huruf:{grp:'r',emoji:'🔤',label:['Huruf','Letters'],sub:['A–Z & bunyi','A–Z & sounds'],color:'#ff5d73',run:runHuruf},
-  hitung:{grp:'m',emoji:'🍎',label:['Berhitung','Counting'],sub:['Hitung & bandingkan','Count & compare'],color:'#1fb589',run:runHitung},
+  hitung:{grp:'m',emoji:'🍎',label:['Berhitung','Counting'],sub:['Hitung · Bandingkan · Beri makan','Count · Compare · Feed Mochi'],color:'#1fb589',run:runHitung},
   bentuk:{grp:'n',emoji:'🔺',label:['Bentuk & Warna','Shapes & Colors'],sub:['Bentuk · Warna · Pola','Shapes · Colors · Patterns'],color:'#f5a623',run:runBentuk},
   tambah:{grp:'m',emoji:'➕',label:['Tambah','Adding'],sub:['Penjumlahan bergambar','Picture sums'],color:'#9b59f6',run:runTambah},
   sepuluh:{grp:'m',emoji:'🍒',label:['Pasangan 10','Make 10'],sub:['Pecah angka · Buat 10','Number bonds · Make 10'],color:'#e5486a',run:runSepuluh},

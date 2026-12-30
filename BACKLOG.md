@@ -42,4 +42,5 @@ Di luar daftar ini, v18–v23 menambah: 💡 Asah Otak, 💻 Coding Anak, 🔊 P
 - [x] Beranda satu tombol Play dan lima teman (v66).
 - [x] Jalur Play: 5 permainan dengan level otomatis (v66). Batas 8 dan 5 dari 10 masih perlu dicoba anak.
 - [ ] Satu sistem hadiah: pilih topi atau mainan untuk karakter, lihat di kamarnya.
-- [ ] Interaksi lain: seret benda, mewarnai bebas, buku cerita bersuara (Cerita & Bicara sudah ada, v64).
+- [x] Seret benda: Beri makan Mochi, mode baru di Berhitung. Masih perlu dicoba dengan jari di iPad.
+- [ ] Interaksi lain: mewarnai bebas, karakter memegang jawaban, buku cerita bersuara (Cerita & Bicara sudah ada, v64).
