@@ -52,15 +52,16 @@ a{color:var(--purple);font-weight:600}
   <!-- ===================== BAHASA INDONESIA ===================== -->
   <article lang="id" id="id">
     <h1>Kebijakan Privasi</h1>
-    <p class="upd">Berlaku sejak 28 Desember 2026</p>
+    <p class="upd">Diperbarui 30 Desember 2026. Bagian penghitungan kunjungan berlaku mulai 6 Januari 2027; bagian lain sejak 28 Desember 2026</p>
 
     <p>Learn With Sora adalah aplikasi belajar untuk anak TK sampai SD, dikelola oleh PT Domu Dame Digital (“kami”), Serpong Garden 2, Kabupaten Tangerang, Banten. Kami adalah pengendali data pribadi menurut Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Kebijakan ini menjelaskan data apa yang disimpan, di mana, untuk apa, dan bagaimana Ayah & Bunda bisa melihat atau menghapusnya.</p>
 
     <div class="sum"><b>Singkatnya</b>
       <ul>
-        <li>Tanpa akun, semua data anak hanya tersimpan di perangkat yang dipakai. Kami tidak menerimanya.</li>
+        <li>Tanpa akun, nama panggilan, progres, dan jawaban anak hanya tersimpan di perangkat yang dipakai. Kami tidak menerimanya.</li>
         <li>Kalau orang tua masuk dengan Google, kami menyimpan email dan nama orang tua, status Premium, dan (kecuali dimatikan) progres belajar anak supaya tersambung di semua perangkat.</li>
-        <li>Tidak ada iklan, tidak ada alat pelacak atau analitik, dan kami tidak menjual atau menyewakan data siapa pun.</li>
+        <li>Tidak ada iklan dan tidak ada pelacak pihak ketiga. Kami menghitung kunjungan dengan alat di server kami sendiri, tanpa nama, jawaban, atau progres anak, dan orang tua bisa mematikannya.</li>
+        <li>Kami tidak menjual atau menyewakan data siapa pun.</li>
         <li>Progres di server bisa dihapus kapan saja dari aplikasi.</li>
       </ul>
     </div>
@@ -70,7 +71,7 @@ a{color:var(--purple);font-weight:600}
 
     <h2>2. Data yang tersimpan dan di mana</h2>
     <h3>Di perangkat (selalu)</h3>
-    <p>Aplikasi menyimpan data di penyimpanan browser (<code>localStorage</code>) perangkat itu: nama panggilan dan avatar anak, bintang, koin, stiker, level yang terbuka, rekor, proyek robot, stempel paspor negara, riwayat latihan 60 hari terakhir (jumlah soal benar/belum, bintang, dan menit per aktivitas per hari), streak harian, serta pengaturan seperti bahasa dan suara. Tanpa akun, data ini tidak dikirim ke mana pun.</p>
+    <p>Aplikasi menyimpan data di penyimpanan browser (<code>localStorage</code>) perangkat itu: nama panggilan dan avatar anak, bintang, koin, hadiah dan isi kamar karakter, level yang terbuka, rekor, proyek robot, stempel paspor negara, riwayat latihan 60 hari terakhir (jumlah soal benar/belum, bintang, dan menit per aktivitas per hari), streak harian, serta pengaturan seperti bahasa dan suara. Tanpa akun, data ini tidak dikirim ke mana pun.</p>
     <h3>Di server kami (hanya jika orang tua masuk akun)</h3>
     <table>
       <thead><tr><th>Data</th><th>Isinya</th><th>Disimpan selama</th></tr></thead>
@@ -84,6 +85,15 @@ a{color:var(--purple);font-weight:600}
     </table>
     <p>Server kami berada di Amazon Web Services wilayah Singapura. Untuk pengiriman data ke luar Indonesia ini, kami mengikuti Pasal 56 UU PDP: penyedia menerapkan pelindungan yang setara atau lebih tinggi, dan Ayah & Bunda menyetujuinya saat masuk akun.</p>
 
+    <h3>Hitungan kunjungan (semua pengunjung, mulai 6 Januari 2027)</h3>
+    <p>Supaya tahu dari mana orang menemukan aplikasi ini dan bagian mana yang dipakai, kami mencatat kunjungan dengan <b>Umami</b>, alat yang kami jalankan sendiri di server kami.</p>
+    <ul>
+      <li><b>Yang dicatat:</b> layar atau permainan yang dibuka dan waktunya, situs atau tautan asal, bahasa, ukuran layar, jenis perangkat dan browser, perkiraan kota, serta beberapa kejadian: jalur Play selesai, hadiah diambil, orang tua masuk akun, dan pembayaran dimulai atau berhasil (dengan nama paketnya).</li>
+      <li><b>Yang tidak dicatat:</b> nama panggilan, avatar, jawaban, nilai, progres, suara, email, dan kode ajakan. Kunjungan tidak dihubungkan dengan akun orang tua.</li>
+      <li><b>Alamat IP</b> dipakai sesaat untuk memperkirakan kota dan membuat kode acak yang membedakan pengunjung, dan tidak disimpan di Umami. Tidak ada cookie atau tanda pengenal yang disimpan di perangkat untuk ini.</li>
+      <li><b>Mematikannya:</b> Orang tua → Hitung kunjungan. Berlaku untuk perangkat itu. Kami juga tidak mencatat bila browser meminta untuk tidak dilacak.</li>
+    </ul>
+
     <h2>3. Mikrofon</h2>
     <p>Beberapa permainan bisa dijawab dengan suara. Mikrofon hanya aktif setelah tombol mikrofon diketuk, dan browser akan meminta izin lebih dulu. Suara diproses oleh layanan pengenalan suara bawaan browser (Apple untuk Safari, Google untuk Chrome) menurut kebijakan privasi mereka. Kami tidak menerima, merekam, atau menyimpan suara anak.</p>
 
@@ -96,10 +106,11 @@ a{color:var(--purple);font-weight:600}
       <li>Masuk akun, mengaktifkan Premium, dan memproses pembayaran.</li>
       <li>Menampilkan laporan belajar untuk orang tua.</li>
       <li>Menjaga keamanan layanan dan memperbaiki gangguan.</li>
+      <li>Mengetahui dari mana pengunjung datang dan bagian mana yang dipakai, untuk memperbaiki aplikasi.</li>
       <li>Memenuhi kewajiban hukum, misalnya pembukuan dan pajak.</li>
     </ul>
     <p>Kami tidak memakai data untuk iklan, membuat profil untuk pihak lain, atau keputusan otomatis yang berdampak hukum.</p>
-    <p><b>Dasar pemrosesan:</b> persetujuan (sinkron progres anak, mikrofon), pelaksanaan perjanjian (akun dan Premium), kewajiban hukum (catatan pembayaran), dan kepentingan yang sah (log keamanan).</p>
+    <p><b>Dasar pemrosesan:</b> persetujuan (sinkron progres anak, mikrofon), pelaksanaan perjanjian (akun dan Premium), kewajiban hukum (catatan pembayaran), dan kepentingan yang sah (log keamanan dan hitungan kunjungan).</p>
 
     <h2>6. Pihak lain yang terlibat</h2>
     <ul>
@@ -135,15 +146,16 @@ a{color:var(--purple);font-weight:600}
   <!-- ===================== ENGLISH ===================== -->
   <article lang="en" id="en" hidden>
     <h1>Privacy Policy</h1>
-    <p class="upd">Effective 28 December 2026</p>
+    <p class="upd">Updated 30 December 2026. The part on visit counts applies from 6 January 2027; everything else since 28 December 2026</p>
 
     <p>Learn With Sora is a learning app for children from kindergarten to primary school, run by PT Domu Dame Digital (“we”), Serpong Garden 2, Tangerang Regency, Banten, Indonesia. We are the personal data controller under Indonesia’s Personal Data Protection Law No. 27 of 2022 (UU PDP). This policy explains what data is kept, where, why, and how parents can see or delete it. If the two versions differ, the Indonesian version applies.</p>
 
     <div class="sum"><b>In short</b>
       <ul>
-        <li>Without an account, all of the child’s data stays on the device in use. We never receive it.</li>
+        <li>Without an account, the child’s nickname, progress and answers stay on the device in use. We never receive them.</li>
         <li>If a parent signs in with Google, we keep the parent’s email and name, the Premium status, and (unless turned off) the child’s progress so it works on every device.</li>
-        <li>No ads, no trackers or analytics, and we never sell or rent anyone’s data.</li>
+        <li>No ads and no third-party trackers. We count visits with a tool on our own server, without the child’s name, answers or progress, and parents can turn it off.</li>
+        <li>We never sell or rent anyone’s data.</li>
         <li>Progress on the server can be deleted from the app at any time.</li>
       </ul>
     </div>
@@ -153,7 +165,7 @@ a{color:var(--purple);font-weight:600}
 
     <h2>2. What is kept, and where</h2>
     <h3>On the device (always)</h3>
-    <p>The app keeps data in the browser’s storage (<code>localStorage</code>) on that device: the child’s nickname and avatar, stars, coins, stickers, unlocked levels, records, robot projects, country passport stamps, the last 60 days of practice (questions right/not yet, stars and minutes per activity per day), the daily streak, and settings such as language and sound. Without an account, none of this is sent anywhere.</p>
+    <p>The app keeps data in the browser’s storage (<code>localStorage</code>) on that device: the child’s nickname and avatar, stars, coins, gifts and the characters’ rooms, unlocked levels, records, robot projects, country passport stamps, the last 60 days of practice (questions right/not yet, stars and minutes per activity per day), the daily streak, and settings such as language and sound. Without an account, none of this is sent anywhere.</p>
     <h3>On our server (only if a parent signs in)</h3>
     <table>
       <thead><tr><th>Data</th><th>What it contains</th><th>Kept for</th></tr></thead>
@@ -167,6 +179,15 @@ a{color:var(--purple);font-weight:600}
     </table>
     <p>Our server runs on Amazon Web Services in Singapore. For this transfer outside Indonesia we follow Article 56 of UU PDP: the provider applies equal or higher protection, and parents consent to it when signing in.</p>
 
+    <h3>Visit counts (all visitors, from 6 January 2027)</h3>
+    <p>To learn how people find this app and which parts are used, we count visits with <b>Umami</b>, a tool we run ourselves on our own server.</p>
+    <ul>
+      <li><b>What is counted:</b> the screen or game opened and when, the site or link the visit came from, language, screen size, type of device and browser, approximate city, and a few events: Play path finished, gift taken, parent signed in, and payment started or completed (with the plan’s name).</li>
+      <li><b>What is not:</b> nickname, avatar, answers, scores, progress, voice, email, and invite codes. Visits are not linked to a parent’s account.</li>
+      <li><b>The IP address</b> is used for a moment to estimate the city and make a random code that tells visitors apart, and is not stored in Umami. No cookie or identifier is kept on the device for this.</li>
+      <li><b>Turning it off:</b> Grown-ups → Visit counts. This applies to that device. We also count nothing when the browser asks not to be tracked.</li>
+    </ul>
+
     <h2>3. Microphone</h2>
     <p>Some games can be answered by voice. The microphone turns on only after the microphone button is tapped, and the browser asks for permission first. Speech is handled by the browser’s built-in speech recognition (Apple for Safari, Google for Chrome) under their privacy policies. We never receive, record or store a child’s voice.</p>
 
@@ -179,10 +200,11 @@ a{color:var(--purple);font-weight:600}
       <li>Signing in, turning Premium on, and handling payments.</li>
       <li>Showing the learning report to parents.</li>
       <li>Keeping the service secure and fixing faults.</li>
+      <li>Knowing where visitors come from and which parts are used, to improve the app.</li>
       <li>Meeting legal duties such as bookkeeping and tax.</li>
     </ul>
     <p>We do not use data for advertising, build profiles for others, or make automated decisions with legal effects.</p>
-    <p><b>Legal bases:</b> consent (syncing the child’s progress, the microphone), performance of a contract (account and Premium), legal obligation (payment records), and legitimate interest (security logs).</p>
+    <p><b>Legal bases:</b> consent (syncing the child’s progress, the microphone), performance of a contract (account and Premium), legal obligation (payment records), and legitimate interest (security logs and visit counts).</p>
 
     <h2>6. Other parties involved</h2>
     <ul>

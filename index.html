@@ -1020,6 +1020,10 @@ body:not(.onhome) .drawwrap{max-height:max(220px,min(50dvh,calc(100dvh - 425px))
 .panelopen .pnext{display:none}
 .pcard .ver{font-size:12px;opacity:.85}
 .mine{width:100%;display:grid;gap:6px}.mine b{font-family:var(--disp);font-weight:800;font-size:28px}
+.hmtop:has(.statn)>:not(.statn){flex:none}.statn{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:4px;max-width:560px;background:#fff;border-radius:22px;padding:4px 4px 4px 14px;box-shadow:0 4px 0 #cfdcf5;z-index:2}.hm .statn button{background:none;box-shadow:none;min-height:44px;padding:4px;font-size:14px;font-weight:600;line-height:1.3;text-align:left}.hm .statn #statx{flex:none;width:44px;text-align:center}
+@media(max-width:900px) and (orientation:portrait){.hmtop:has(.statn){flex-wrap:wrap}.statn{order:3;width:100%;max-width:none;box-sizing:border-box;justify-content:space-between}.hmtop:has(.statn)~.hmmid{padding-top:0}}
+@media(max-height:500px){.hm .statn button{font-size:12px;line-height:1.2}}
+.statp{margin:0;font-size:13px;line-height:1.45;opacity:.75}
 .ogrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 .ogrid button{display:flex;align-items:center;gap:8px;min-height:60px;padding:8px 12px;background:#f5f1ff;font-size:15px;font-weight:700;text-align:left;line-height:1.2}
 .ogrid i{font-style:normal;font-size:24px}
@@ -1116,6 +1120,41 @@ const lvLocked=(id,i)=>i>=1&&LV_PREMIUM.includes(id)&&!isPremium();
    the child's progress is synced to the account too (syncProgress, below), unless they turned that off. */
 const API=location.hostname==='learn.sekolain.com'?'/api':null;
 let acct=null,apiCfg=null,gisP=null;
+
+/* ---------- visit counts: our own Umami, the one Sekolain uses (nginx passes /stat/api/send to it) ----------
+   What is sent: which screen, where the visitor came from, language, screen size and a few event names. Never a
+   name, avatar, answer, progress, account or invite code, and no cookie or id is kept on the device. privacy.html
+   describes exactly this: change both together. Off while STAT_ID is empty, before STAT_FROM (the change is
+   announced in the app first), when a grown-up turned it off, when the browser asks not to be tracked, and in
+   automated browsers (our tests). Links we share carry ?utm_source=..., see README. */
+const STAT_ID='',STAT_FROM='2027-01-06';
+let statCache='',statAt='',statQ=Promise.resolve();
+const statNo=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
+const statOn=()=>!!(STAT_ID&&API)&&!prefs.statOff&&!statNo()&&!navigator.webdriver&&dayKey()>=STAT_FROM;
+/* where this visit came from: read once, before anything rewrites the address */
+const statSrc=(()=>{
+  const q=new URLSearchParams(location.search),u=new URLSearchParams;
+  for(const k of ['utm_source','utm_medium','utm_campaign','utm_content']){const v=(q.get(k)||'').slice(0,60);if(/^[\w.\- ]+$/.test(v))u.set(k,v)}
+  if(!u.get('utm_source')&&q.get('ref'))u.set('utm_source','ajakan');
+  let ref='';try{const x=new URL(document.referrer);if(x.host!==location.host&&!/(^|\.)(midtrans\.com|accounts\.google\.com)$/.test(x.host))ref=x.origin+x.pathname}catch(e){}
+  return {q:u.toString()&&'?'+u,ref};
+})();
+function statSend(extra){
+  if(!statOn())return;
+  const first=!statAt,url=extra.url||statAt||'/';statAt=url;
+  const payload={website:STAT_ID,hostname:location.hostname,screen:`${screen.width}x${screen.height}`,language:lang,title:extra.title||'',
+    url:first?url+statSrc.q:url,referrer:first?statSrc.ref:'',tag:matchMedia('(display-mode: standalone)').matches||navigator.standalone?'layar-utama':'browser'};
+  if(extra.name)payload.name=extra.name;if(extra.data)payload.data=extra.data;
+  /* one after another: the first answer carries the visit's token for the next ones */
+  statQ=statQ.then(()=>fetch('/stat/api/send',{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',headers:{'content-type':'application/json',...(statCache&&{'x-umami-cache':statCache})},body:JSON.stringify({type:'event',payload})}))
+    .then(r=>r.ok?r.json():null).then(j=>{if(j&&j.cache)statCache=j.cache}).catch(()=>{});
+}
+const statView=(url,title)=>{if(url!==statAt)statSend({url,title})};
+const statEvent=(name,data)=>statSend({name,data});
+/* the announcement: on the home until someone closes it, and always in the grown-ups' area */
+const statTell=()=>!!(STAT_ID&&API)&&!prefs.statNote&&!prefs.statOff;
+const statDate=()=>new Date(STAT_FROM+'T12:00').toLocaleDateString(lang==='id'?'id-ID':'en-GB',{day:'numeric',month:'long',year:'numeric'});
+const statWhat=()=>dayKey()<STAT_FROM?L(`Mulai ${statDate()} kami menghitung kunjungan, tanpa nama atau jawaban anak.`,`From ${statDate()} we count visits, without the child’s name or answers.`):L('Kami menghitung kunjungan, tanpa nama atau jawaban anak.','We count visits, without the child’s name or answers.');
 async function api(path,body,method){
   const r=await fetch(API+path,body===undefined&&!method?{credentials:'same-origin'}:
     {method:method||'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body===undefined?{}:body)});
@@ -1145,7 +1184,7 @@ async function googleButton(el,onDone,onErr){
   if(!cfg||!cfg.google){el.textContent=L('Masuk akun belum tersedia.','Sign-in isn’t available yet.');return}
   try{await loadGis()}catch(e){onErr(L('Tidak bisa memuat Google. Cek internet, ya.','Couldn’t load Google. Check the internet.'));return}
   google.accounts.id.initialize({client_id:cfg.google,callback:async r=>{
-    try{applyAcct(await api('/auth/google',{credential:r.credential}));sfx('win');onDone()}
+    try{applyAcct(await api('/auth/google',{credential:r.credential}));sfx('win');statEvent('masuk-akun');onDone()}
     catch(e){onErr(L('Gagal masuk. Coba lagi, ya.','Sign-in failed. Please try again.'))}}});
   google.accounts.id.renderButton(el,{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:lang==='id'?'id':'en'});
 }
@@ -1710,7 +1749,7 @@ function openGift(taken){
   ov.querySelector('.aclose').onclick=close;
   ov.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{pick=b.dataset.g;ov.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));take.disabled=false;sfx('tap');say(giftName(pick),null,'kiko')});
   take.onclick=()=>{if(!pick||prefs.coins<CHEST||prefs.stickers.includes(pick))return;
-    prefs.coins-=CHEST;prefs.stickers.push(pick);delete prefs.gift;save();close();celebrate();sfx('win');taken(pick)};
+    prefs.coins-=CHEST;prefs.stickers.push(pick);delete prefs.gift;save();statEvent('hadiah-diambil');close();celebrate();sfx('win');taken(pick)};
   setTimeout(()=>{if(ov.isConnected&&!pick)say(L('Pilih satu hadiah!','Pick one gift!'),null,'kiko')},300);
 }
 
@@ -5382,6 +5421,7 @@ function parentGate(then){
 }
 /* paywall: the child sees a friendly lock and calls a grown-up; plans only after parentGate() */
 function openPaywall(parent){
+  statView(parent?'/premium':'/premium-terkunci',parent?'Premium':'Premium (terkunci)');
   if(!parent){
     document.querySelectorAll('.pmodal').forEach(e=>e.remove());
     const ov=document.createElement('div');ov.className='pmodal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
@@ -5427,7 +5467,7 @@ async function startCheckout(plan,showMsg){
   const soon=L('Pembayaran belum tersedia. Segera hadir!','Payment isn’t available yet. Coming soon!');
   if(!API)return showMsg(soon);
   if(!acct)return showMsg(L('Masuk dengan Google dulu, ya.','Please sign in with Google first.'));
-  try{const r=await api('/checkout',{plan});location.href=r.redirectUrl}
+  try{const r=await api('/checkout',{plan});statEvent('mulai-bayar',{paket:plan});location.href=r.redirectUrl}
   catch(e){
     if(e.status===401){applyAcct(null);return openPaywall(true)}
     showMsg(e.status===503?soon:L('Ada gangguan. Coba lagi, ya.','Something went wrong. Please try again.'));
@@ -5624,7 +5664,7 @@ function openReport(days){
 function refLink(){
   const p=prefs.prof;
   if(!p.ref){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';p.ref=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>A[v%32]).join('');save()}
-  return 'https://zihar.github.io/learn-with-jean/?ref='+p.ref;
+  return 'https://learn.sekolain.com/?ref='+p.ref;
 }
 (function catchRef(){
   const r=new URLSearchParams(location.search).get('ref');
@@ -5773,6 +5813,7 @@ async function homeChar(el,c,wave,d3){
 function renderHome(){
   homeOff();menuOff();document.body.classList.add('onhome');togglePanel(false);stopMic();nextRound=null;curAct=null;
   $('back').hidden=true;$('title').textContent='Learn With Sora';
+  statView(homeView?'/'+(FRIENDS[homeView]?'teman/'+homeView:{path:'jalur',find:'cari',room:'kamar'}[homeView]||homeView):'/',FRIENDS[homeView]?'Teman: '+CNAME[homeView]:{path:'Jalur Play',find:'Cari permainan',room:'Kamar karakter'}[homeView]||'Beranda');
   if(FRIENDS[homeView])return friendView(homeView);
   if(homeView==='room')return roomView(roomWho);
   if(homeView==='path')return pathView();
@@ -5781,9 +5822,10 @@ function renderHome(){
   const rec=(prefs.recent||[]).filter(k=>ACTS[k]&&k!=='harian'&&!actLocked(k)).slice(0,3);
   $('screen').innerHTML=`<div class="hm">
     <div class="hmtop"><button class="hmpill" id="mypill" aria-label="${L('Punyaku','My things')}"><img class="av" src="${avSrc(loggedIn()?prefs.prof.av:buddyOf())}" alt="">${STAR}${total}${giftReady()?'<em>🎁</em>':''}</button>
+      ${statTell()?`<div class="statn"><button id="statr"><b>${L('Untuk orang tua','For grown-ups')}:</b> ${statWhat()}</button><button id="statx" aria-label="${L('Tutup','Close')}">✕</button></div>`:''}
       <div class="hmr"><button class="bhs" id="bhs" aria-label="${L('Bahasa: Indonesia. Ganti ke Inggris','Language: English. Switch to Indonesian')}"><b class="${lang==='id'?'on':''}">ID</b><b class="${lang==='en'?'on':''}">EN</b></button>
       <button class="hmpill txt" id="ortu">${L('Orang tua','Grown-ups')}</button></div></div>
-    ${rec.length?`<div class="again"><small>${L('Main lagi','Play again')}</small><span>${rec.map(k=>`<button data-k="${k}" aria-label="${esc(actName(k))}">${actPic(k)}</button>`).join('')}</span></div>`:''}
+    ${rec.length&&!statTell()?`<div class="again"><small>${L('Main lagi','Play again')}</small><span>${rec.map(k=>`<button data-k="${k}" aria-label="${esc(actName(k))}">${actPic(k)}</button>`).join('')}</span></div>`:''}
     <div class="hmmid"><img class="hmlogo" src="assets/logo.png" alt="Learn With Sora">
       <button class="hmplay" id="hplay" aria-label="${L('Main','Play')}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 14v72a6 6 0 0 0 9 5l60-36a6 6 0 0 0 0-10L31 9a6 6 0 0 0-9 5z" fill="#fff"/></svg></button></div>
     <div class="hmf" id="hmf">${CAST.map(c=>`<button class="tm" data-c="${c}" style="--c:${FRIENDS[c].c};--d:${FRIENDS[c].d}"><span class="ch"></span><b>${esc(tx(FRIENDS[c].k))}</b></button>`).join('')}</div></div>`;
@@ -5793,6 +5835,7 @@ function renderHome(){
   document.querySelectorAll('.again [data-k]').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('mypill').onclick=()=>{sfx('tap');openMine()};
   $('ortu').onclick=()=>{sfx('tap');parentGate(openParents)};
+  if(statTell()){$('statr').onclick=$('ortu').onclick;$('statx').onclick=()=>{prefs.statNote=1;save();sfx('tap');renderHome()}}
   $('bhs').onclick=()=>{sfx('tap');switchLang()};
   $('hplay').onclick=()=>{sfx('tap');homeView='path';renderHome()};
 }
@@ -5896,7 +5939,7 @@ function pathNext(){
   const p=pathNow();pathRun=null;p.pos++;
   if(p.pos>=5&&prefs.pathBonus!==p.day){prefs.pathBonus=p.day;prefs.coins+=PATH_COINS;setTimeout(()=>toast('koin',L(`Lima permainan selesai! +${PATH_COINS} koin`,`Five games done! +${PATH_COINS} coins`)),300)}
   save();homeView='path';go('home');
-  if(p.pos>=5){celebrate();sfx('win');praise()}
+  if(p.pos>=5){statEvent('jalur-selesai');celebrate();sfx('win');praise()}
 }
 setInterval(()=>{
   const r=pathRun;if(!r||document.hidden||curAct!==r.k||r.ready)return;
@@ -5927,13 +5970,16 @@ function openMine(){
 }
 /* everything for grown-ups in one place; the caller has already passed parentGate() */
 function openParents(){
+  statView('/orang-tua','Area orang tua');
   const b=(id,e,t)=>`<button id="${id}"><i>${e}</i>${t}</button>`;
   const on=sheet(`<h2>${L('Area orang tua','Grown-ups’ area')}</h2><div class="ogrid">
     ${b('orep','📊',L('Laporan','Report'))}${b('ocert','🏆',L('Sertifikat','Certificate'))}${b('oprof','👤',L('Profil anak','Child profile'))}${b('oacct','👨‍👩‍👧',L('Akun','Account'))}
-    ${isPremium()?'':b('oprem','👑','Premium')}${b('ofind','🔍',L('Cari permainan','Find a game'))}${b('osnd',muted?'🔇':'🔊',muted?L('Efek suara: mati','Sound effects: off'):L('Efek suara: nyala','Sound effects: on'))}${b('otut','❓',L('Tutorial','Tutorial'))}</div>
-    <p class="ver">Learn With Sora · v68 · ${privacyLink()} · ${termsLink()}<br>${L('Suara karakter dibuat dengan AI','Character voices are made with AI')}</p>`);
+    ${isPremium()?'':b('oprem','👑','Premium')}${b('ofind','🔍',L('Cari permainan','Find a game'))}${b('osnd',muted?'🔇':'🔊',muted?L('Efek suara: mati','Sound effects: off'):L('Efek suara: nyala','Sound effects: on'))}${b('otut','❓',L('Tutorial','Tutorial'))}${STAT_ID&&API?b('ostat','📈',prefs.statOff?L('Hitung kunjungan: mati','Visit counts: off'):L('Hitung kunjungan: nyala','Visit counts: on')):''}</div>
+    ${STAT_ID&&API?`<p class="statp">📈 ${statWhat()} ${L('Yang dicatat: layar yang dibuka, asal kunjungan, dan jenis perangkat. Ketuk tombol di atas untuk mematikannya di perangkat ini.','What is counted: screens opened, where the visit came from, and the type of device. Tap the button above to turn it off on this device.')}</p>`:''}
+    <p class="ver">Learn With Sora · v69 · ${privacyLink()} · ${termsLink()}<br>${L('Suara karakter dibuat dengan AI','Character voices are made with AI')}</p>`);
   on('orep',()=>openReport());on('ocert',()=>openCert(true));on('oprof',()=>openProfile());on('oacct',openAccount);on('oprem',()=>openPaywall(true));
   on('ofind',()=>{homeView='find';renderHome();$('hsearch').focus()});on('osnd',()=>{$('sound').onclick();openParents()});on('otut',tutorial);
+  if(STAT_ID&&API)on('ostat',()=>{prefs.statOff=!prefs.statOff;save();openParents()});
 }
 /* true only while the language switch re-renders the current activity, so it can keep its place */
 let relang=false;
@@ -5944,7 +5990,7 @@ function go(view,run){
   homeOff();if(run)pathRun=run;else if(pathRun){if(relang&&pathRun.k===view)pathRun.ready=false;else pathRun=null}
   document.body.classList.remove('onhome');location.hash=view;stopMic();nextRound=null;curAct=view;sfx('tap');
   $('back').hidden=false;$('title').textContent=actTitle(view);
-  preloadChar(hostOf(view));
+  preloadChar(hostOf(view));statView('/main/'+view,ACTS[view].label[0]);
   const mn=MENU[view];
   if(mn&&!pathRun&&(!relang||menuAct))return modeMenu(view);
   menuOff();if(mn&&run)prefs[mn.pref]=mn.m.find(x=>x[3])[0];
@@ -6028,7 +6074,7 @@ if(API){const paid=QS.get('paid')==='1',ts=QS.get('transaction_status'),was=isPr
     for(let i=0;paid&&ts!=='pending'&&!extended()&&i<10;i++){await new Promise(r=>setTimeout(r,3000));await syncAcct()}
     if(was!==isPremium()&&!curAct)renderHome();
     if(!paid)return;
-    if(extended()){celebrate();sfx('win');payNote('👑',L('Terima kasih! Premium sudah aktif sampai ','Thank you! Premium is on until ')+fmtDate(acct.premiumUntil)+'.')}
+    if(extended()){statEvent('bayar-berhasil');celebrate();sfx('win');payNote('👑',L('Terima kasih! Premium sudah aktif sampai ','Thank you! Premium is on until ')+fmtDate(acct.premiumUntil)+'.')}
     else payNote('⏳',ts==='pending'?L('Pembayaran belum selesai. Setelah dibayar, Premium aktif otomatis. Cek lagi di Profil → Akun Ayah & Bunda.','Payment isn’t finished yet. Once it’s paid, Premium turns on by itself. Check again in Profile → Grown-up account.')
       :L('Pembayaran sedang diproses. Premium aktif otomatis dalam beberapa menit.','Your payment is being processed. Premium will turn on by itself in a few minutes.'));
   })()}

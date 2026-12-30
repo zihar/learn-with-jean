@@ -121,6 +121,39 @@ Beberapa permainan angka bisa dijawab dengan suara (Web Speech API bawaan browse
 - **Kebijakan privasi**: `privacy.html` (Indonesia + Inggris, `?lang=en`), ditautkan dari beranda (baris versi), layar Akun Ayah & Bunda, dan layar Premium. Kalau data yang disimpan, pihak ketiga, atau lama penyimpanan berubah, perbarui halaman ini dan tanggalnya.
 - Tes: `cd server && TEST_DATABASE_URL=postgresql://…/learn_test npm test` (database tes dikosongkan setiap kali).
 
+## Hitungan kunjungan (Umami)
+
+Memakai Umami milik Sekolain di server yang sama (`https://sekolain.com/stat`), sebagai situs tersendiri. Aplikasi mengirim langsung ke `/stat/api/send` (`statSend()` di `index.html`), tanpa skrip Umami. nginx `learn` hanya meneruskan satu alamat itu:
+
+```nginx
+location = /stat/api/send {
+    proxy_pass http://127.0.0.1:3400;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 8k;
+}
+```
+
+- **Menyalakan:** isi `STAT_ID` (ID situs di Umami) dan `STAT_FROM` (7 hari setelah tayang, sama dengan tanggal di `privacy.html`). Selama `STAT_ID` kosong, tidak ada yang tampil dan tidak ada yang dikirim.
+- **Layar:** `/`, `/teman/<karakter>`, `/jalur`, `/kamar`, `/main/<permainan>`, `/orang-tua`, `/premium`, `/premium-terkunci`. **Kejadian:** `jalur-selesai`, `hadiah-diambil`, `masuk-akun`, `mulai-bayar`, `bayar-berhasil`.
+- **Jangan pernah mengirim** nama, avatar, jawaban, progres, email, atau kode ajakan. Kalau isinya berubah, ubah juga `privacy.html`.
+- Browser otomatis (tes) tidak terhitung. Salinan di GitHub Pages juga tidak.
+
+Tautan yang dibagikan sebaiknya bertanda supaya asalnya jelas:
+
+| Dibagikan di | Tautan |
+|---|---|
+| Sekolain | `https://learn.sekolain.com/?utm_source=sekolain` |
+| WhatsApp | `https://learn.sekolain.com/?utm_source=whatsapp` |
+| Instagram | `https://learn.sekolain.com/?utm_source=instagram` |
+| TikTok | `https://learn.sekolain.com/?utm_source=tiktok` |
+| Facebook | `https://learn.sekolain.com/?utm_source=facebook` |
+
+Ajakan dari sertifikat (`?ref=…`) tercatat sebagai `ajakan`, tanpa kodenya.
+
 ## Karakter 3D (percobaan)
 
 `assets/karakter3d/` adalah hasil ekspor dari repo `sekolain-content` (jangan diedit di sini; lihat `PANDUAN.md` di dalamnya). Baru dipakai untuk Kiko di beranda: dimuat saat beranda tampil, melambai, dan bisa diputar dengan diseret (`homeChar(..., d3)`, `c3Load()`). Bila 3D gagal, Kiko 2D dari `assets/karakter/` yang tampil. Sesudah ekspor baru, ganti angka `?v=` di `c3Load()`, karena server menyuruh browser menyimpan berkas selama seminggu.
