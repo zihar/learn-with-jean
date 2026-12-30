@@ -886,7 +886,7 @@ body:not(.onhome) .drawwrap{max-height:max(220px,min(50dvh,calc(100dvh - 425px))
 .tm .ch{height:clamp(96px,25vh,230px);width:100%}
 .tm:active .ch{transform:scale(.95)}
 .ch>img{height:100%;max-width:100%;object-fit:contain;object-position:50% 100%}
-.ch .an{height:100%;aspect-ratio:var(--ar,.75);max-width:100%}
+.ch .an{height:100%;aspect-ratio:var(--ar,.75);max-width:100%;display:flex;align-items:flex-end}/* a wide character in a narrow column (Mochi) still stands on the ground */
 .tm b{margin-top:-4px;width:100%;padding:7px 6px;border-radius:18px;background:var(--c);box-shadow:0 5px 0 var(--d);font-family:var(--disp);font-weight:800;font-size:clamp(15px,1.75vw,20px);line-height:1.15}
 .hm .hmback{width:64px;height:64px;border-radius:50%;box-shadow:0 4px 0 #cfdcf5;display:grid;place-items:center;flex:none}
 .hmback svg{width:34px}
