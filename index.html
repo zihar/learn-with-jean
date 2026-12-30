@@ -171,6 +171,18 @@ svg.shape{width:84px;height:84px;display:block}
 .rcard b{font-family:var(--disp);font-weight:800;font-size:30px}
 .rcard span{font-size:14px;opacity:.6}
 @keyframes fadein{from{opacity:0}}
+.stage.lari{padding:0;overflow:hidden;min-height:260px;display:block;background:#8fd66b}
+.lari #lcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.lrun{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.lhud{position:absolute;left:0;right:0;top:18px;display:grid;justify-items:center;pointer-events:none}.lhud[hidden],.lprog[hidden],.lcard[hidden]{display:none}
+.lq{pointer-events:auto;display:grid;justify-items:center;gap:2px;max-width:72%;padding:4px 26px;border-radius:26px;background:#fff;box-shadow:0 5px 0 #2c245833;font-family:var(--disp);font-weight:800;font-size:clamp(32px,7vh,58px);line-height:1.1;color:var(--ink)}
+.lq span{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;font-size:clamp(15px,2.6vh,22px);line-height:1.25}.lq span:empty{display:none}.lq i{font-style:normal}
+.lap{position:absolute;left:12px;top:0;padding:4px 12px;border-radius:99px;background:#ffffffe0;font-family:var(--disp);font-weight:800;font-size:20px}
+.lprog{position:absolute;left:0;right:0;top:0;height:7px;background:#ffffff80;pointer-events:none}.lprog i{display:block;height:100%;width:0;background:#ff5d73;transition:width .4s}
+.lcard{position:absolute;inset:0;display:grid;place-items:start center;overflow-y:auto;padding:12px}
+.lcard>div{display:grid;justify-items:center;gap:8px;padding:14px 22px;border-radius:28px;background:#fffffff0;box-shadow:0 6px 0 #2c245833;text-align:center}
+.lcard h2,.lcard p{margin:0}.lcard h2{font-family:var(--disp);font-size:clamp(24px,5vh,36px);line-height:1.1}.lcard p{font-size:18px;font-weight:600}
+.lwho{display:flex;gap:clamp(4px,1.5vw,8px)}.lwho button{width:min(72px,14vw,18vh);min-width:0;aspect-ratio:1;min-height:0;padding:4px;border-radius:20px;background:#f1ecff;border:4px solid transparent}.lwho button[aria-checked=true]{border-color:#ff8a3d;background:#fff0e2}.lwho img{width:100%;height:100%;object-fit:contain}
 .playbtn{background:none;box-shadow:none;padding:0;min-height:0;width:132px;height:132px;border-radius:50%;animation:bob 2.4s ease-in-out infinite}
 .playbtn img{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 0 #0000002a)}
 .playbtn:active{transform:scale(.94)}
@@ -1109,7 +1121,7 @@ function merge3(b,l,s){
    sync from another device cannot bring a deleted child back). The child from before v52 is 'main' on
    every device, so its progress from two devices merges instead of becoming two children. */
 const KIDS_MAX=4;
-const CHILD_ONLY=['daily','qt','lv3','fokusLv','kodeLv','recent','race','path','pathBonus','auto']; /* per child, but not synced */
+const CHILD_ONLY=['daily','qt','lv3','fokusLv','kodeLv','recent','race','path','pathBonus','auto','lariWho','lariBest']; /* per child, but not synced */
 const childKeys=()=>[...Object.keys(SYNC),...CHILD_ONLY];
 const kidFresh=()=>Object.assign(syncFresh(),{qt:{},lv3:{}});
 if(!prefs.kid||!Array.isArray(prefs.kidOrder)){prefs.kid=prefs.kid||'main';prefs.kidOrder=[prefs.kid]}
@@ -1439,7 +1451,7 @@ function sfx(name){
 const CAST=['kiko','mochi','sora','taro','leo'];
 const CNAME={kiko:'Kiko',mochi:'Mochi',sora:'Sora',taro:'Taro',leo:'Leo'};
 /* which friend hosts each activity */
-const HOST={jepang:'mochi',bicara:'sora',angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko',tulis:'sora',geo:'taro',toolkit:'mochi',fokus:'leo',tangkas:'leo',harian:'leo',nalar:'mochi'};
+const HOST={jepang:'mochi',bicara:'sora',angka:'kiko',huruf:'sora',hitung:'mochi',bentuk:'taro',tambah:'kiko',sepuluh:'sora',lari:'kiko',cepat:'taro',soal:'mochi',memory:'kiko',algo:'kiko',jam:'taro',nilai:'kiko',baca:'sora',ukur:'mochi',data:'mochi',uang:'taro',kata:'sora',rasa:'kiko',otak:'kiko',putri:'kiko',korea:'sora',lafal:'sora',kode:'taro',robot:'kiko',tulis:'sora',geo:'taro',toolkit:'mochi',fokus:'leo',tangkas:'leo',harian:'leo',nalar:'mochi'};
 const POSES=['senang','berpikir','sedih','merayakan'];
 const charSrc=(c,p)=>`assets/char/${c}_${p||'senang'}.webp`;
 const uiSrc=n=>`assets/ui/${n}.webp`;
@@ -2011,6 +2023,172 @@ function runSepuluh(mode){
     };
   }
   nextRound();
+}
+
+/* ---------- ACTIVITY: Lari Hitung (three-lane runner) ----------
+   The road, trees and gates are drawn on a 2D canvas with a simple perspective; only the runner is a 3D character
+   (c3Load), so a device without 3D gets the 2D one and the game still works. One unit of depth is the distance at
+   which things look half as big. A wrong gate stays shut: the runner bounces back and tries the same sum again. */
+const LARI_N=10,LARI_FAR=4,LARI_T=[[9,5.5],[8,4.5],[8,4]],LARI_RATIO={taro:.6,sora:.6,kiko:.64,mochi:.98,leo:.72};
+function lariSum(lv){
+  let a,b,op='+';
+  if(lv===0){const s=2+rnd(9);a=1+rnd(s-1);b=s-a}
+  else if(lv===1){if(rnd(2)){do{a=2+rnd(8);b=2+rnd(8)}while(a+b<8)}else{op='−';a=6+rnd(13);b=1+rnd(Math.min(9,a-1))}}
+  else{const k=rnd(3);if(k===0){op='×';a=[2,3,4,5,10][rnd(5)];b=2+rnd(9)}else if(k===1){a=11+rnd(60);b=5+rnd(Math.min(30,96-a))}else{op='−';a=30+rnd(70);b=5+rnd(Math.min(30,a-10))}}
+  const ans=op==='+'?a+b:op==='−'?a-b:a*b;
+  const near=shuffle((lv===2?[1,-1,2,-2,10,-10]:[1,-1,2,-2]).map(d=>ans+d).filter(v=>v>0)).slice(0,2);
+  return {a,b,op,ans,opts:shuffle([ans,...near]),t:`${a} ${op} ${b}`,
+    s:()=>`${word(a)} ${op==='+'?T('plus'):op==='−'?L('kurang','minus'):L('kali','times')} ${word(b)}`};
+}
+function runLari(){
+  renderShell({active:'',onPick:()=>{},hint:L('Geser ke gerbang yang benar ya!','Slide to the correct gate!')});
+  const lv=LV(),st=$('stage'),bud=document.querySelector('.buddy');bud.style.display='none';st.classList.add('lari');
+  if(!prefs.lariBest||typeof prefs.lariBest!=='object')prefs.lariBest={};
+  let who=CAST.includes(prefs.lariWho)?prefs.lariWho:'kiko';
+  st.innerHTML=`<canvas id="lcv"></canvas><div class="lrun" id="lrun"></div>
+    <div class="lhud" id="lhud" hidden><button class="lq" id="hear" aria-label="${T('listen')}"><b id="lqt"></b><span id="lqo"></span></button>
+      <span class="lap" id="lap"></span></div><div class="lprog" id="lprog" hidden><i></i></div><div class="lcard" id="lcard"></div>`;
+  const cv=$('lcv'),x=cv.getContext('2d'),run=$('lrun'),card=$('lcard');
+  /* ---- the runner ---- */
+  let k=null,kgen=0,face=180;
+  const pasang=async()=>{const g=++kgen;if(k){k.lepas();k=null}run.innerHTML='';size();
+    const two=await bcLoad(),lib=await c3Load()||two;if(!lib||g!==kgen||!cv.isConnected)return;
+    let n=null;try{n=await lib.pasang(run,who,{ukur:'tinggi'})}catch(e){}
+    if(!n)return;if(g!==kgen||!cv.isConnected){n.lepas();return}
+    k=n;turn(face);k.ekspresi('senang');if(k.jalan)k.jalan(mode==='run')};
+  const turn=d=>{face=d;if(k&&k.hadap)k.hadap(d)},mood=e=>k&&k.ekspresi(e),walk=on=>k&&k.jalan&&k.jalan(on);
+  /* ---- layout: W,H stage; hor horizon; gy ground under the runner; lw lane width there ---- */
+  let W=0,H=0,dpr=1,hor=0,gy=0,lw=0,rh=0,back=null,trees=[],slow=0,frames=0,cap=2;
+  function size(){
+    const w=st.clientWidth,h=st.clientHeight,d=Math.min(devicePixelRatio||1,cap);if(!w||!h)return;
+    rh=Math.min(h*.29,Math.min(w*.92,h*1.3)/3*.86/LARI_RATIO[who]);run.style.height=rh+'px';run.style.width=rh*LARI_RATIO[who]+'px';
+    if(w===W&&h===H&&d===dpr&&back)return;
+    W=w;H=h;dpr=d;cv.width=W*dpr;cv.height=H*dpr;hor=H*.37;gy=H*.93;lw=Math.min(W*.92,H*1.3)/3;
+    back=document.createElement('canvas');back.width=cv.width;back.height=cv.height;const c=back.getContext('2d');c.scale(dpr,dpr);
+    const sky=c.createLinearGradient(0,0,0,hor);sky.addColorStop(0,'#6fc0ff');sky.addColorStop(1,'#d9f2ff');c.fillStyle=sky;c.fillRect(0,0,W,hor+2);
+    c.fillStyle='#ffffffd9';[[.12,.3,1],[.38,.16,.7],[.7,.24,1.1],[.93,.5,.8]].forEach(([u,v,z])=>{const r=H*.045*z,X=W*u,Y=hor*v;c.beginPath();[[-1.5,.2,.8],[-.6,-.3,1.1],[.5,-.15,1],[1.4,.25,.75]].forEach(([p,q,t])=>{c.moveTo(X+p*r+t*r,Y+q*r);c.arc(X+p*r,Y+q*r,t*r,0,7)});c.fill()});
+    const hill=(col,y,a,f,ph)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,hor+2);for(let X=0;X<=W+8;X+=8)c.lineTo(X,hor-H*(y+a*Math.sin(X/W*f+ph)));c.lineTo(W+8,hor+2);c.fill()};
+    hill('#8cbfe0',.075,.035,7,1);hill('#7fcf8f',.035,.02,11,3);
+    c.fillStyle='#8fd66b';c.fillRect(0,hor,W,H-hor);
+    const tree=(col,dark)=>{const o=document.createElement('canvas'),z=Math.ceil(H*.62*dpr);o.width=o.height=z;const t=o.getContext('2d');t.scale(z/100,z/100);
+      t.lineWidth=2;t.strokeStyle='#5a2f3c';t.fillStyle='#8a5a44';t.beginPath();t.rect(44,60,12,39);t.fill();t.stroke();
+      const b=[[30,46,20],[70,46,20],[50,28,24],[50,52,22]];t.beginPath();b.forEach(([p,q,r])=>{t.moveTo(p+r,q);t.arc(p,q,r,0,7)});t.stroke();t.fillStyle=col;t.fill();
+      t.fillStyle=dark;[[34,54,6],[66,56,7],[52,60,6],[62,34,5]].forEach(([p,q,r])=>{t.beginPath();t.arc(p,q,r,0,7);t.fill()});return o};
+    trees=[tree('#ffb7d0','#ff94b8'),tree('#5fbf62','#46a54e'),tree('#ffcadd','#ffa3c3')];
+  }
+  const sc=d=>1/(1+d),X=(l,d)=>W/2+l*lw*sc(d),Y=d=>hor+(gy-hor)*sc(d);
+  /* ---- state ---- */
+  let mode='intro',pos=0,lane=0,lx=0,/* lanes are -1, 0, 1; open: the lane whose gate opened, 9 = none */jump=0,q=null,gate=0,born=0,tried=[],missed=false,open=9,apples=[],log=null,got=0,done=0,first=0,T0=LARI_T[lv][0],stop=0,kick=0,last=0,idleAt=0,bump=0,old=null;
+  const hold=()=>document.hidden||document.body.classList.contains('panelopen')||!!document.querySelector('.pmodal,.reward,.tut');
+  const ask=()=>{if(q)say(q.s())};
+  function next(){
+    let n;do n=lariSum(lv);while(q&&n.t===q.t);q=n;tried=[];missed=false;open=9;gate=pos+LARI_FAR;born=performance.now();
+    const al=rnd(3)-1;apples=[.9,1.2,1.5].map(d=>({l:al,z:pos+d}));
+    log=lv&&done?{l:[-1,0,1].filter(l=>l!==al)[rnd(2)],z:pos+1.2}:null;
+    $('lqt').textContent=q.t+' = ?';$('lqo').innerHTML=lv?'':`<i>${'🍎'.repeat(q.a)}</i><i>${'🍏'.repeat(q.b)}</i>`;
+    cv.setAttribute('role','img');cv.setAttribute('aria-label',L('Gerbang: ','Gates: ')+q.opts.join(', '));
+    $('lprog').firstElementChild.style.width=done/LARI_N*100+'%';setTimeout(()=>{if(mode==='run'&&q===n&&cv.isConnected)ask()},done?650:100);
+  }
+  function start(){
+    sfx('tap');card.hidden=true;$('lhud').hidden=$('lprog').hidden=false;pos=0;lane=lx=0;got=done=first=0;T0=LARI_T[lv][0];q=null;stop=0;kick=0;idleAt=performance.now();apple();
+    mode='run';turn(180);mood('senang');walk(true);next();
+  }
+  const apple=()=>{$('lap').textContent='🍎 '+got};
+  function arrive(){
+    const v=q.opts[lane+1];
+    if(v===q.ans){open=lane;done++;if(!missed){ok++;first++}T0=missed?T0:Math.max(LARI_T[lv][1],T0*.94);
+      addStar();drawScore();$('lqt').textContent=`${q.t} = ${q.ans}`;const g=gate;old={z:g,opts:q.opts,tried,open,t:performance.now()};
+      if(done>=LARI_N)return finish();next();return}
+    if(!missed){bad++;missed=true;drawScore()}
+    tried.push(v);sfx('wrong');T0=Math.min(LARI_T[lv][0]*1.25,T0*1.15);bump=performance.now();
+    kick=1;stop=performance.now()+1500;walk(false);turn(0);mood('sedih');if(k&&k.geleng)k.geleng(900);
+    setTimeout(()=>{if(mode!=='run'||!cv.isConnected)return;turn(180);mood('senang');walk(true);ask()},1500);
+  }
+  function finish(){
+    mode='end';walk(false);turn(0);mood('senang');if(k)k.rayakan();$('lprog').firstElementChild.style.width='100%';
+    const b=prefs.lariBest[lv]||0,rec=first>b;if(rec){prefs.lariBest[lv]=first;save()}
+    setTimeout(()=>{if(mode!=='end'||!cv.isConnected)return;celebrate();say(L('Sampai di garis akhir!','You reached the finish line!'));$('lhud').hidden=$('lprog').hidden=true;
+      show(`<h2>🏁 ${L('Sampai!','Finished!')}</h2><p>${STAR} ${LARI_N} &nbsp; 🍎 ${got}</p><p>${L('Langsung benar','Right first try')}: <b>${first}/${LARI_N}</b>${rec&&b?` · ${L('rekor baru!','new best!')}`:''}</p>`,L('Lari lagi','Run again'))},1500);
+  }
+  function show(html,btn){
+    card.hidden=false;card.innerHTML=`<div>${html}<div class="lwho" role="radiogroup" aria-label="${L('Pilih pelari','Choose the runner')}">${CAST.map(c=>`<button role="radio" aria-checked="${c===who}" data-c="${c}" aria-label="${CNAME[c]}"><img src="${charSrc(c)}" alt=""></button>`).join('')}</div>
+      <button class="big go" id="lgo">▶ ${btn}</button></div>`;
+    card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(b.dataset.c===who)return;who=prefs.lariWho=b.dataset.c;save();sfx('tap');card.querySelectorAll('[data-c]').forEach(e=>e.setAttribute('aria-checked',e===b));pasang()});
+    $('lgo').onclick=start;
+  }
+  /* ---- steering: tap a lane, slide sideways, slide up to jump, or the arrow keys ---- */
+  const steer=l=>{l=Math.max(-1,Math.min(1,l));idleAt=performance.now();if(mode!=='run'||l===lane)return;const dir=l<lane?28:-28;lane=l;sfx('flip');if(kick)return;/* bouncing back: still facing us */turn(180+dir);clearTimeout(steer.t);steer.t=setTimeout(()=>{if(mode==='run'&&!kick)turn(180)},260)};
+  const hopUp=()=>{idleAt=performance.now();if(mode==='run'&&!jump&&!kick)jump=.001};
+  let px=null,py=0,moved=false;
+  cv.onpointerdown=e=>{px=e.clientX;py=e.clientY;moved=false;try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+  cv.onpointermove=e=>{if(px===null)return;const dx=e.clientX-px,dy=e.clientY-py;
+    if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){steer(lane+Math.sign(dx));px=e.clientX;py=e.clientY;moved=true}
+    else if(dy<-44&&!moved){hopUp();moved=true}};
+  cv.onpointerup=e=>{if(px!==null&&!moved){const u=(e.clientX-cv.getBoundingClientRect().left-W/2)/lw,v=e.clientY-cv.getBoundingClientRect().top;
+      /* a far gate is small, so near the horizon the lanes are measured at the gates' own depth */
+      const d=q?Math.max(0,gate-pos):0,z=v<Y(d)&&d>.3?sc(d):1;steer(Math.round(u/z))}px=null};
+  cv.onpointercancel=()=>{px=null};
+  const key=e=>{if(!cv.isConnected){removeEventListener('keydown',key);return}if(hold())return;
+    if(e.key==='ArrowLeft')steer(lane-1);else if(e.key==='ArrowRight')steer(lane+1);else if(e.key==='ArrowUp'||e.key===' '){if(mode==='run'){e.preventDefault();hopUp()}}};
+  addEventListener('keydown',key);
+  $('hear').onclick=()=>{idleAt=performance.now();ask()};
+  /* ---- drawing ---- */
+  const COL=['#2f6fed','#ff8a3d','#7b4fb3'],rr=(a,b,w,h,r)=>{x.beginPath();r=Math.min(r,w/2,h/2);x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+  const quad=(l1,l2,d1,d2,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(X(l1,d1),Y(d1));x.lineTo(X(l2,d1),Y(d1));x.lineTo(X(l2,d2),Y(d2));x.lineTo(X(l1,d2),Y(d2));x.fill()};
+  function gates(z,opts,no,op,now){
+    const d=z-pos;if(d<-.42)return;const s=sc(d),y=Y(d),w=lw*.94*s,h=Math.max(lw*1.02,rh*1.22)*s,g=Math.max(2,lw*.075*s);
+    x.save();x.globalAlpha=Math.max(0,Math.min(1,(now-born)/350,d<0?1+d*3.4:1));if(d<0&&op!==9)x.globalAlpha=Math.max(0,1+d*3.4);
+    opts.forEach((v,i)=>{const cx=X(i-1,d),bad=no.includes(v),hit=bad&&now-bump<350&&v===no[no.length-1]?Math.sin((now-bump)/28)*lw*.03:0,a=cx-w/2+hit,t=y-h,help=no.length>1&&v===q.ans&&op===9;
+      x.lineWidth=Math.max(1,lw*.018*s);x.strokeStyle='#3b2c5e';
+      if(op!==i-1){x.fillStyle=bad?'#b9b4c9':COL[i];rr(a+g*.6,t+g*.6,w-g*1.2,h-g*.6,w*.1);x.fill();
+        x.globalAlpha*=bad?.55:1;x.font=`800 ${Math.round(w*(String(v).length>2?.42:.56))}px "Baloo 2",Fredoka,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+        x.lineWidth=w*.08;x.strokeStyle='#2c245866';x.strokeText(v,cx+hit,t+h*.53);x.fillStyle='#fff';x.fillText(v,cx+hit,t+h*.53);if(bad)x.globalAlpha/=.55;
+        x.lineWidth=Math.max(1,lw*.018*s);x.strokeStyle='#3b2c5e'}
+      x.fillStyle=help?'#ffe25a':op===i-1?'#8be08f':'#fff6e0';
+      [[a,t,g,h],[a+w-g,t,g,h],[a-g*.3,t-g*.5,w+g*.6,g*1.5]].forEach(b=>{rr(...b,g*.45);x.fill();x.stroke()});
+      if(help){x.lineWidth=g*.7;x.strokeStyle=`rgba(255,226,90,${.55+.4*Math.sin(now/160)})`;rr(a-g,t-g*1.4,w+g*2,h+g*1.4,g);x.stroke()}
+    });x.restore();
+  }
+  function draw(now){
+    x.setTransform(1,0,0,1,0,0);x.drawImage(back,0,0);x.setTransform(dpr,0,0,dpr,0,0);
+    const NEAR=-.12;/* a little in front of the runner, down to the bottom edge */
+    for(let i=Math.floor((pos-.2)/.3);i<(pos+9)/.3;i+=1)if(i%2===0){const a=Math.max(NEAR,i*.3-pos),b=(i+1)*.3-pos;if(b>a){x.fillStyle='#82ca5f';x.fillRect(0,Y(b),W,Y(a)-Y(b))}}
+    quad(-1.62,1.62,NEAR,60,'#e9c58f');quad(-1.52,1.52,NEAR,60,'#ffe3b3');
+    if(mode==='run')quad(lane-.5,lane+.5,NEAR,60,'#fff0cf');
+    for(let i=Math.floor((pos-.2)/.3);i<(pos+9)/.3;i++)if(i%2===0){const a=Math.max(NEAR,i*.3-pos),b=(i+1)*.3-pos;if(b>a)[-.5,.5].forEach(l=>quad(l-.025,l+.025,a,b,'#ffffffd0'))}
+    /* everything standing up, far to near */
+    const list=[];for(let i=Math.floor((pos-.4)/.45);i<(pos+8)/.45;i++){const h=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;for(const sd of [-1,1]){const u=(h*(sd>0?7:3))%1;list.push([i*.45+(sd>0?.2:0),z=>{const d=z-pos,s=sc(d),n=Math.min(H*.62,lw*2.3)*s*(.75+u*.4);if(d>-.4)x.drawImage(trees[Math.floor(u*3)],X(sd*(2.25+u*1.1),d)-n/2,Y(d)-n*.97,n,n)}])}}
+    apples.forEach(a=>list.push([a.z,z=>{const d=z-pos;if(d<-.05||a.got)return;const s=sc(d),r=lw*.3*s;x.globalAlpha=Math.min(1,(now-born)/350);x.font=`${r*1.25}px sans-serif`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText('🍎',X(a.l,d),Y(d)-r*.35-Math.abs(Math.sin(now/260+z*4))*r*.2);x.globalAlpha=1}]));
+    if(log)list.push([log.z,z=>{const d=z-pos;if(d<-.3)return;const s=sc(d),w=lw*.74*s,h=lw*.2*s,a=X(log.l,d)-w/2,b=Y(d)-h;x.globalAlpha=Math.min(1,(now-born)/350);x.lineWidth=Math.max(1,lw*.018*s);x.strokeStyle='#4a2414';x.fillStyle='#a8683f';rr(a,b,w,h,h/2);x.fill();x.stroke();x.fillStyle='#e8bd86';x.beginPath();x.ellipse(a+w-h*.35,b+h/2,h*.33,h*.42,0,0,7);x.fill();x.stroke();x.globalAlpha=1}]);
+    if(q&&mode!=='end')list.push([gate,z=>gates(z,q.opts,tried,open,now)]);
+    if(old)list.push([old.z-.001,z=>gates(z,old.opts,old.tried,old.open,1e12)]);
+    if(mode==='end')list.push([pos+.9,()=>{const d=.9,s=sc(d),w=lw*3.1*s,y=Y(d),h=H*.5*s,a=W/2-w/2;x.fillStyle='#fff';x.strokeStyle='#3b2c5e';x.lineWidth=2;[a-6,a+w-6].forEach(b=>{rr(b,y-h,12,h,4);x.fill();x.stroke()});const n=14,z=w/n;for(let r=0;r<2;r++)for(let i=0;i<n;i++){x.fillStyle=(i+r)%2?'#2c2458':'#fff';x.fillRect(a+i*z,y-h+r*z,z+.5,z+.5)}}]);
+    list.sort((a,b)=>b[0]-a[0]).forEach(([z,f])=>f(z));
+  }
+  function frame(now){
+    if(!cv.isConnected||curAct!=='lari'){kgen++;if(k)k.lepas();removeEventListener('keydown',key);return}
+    requestAnimationFrame(frame);
+    const raw=now-last,dt=Math.min(.05,raw/1000);last=now;size();if(!back)return;
+    const held=hold();
+    if(raw<400&&!held&&mode==='run'){frames++;if(raw>30)slow++;if(frames>=90){if(slow>45&&cap>1)cap=1;frames=slow=0}}/* sharpness gives way before speed */
+    if(mode==='run'&&!held){
+      if(now-idleAt>25000){mode='wait';walk(false);show(`<h2>${L('Lanjut lari?','Keep running?')}</h2>`,L('Lanjut','Continue'));$('lgo').onclick=()=>{sfx('tap');card.hidden=true;idleAt=performance.now();mode='run';pasangKalauPerlu();walk(true);ask()}}
+      if(kick){pos-=1.1*dt*Math.max(0,1-(now-bump)/900)*2;if(now>stop)kick=0}
+      else{const v=LARI_FAR/T0*(now<stop?.35:1);pos+=v*dt}
+      if(jump){jump+=dt/.62;if(jump>=1)jump=0}
+      lx+=(lane-lx)*(1-Math.exp(-dt*11));
+      apples.forEach(a=>{if(!a.got&&Math.abs(a.z-pos)<.07&&Math.abs(a.l-lx)<.5){a.got=1;got++;apple();sfx('flip')}});
+      if(log&&!log.hit&&Math.abs(log.z-pos)<.05&&Math.abs(log.l-lx)<.45&&!(jump>.12&&jump<.88)){log.hit=1;stop=now+900;mood(k&&k.hadap?'kaget':'netral');setTimeout(()=>{if(mode==='run'&&!kick)mood('senang')},900)}
+      if(!kick&&pos>=gate-.06)arrive();
+    }else if(mode==='end')lx+=(0-lx)*(1-Math.exp(-dt*5));
+    if(old&&pos-old.z>.5)old=null;
+    draw(now);
+    const up=Math.sin(Math.PI*jump)*rh*.42,hitlog=log&&log.hit&&now<stop?Math.sin(now/45)*3:0;
+    run.style.transform=`translate(${W/2+lx*lw-rh*LARI_RATIO[who]/2+hitlog}px,${gy-rh-up}px)`;
+  }
+  const pasangKalauPerlu=()=>{if(!k)pasang()};
+  show(`<h2>${L('Lari Hitung','Number Run')}</h2><p>${L('Geser ke gerbang yang benar ya!','Slide to the correct gate!')}</p>${lv?`<p>${L('Geser ke atas untuk melompati kayu.','Slide up to jump over logs.')}</p>`:''}`,L('Mulai lari','Start running'));
+  nextRound=()=>{};size();pasang();requestAnimationFrame(t=>{last=t;frame(t)});
 }
 
 /* ---------- ACTIVITY: Latihan Cepat (drill singkat ala Kumon) ---------- */
@@ -2738,6 +2916,7 @@ window.LWJ_voices=async function(lg){
     PH.id.huruf.forEach(x=>A(H.lafal,x[1],x[3]));PH.id.khusus.forEach(x=>A(H.lafal,x[1],x[2].map(w=>w[1])));
     PH.id.gabung.concat(PRON.id).forEach(x=>A(H.lafal,x[1],x[1].join('')));
     A(H.cepat,'Nyawanya habis. Ayo coba lagi!');
+    A(H.lari,'Geser ke gerbang yang benar ya!','Sampai di garis akhir!');F(H.lari,'kurang','kali');
     A(CAST,'Hmm… bukan yang itu. Pilih yang mana ya?');
     A('kiko','Hore! Semua stiker sudah terkumpul!','Stiker baru!','Siapa yang main hari ini?','Ini untuk anggota Premium. Panggil Ayah atau Bunda, ya!');
     F('kiko','kumpulkan','bintang lagi untuk membuka','koin lagi ya');
@@ -2776,6 +2955,7 @@ function voicesEN(){
     A(H.uang,R(1,200).map(n=>`${n*500} rupiah`),SHOP.map(([,n])=>[8500,11500,12500,14000,16500,18000,19500].map(v=>`The ${tx(n)} costs ${v} rupiah. Pay the exact amount.`)));
     ALESSON.forEach(p=>A(p.c,tx(p.r)+' '+tx(p.q),tx(p.w)));
     TUT.forEach(t=>A(t.c,tx(t.d).replace('{n}','')));CAST.forEach(c=>A(c,tx(FRIENDS[c].s)));
+    A(H.lari,'Slide to the correct gate!','You reached the finish line!');F(H.lari,'minus','times');
     A(H.sepuluh,R(0,100));A(H.tambah,R(0,100));A(H.soal,R(1,9).map(n=>n*100));
     F([H.sepuluh,H.tambah],'plus');F(H.sepuluh,'is','and what','needs how many more to make','split','into');
     /* story sums; "you" stands in for the child's name */
@@ -4701,6 +4881,7 @@ const ACTS={
   tambah:{grp:'m',emoji:'➕',label:['Tambah','Adding'],sub:['Penjumlahan bergambar','Picture sums'],color:'#9b59f6',run:runTambah},
   sepuluh:{grp:'m',emoji:'🍒',label:['Pasangan 10','Make 10'],sub:['Pecah angka · Buat 10','Number bonds · Make 10'],color:'#e5486a',run:runSepuluh},
   cepat:{grp:'m',emoji:'⏱️',label:['Latihan Cepat','Speed Drill'],sub:['10 soal · kejar rekor','10 sums · beat your best'],color:'#14a3b8',run:runCepat},
+  lari:{grp:'m',emoji:'🏃',label:['Lari Hitung','Number Run'],sub:['Lari · Pilih gerbang','Run · Pick the gate'],color:'#ff8a3d',run:runLari,art:'assets/char/kiko_merayakan.webp'},
   soal:{grp:'m',emoji:'🧩',label:['Soal Cerita','Word Problems'],sub:['Model batang','Bar model'],color:'#ef7d3a',run:runSoal},
   memory:{grp:'f',emoji:'🧠',label:['Memory','Memory'],sub:['Cocokkan pasangan','Match the pairs'],color:'#e0518a',run:runMemory},
   fokus:{grp:'f',emoji:'🎯',label:['Latih Fokus','Focus Games'],sub:['5 permainan · sampai Expert','5 games · up to Expert'],color:'#14a3b8',run:runFokus,art:'assets/char/leo_berpikir.webp'},
@@ -4731,7 +4912,7 @@ const SECTS=[['m',['🔢 Matematika','🔢 Math']],['r',['📚 Membaca & Cerita'
 const actTitle=k=>ACTS[k].emoji+' '+tx(ACTS[k].label);
 /* Off unless prefs.race is on (switch in the activity's panel, per child).
    ---------- question timer: counts up per question, praises + chimes when faster than the previous one ---------- */
-const QT_SKIP=/^(bicara|harian|toolkit|robot|tangkas|cepat|memory|lafal)\||^geo\|(explore|sea)\||^(angka|huruf)\|(card|draw)\||^kata\|card\||^korea\|(hangul|kata|salam)\||^algo\|read\||^fokus\|(tangkap|ikuti|garis)\|/;
+const QT_SKIP=/^(bicara|harian|toolkit|robot|tangkas|cepat|lari|memory|lafal)\||^geo\|(explore|sea)\||^(angka|huruf)\|(card|draw)\||^kata\|card\||^korea\|(hangul|kata|salam)\||^algo\|read\||^fokus\|(tangkap|ikuti|garis)\|/;
 if(!prefs.qt||typeof prefs.qt!=='object')prefs.qt={};
 let qt={key:null,run:false,t0:0,bad0:0};
 const qtKey=()=>curAct+'|'+(curAct==='geo'&&prefs.geoMode==='seaq'?'seaq':document.querySelector('#modes button.on')?.dataset.k||'')+'|'+(document.querySelector('.lvls button.on')?.dataset.i||0);
@@ -5086,7 +5267,7 @@ function refLink(){
   setTimeout(()=>toast(charSrc('leo','senang'),L('Kamu diajak teman. Ayo belajar bareng!','A friend invited you. Let’s learn together!')),900);
 })();
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-const CERT_ZH={harian:'今日练习',tangkas:'敏捷与速度',nalar:'推理训练',fokus:'专注训练',tulis:'写汉字',angka:'数字',huruf:'字母',hitung:'数数',bentuk:'形状和颜色',tambah:'加法',sepuluh:'凑十',cepat:'快速练习',soal:'应用题',memory:'记忆游戏',algo:'算法',nilai:'十位和个位',toolkit:'新加坡数学工具',jam:'认时钟',ukur:'测量与比较',uang:'印尼盾',data:'象形统计图',baca:'音节',kata:'英语词汇',rasa:'情绪',kode:'少儿编程',robot:'少儿机器人',otak:'益智游戏',lafal:'拼读与发音',putri:'公主故事',korea:'韩语',geo:'3D地理'};
+const CERT_ZH={harian:'今日练习',tangkas:'敏捷与速度',nalar:'推理训练',fokus:'专注训练',tulis:'写汉字',angka:'数字',huruf:'字母',hitung:'数数',bentuk:'形状和颜色',tambah:'加法',sepuluh:'凑十',cepat:'快速练习',lari:'数学跑',soal:'应用题',memory:'记忆游戏',algo:'算法',nilai:'十位和个位',toolkit:'新加坡数学工具',jam:'认时钟',ukur:'测量与比较',uang:'印尼盾',data:'象形统计图',baca:'音节',kata:'英语词汇',rasa:'情绪',kode:'少儿编程',robot:'少儿机器人',otak:'益智游戏',lafal:'拼读与发音',putri:'公主故事',korea:'韩语',geo:'3D地理'};
 async function drawCert(story,name,lg){
   const T=(id,en,zh)=>({id,en,zh})[lg],AN=k=>lg==='zh'?(CERT_ZH[k]||ACTS[k].label[1]):ACTS[k].label[lg==='en'?1:0];
   const W=1080,H=story?1920:1350,c=document.createElement('canvas');c.width=W;c.height=H;
@@ -5188,7 +5369,7 @@ function streakHTML(){
    Each friend: k label, s greeting (recorded), c/d/l colours, g games, p games for the Play path, easy first. */
 const FRIENDS={
  kiko:{k:['Matematika','Math'],s:['Yuk, main angka!','Let’s play with numbers!'],c:'#d9601a',d:'#a94407',l:'#fff0e2',
-  g:['angka','hitung','tambah','sepuluh','cepat','soal','nilai','toolkit','jepang'],p:['hitung','tambah','sepuluh','nilai','soal']},
+  g:['lari','angka','hitung','tambah','sepuluh','cepat','soal','nilai','toolkit','jepang'],p:['hitung','tambah','sepuluh','nilai','soal']},
  mochi:{k:['Logika & Coding','Logic & Coding'],s:['Yuk, pecahkan teka-teki!','Let’s solve puzzles!'],c:'#7b4fb3',d:'#57338a',l:'#f3ebff',
   g:['bentuk','otak','nalar','algo','kode','robot'],p:['bentuk','otak','nalar']},
  sora:{k:['Baca & Bahasa','Reading'],s:['Yuk, baca dan bercerita!','Let’s read and tell stories!'],c:'#2f6fed',d:'#1c4db3',l:'#e8f0ff',
@@ -5251,7 +5432,7 @@ function switchLang(){const e=$('lang');e.value=lang==='id'?'en':'id';e.onchange
 const wireBack=()=>{$('hmback').onclick=()=>{homeView='';sfx('tap');renderHome()}};
 function friendView(c){
   const f=FRIENDS[c],n=f.g.length;
-  $('screen').innerHTML=`<div class="hm fr" style="--d:${f.d};--l:${f.l};--n:${n===8?4:n>4?3:2}">
+  $('screen').innerHTML=`<div class="hm fr" style="--d:${f.d};--l:${f.l};--n:${n===8||n>9?4:n>4?3:2}">
     <div class="frl">${hmBack()}<div class="fro"><p class="balon">${tx(f.s)}</p><div class="ch" id="frc"></div></div></div>
     <div class="frg">${f.g.map(gameTile).join('')}</div></div>`;
   wireBack();wireGames($('screen'));homeChar($('frc'),c,true);

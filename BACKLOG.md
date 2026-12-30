@@ -44,13 +44,10 @@ Di luar daftar ini, v18–v23 menambah: 💡 Asah Otak, 💻 Coding Anak, 🔊 P
 - [ ] Satu sistem hadiah: pilih topi atau mainan untuk karakter, lihat di kamarnya.
 - [ ] Interaksi lain: seret benda, mewarnai bebas, buku cerita bersuara (Cerita & Bicara sudah ada, v64).
 
-## Ditunda: Lari Hitung (menunggu paket 3D)
+## Lari Hitung
 
-Ide 30 Des 2026: permainan lari 3 jalur untuk hitung cepat. Ditunda sampai paket 3D karakter yang sedang dibuat siap dipakai.
+Versi pertama selesai 30 Des 2026 di branch `lari-hitung` (lihat README). Sisa:
 
-- Karakter berlari, soal di atas (3 + 4), tiga gerbang berisi angka datang dari depan. Anak menggeser karakter ke gerbang yang benar.
-- Benar: gerbang terbuka, dapat bintang, sedikit lebih cepat. Salah: tersandung, melambat, soal yang sama muncul lagi. Tidak ada game over.
-- Koin dan rintangan kecil di antara soal. Kecepatan menyesuaikan anak, level memakai aturan jalur Play.
-- Butuh karakter tampak belakang; gambar 2D di `assets/karakter/` hanya tampak depan.
-- Nama dan gaya milik sendiri, bukan tiruan Subway Surfers.
+- Coba di iPad asli: kelancaran, panas, dan apakah kecepatannya pas untuk anak.
+- Setelah itu: masukkan ke jalur Play, gambar menu sendiri (sekarang emoji), kompresi gzip untuk .js di nginx.
 - Ide lain dengan animasi yang sama: Lompat Kata (batu suku kata), Tangkap Huruf, Beri Makan Mochi (seret apel sejumlah yang diminta).
