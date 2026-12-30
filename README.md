@@ -119,3 +119,11 @@ Beberapa permainan angka bisa dijawab dengan suara (Web Speech API bawaan browse
 - **Backup**: `server/backup.sh`, dipasang sebagai `/opt/learn/backup.sh` (salinan milik root, bukan dijalankan dari repo) dengan `learn-backup.timer` setiap hari pukul 03.30 WIB. Dump `learn` ke `/var/backups/learn` (root saja), setiap kali dipulihkan ke database uji dan jumlah barisnya dicocokkan; disimpan 14 hari. Hasilnya: `journalctl -t learn-backup`. Cara memulihkan ada di kepala skripnya. Backup ini ada di server yang sama, jadi untuk server yang hilang tetap perlu snapshot EBS.
 - **Kebijakan privasi**: `privacy.html` (Indonesia + Inggris, `?lang=en`), ditautkan dari beranda (baris versi), layar Akun Ayah & Bunda, dan layar Premium. Kalau data yang disimpan, pihak ketiga, atau lama penyimpanan berubah, perbarui halaman ini dan tanggalnya.
 - Tes: `cd server && TEST_DATABASE_URL=postgresql://…/learn_test npm test` (database tes dikosongkan setiap kali).
+
+## Karakter 3D (percobaan)
+
+`assets/karakter3d/` adalah hasil ekspor dari repo `sekolain-content` (jangan diedit di sini; lihat `PANDUAN.md` di dalamnya). Baru dipakai untuk Kiko di beranda: dimuat saat beranda tampil, melambai, dan bisa diputar dengan diseret (`homeChar(..., d3)`, `c3Load()`). Bila 3D gagal, Kiko 2D dari `assets/karakter/` yang tampil. Sesudah ekspor baru, ganti angka `?v=` di `c3Load()`, karena server menyuruh browser menyimpan berkas selama seminggu.
+
+## Lari Hitung
+
+Permainan lari tiga jalur (`runLari()`): anak menggeser pelari ke gerbang yang benar, 10 gerbang sampai garis akhir. Beginner: jumlah sampai 10 (dengan gambar apel). Intermediate: tambah dan kurang sampai 18. Advanced: sampai 100, ditambah perkalian. Mulai Intermediate ada kayu yang dilompati dengan geser ke atas. Gerbang salah tetap tertutup, pelari terpental, lalu soal yang sama dicoba lagi; setelah dua kali salah gerbang yang benar menyala. Kecepatan naik setelah benar dan turun setelah salah (`LARI_T`). Jalan digambar di kanvas 2D, hanya pelarinya 3D, jadi tanpa WebGL permainan tetap jalan dengan karakter 2D. Belum masuk jalur Play.

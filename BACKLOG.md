@@ -45,3 +45,11 @@ Di luar daftar ini, v18–v23 menambah: 💡 Asah Otak, 💻 Coding Anak, 🔊 P
 - [x] Seret benda: Beri makan Mochi, mode baru di Berhitung. Masih perlu dicoba dengan jari di iPad.
 - [x] Menu bergambar untuk sub permainan, di 26 permainan. Lari Hitung belum punya sub permainan.
 - [ ] Interaksi lain: mewarnai bebas, karakter memegang jawaban, buku cerita bersuara (Cerita & Bicara sudah ada, v64).
+
+## Lari Hitung
+
+Versi pertama tayang di v67 (lihat README). Sisa:
+
+- Coba di iPad asli: kelancaran, panas, dan apakah kecepatannya pas untuk anak.
+- Masukkan ke jalur Play, gambar menu sendiri (sekarang emoji), kompresi gzip untuk .js di nginx.
+- Ide lain dengan animasi yang sama: Lompat Kata (batu suku kata), Tangkap Huruf.
