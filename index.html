@@ -5209,7 +5209,7 @@ function homeOff(){homeGen++;homeCast.forEach(k=>k.lepas());homeCast=[];const n=
 /* 3D characters (assets/karakter3d, exported from sekolain-content; see its PANDUAN.md). Only Kiko on the home, for now.
    Change ?v= after every new export: the server lets browsers keep the file for a week. */
 let c3Lib=null;
-const c3Load=()=>c3Lib||(c3Lib=import('./assets/karakter3d/karakter3d.js?v=02bf1d72').then(m=>m.default,()=>c3Lib=null));
+const c3Load=()=>c3Lib||(c3Lib=import('./assets/karakter3d/karakter3d.js?v=61d42a34').then(m=>m.default,()=>c3Lib=null));
 /* the still picture shows at once; the moving character takes its place when it has loaded */
 async function homeChar(el,c,wave,d3){
   const g=homeGen;el.innerHTML=`<img src="${charSrc(c,'senang')}" alt="">`;
