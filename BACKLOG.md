@@ -35,3 +35,11 @@ Di luar daftar ini, v18–v23 menambah: 💡 Asah Otak, 💻 Coding Anak, 🔊 P
 - [ ] Link ajakan di sertifikat: dibiarkan, dihapus, atau dicatat (butuh server).
 - [x] (v64) Suara Inggris: ganti rekaman Noelle (lisensi Apple tidak mengizinkan pemakaian komersial) sebelum aplikasi dijual.
 - [x] Suara Indonesia per karakter (v63).
+
+## Mengacu ke Khan Academy Kids (riset 28 Des 2026)
+
+- [x] Layar soal satu layar penuh (v62).
+- [x] Beranda satu tombol Play dan lima teman (v66).
+- [ ] Jalur Play: versi pertama ada di v66 (5 permainan). Level naik turun otomatis menyusul, setelah ada rekaman layar Khan Kids.
+- [ ] Satu sistem hadiah: pilih topi atau mainan untuk karakter, lihat di kamarnya.
+- [ ] Interaksi lain: seret benda, mewarnai bebas, buku cerita bersuara (Cerita & Bicara sudah ada, v64).

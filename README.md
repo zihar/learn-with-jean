@@ -2,7 +2,7 @@
 
 <img src="assets/logo.png" alt="Learn With Sora" width="360">
 
-Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar sentuh (iPad & tablet). Beranda berisi 32 permainan dalam delapan kategori (Matematika, Membaca & Cerita, Bahasa Dunia, Logika & Nalar, Fokus & Ketangkasan, Coding & Robotik, Dunia & Alam, Sosial & Emosi): pilih ubin kategori, cari lewat kotak pencarian (nama permainan atau kategori), atau lanjutkan dari baris **Lanjutkan** (permainan terakhir, per anak), plus kartu **Latihan Hari Ini**; semua berbagi mesin yang sama (suara, animasi, skor, mode terang/gelap, dan pengenalan suara bila didukung).
+Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar sentuh (iPad & tablet). Beranda (v66) berisi satu tombol **Play** dan lima teman yang masing-masing memegang satu bidang (Kiko: Matematika, Mochi: Logika & Coding, Sora: Baca & Bahasa, Taro: Duniaku, Leo: Fokus & Cepat), total 32 permainan plus **Latihan Hari Ini** di halaman Leo; semua berbagi mesin yang sama (suara, animasi, skor, mode terang/gelap, dan pengenalan suara bila didukung).
 
 **Mainkan:** https://zihar.github.io/learn-with-jean/
 
@@ -42,26 +42,33 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 - 🌍 **Geografi 3D**: globe yang bisa diputar, di-zoom, dan diketuk. Jelajah (paspor 31 negara, per anak dan ikut sinkron), Temukan, Bendera, Ibu kota, Pulau kita, Samudra (negara per samudra + kuis), 3 level. Peta dan d3-geo ada di `assets/geo/`, bendera di `assets/flags/`; baru diunduh saat menunya dibuka. Laut Tengah dan Laut Hitam dihitung sebagai bagian Samudra Atlantik.
 - 🧰 **Toolkit Singapore**: alat bebas tanpa soal. Balok (ratusan, puluhan, satuan, sampai 999), Garis bilangan 0–20, Model batang (tambah, kurang, banding).
 
-Saat pertama dibuka, tutorial singkat memperkenalkan beranda; tombol **?** di atas memutarnya lagi.
+Saat pertama dibuka, tutorial singkat memperkenalkan beranda; bisa diputar lagi dari area orang tua.
 
-Aplikasi **dwibahasa (Inggris/Indonesia)**: pilihan bahasa di pojok kanan atas mengganti seluruh teks dan suara. Bawaannya **Inggris**. Bahasa, skor, dan preferensi tersimpan otomatis.
+## Beranda (v66)
+
+- ▶️ **Play**: lima permainan pendek, satu dari tiap teman (`FRIENDS` dan `pathMake()` di `index.html`). Yang dipilih: permainan yang perlu latihan (di bawah 70% benar), lalu yang paling lama tidak dimainkan, dan paling banyak satu yang baru. Setelah 5 bintang baru atau 3 menit muncul tombol **Lanjut**; anak yang menentukan kapan pindah. **Ganti yang lain** menukar permainannya. Bonus 5 koin sekali sehari. Level belum naik turun otomatis.
+- 🧑‍🤝‍🧑 **Lima teman**: ketuk untuk memilih permainan sendiri. **Main lagi** di pojok berisi 3 permainan terakhir.
+- ⭐ **Bintang** di kiri atas: medali berikutnya, koin, streak, koleksi stiker, dan profil.
+- 🌐 **ID / EN** di kanan atas. **Orang tua** (lewat gerbang): laporan, sertifikat, profil, akun, cari permainan, efek suara, tutorial.
+
+Aplikasi **dwibahasa (Inggris/Indonesia)**: tombol ID / EN di beranda mengganti seluruh teks dan suara. Bawaannya **Inggris**. Bahasa, skor, dan preferensi tersimpan otomatis.
 
 ## Karakter
 
-Lima teman memandu anak: **Kiko** (anjing shiba), **Mochi** (lobak detektif), **Sora**, **Taro**, dan **Leo** (singa, pemandu Latihan Hari Ini, Fokus, dan Tangkas). Setiap aktivitas punya satu karakter pemandu (sesuai ilustrasi di kartu menunya) yang memberi instruksi lewat balon kata dan bereaksi atas jawaban: merayakan saat benar, sedih saat salah. Setiap 10 bintang, karakter itu muncul membawa hadiah (kado, peti harta, medali, atau piala). Di beranda, ketuk karakternya untuk ganti teman.
+Lima teman memandu anak: **Kiko** (anjing shiba), **Mochi** (lobak detektif), **Sora**, **Taro**, dan **Leo** (singa, pemandu Latihan Hari Ini, Fokus, dan Tangkas). Setiap aktivitas punya satu karakter pemandu (sesuai ilustrasi di kartu menunya) yang memberi instruksi lewat balon kata dan bereaksi atas jawaban: merayakan saat benar, sedih saat salah. Setiap 10 bintang, karakter itu muncul membawa hadiah (kado, peti harta, medali, atau piala).
 
 Aset ada di `assets/`: `menu/` (ilustrasi kartu menu per aktivitas), `char/` (4 ekspresi per karakter: senang, berpikir, sedih, merayakan), `ui/` (ikon), `levels/` (ikon level Sora), `animals/` (gambar hewan untuk kuis dan avatar), `hanzi/` (data goresan Mandarin), `pic/` (ilustrasi Asah Otak dan Cerita Princess), dan `bg.jpg` (latar sekolah sakura).
 
 ## Hadiah & tantangan
 
-- 🪙 **Koin**: setiap bintang memberi 1 koin, dan setiap 10 bintang ada bonus 5 koin. Di beranda, buka **Koleksi stiker** lalu tukar 10 koin untuk membuka peti harta dan mendapat stiker baru (30 stiker).
+- 🪙 **Koin**: setiap bintang memberi 1 koin, dan setiap 10 bintang ada bonus 5 koin. Di beranda, ketuk bintang lalu **Koleksi stiker** lalu tukar 10 koin untuk membuka peti harta dan mendapat stiker baru (30 stiker).
 - 🔒 **Level bertahap**: level yang lebih sulit (rentang angka, "sampai 20", jam setengah, dan lain-lain) terbuka setiap 15 bintang di aktivitas itu (di Coding Anak, setiap 5 bintang). Level yang pernah dipilih tetap terbuka.
 - ❤️ **Nyawa**: Latihan Cepat punya 3 nyawa; kalau habis, permainan selesai dan bisa diulang.
 - 💡 **Petunjuk**: di soal pilihan ganda, ketuk lampu; karakter berpikir lalu menghapus jawaban yang salah sampai tersisa dua pilihan (sekali per soal).
 - 🖼️ **Layar soal penuh (v62)**: di dalam kegiatan anak hanya melihat tombol kembali, bintang, karakter, dan soalnya. Jenis permainan, level, bahasa, dan suara ada di balik tombol ▾ di kanan atas. Soal digambar besar lalu mengecil otomatis supaya semua jawaban muat tanpa menggulir. Hitungan Benar/Belum hanya ada di laporan orang tua.
 - 🐢 **Balapan Kura-kura** (mati secara bawaan sejak v62, dinyalakan per anak dari tombol ▾): di sebagian besar soal ada timer; Kura-kura berlari secepat jawaban sebelumnya. Kalau lebih cepat, muncul pujian dan bunyi; menang beruntun dihitung.
 - 👤 **Profil anak**: nama dan avatar (karakter atau hewan), tanpa PIN. Level tetap terbuka lewat bintang. Sampai **4 anak** per perangkat/akun (v52): masing-masing punya bintang, koin, stiker, level, laporan, dan streak sendiri. Tambah anak dan hapus profil ada di Profilku (lewat gerbang orang tua). Kalau ada lebih dari satu anak, aplikasi bertanya "Siapa yang main?" saat dibuka. Anak yang aktif memakai kunci `prefs` biasa, anak lain menunggu di `prefs.kids`; anak dari sebelum v52 ber-id `main` di semua perangkat supaya progresnya tergabung, bukan jadi dua anak.
-- 🔥 **Streak harian**: hari dihitung setelah anak bermain 5 menit (waktu dihitung saat aktivitas terbuka, layar terlihat, dan layar disentuh dalam 1 menit terakhir). Di beranda ada 🔥 jumlah hari berturut-turut; abu-abu sampai 5 menit hari ini tercapai. Streak hilang kalau satu hari terlewat. Rekor tersimpan.
+- 🔥 **Streak harian**: hari dihitung setelah anak bermain 5 menit (waktu dihitung saat aktivitas terbuka, layar terlihat, dan layar disentuh dalam 1 menit terakhir). Di balik tombol bintang ada 🔥 jumlah hari berturut-turut; abu-abu sampai 5 menit hari ini tercapai. Streak hilang kalau satu hari terlewat. Rekor tersimpan.
 - 📊 **Laporan untuk Ayah & Bunda** (Profilku → Laporan, lewat gerbang orang tua): 7 atau 30 hari terakhir. Hari aktif, waktu belajar, jumlah soal, persentase benar di percobaan pertama, bintang, streak, grafik menit per hari, akurasi per kategori, aktivitas yang sudah kuat (≥90%) dan perlu latihan (<70%, minimal 10 soal), yang paling sering dimainkan, dan tips. Datanya (`prefs.hist`, 60 hari terakhir) dicatat dari hitungan Benar/Belum yang sudah ada di setiap aktivitas.
 - ☁️ **Sinkron progres**: kalau orang tua masuk akun (learn.sekolain.com), progres semua anak ikut tersimpan di akun (`/api/progress`, per anak) dan tersambung di semua perangkat: profil (nama panggilan, avatar), bintang, koin, stiker, level terbuka, rekor, proyek robot, stempel paspor negara, riwayat 60 hari, dan streak. Pengaturan perangkat (bahasa, suara, tab, level yang dipilih) tidak ikut. Penggabungannya tiga arah terhadap salinan terakhir yang disepakati (`prefs.syncBase`): hitungan dijumlahkan dari yang ditambah tiap perangkat, koleksi digabung, rekor ambil yang terbaik, profil ambil yang terakhir diubah. Sinkron saat aplikasi dibuka, paling sering tiap 45 detik saat bermain, dan saat aplikasi ditutup atau dibuka lagi. Di Akun Ayah & Bunda, progres bisa dihapus dari server (sinkron lalu mati di perangkat itu) dan dinyalakan lagi. Tanpa akun, semuanya tetap di perangkat.
 - 👨‍👩‍👧 **Gerbang orang tua**: sebelum membuat sertifikat untuk dibagikan, orang dewasa menjawab satu soal perkalian.
