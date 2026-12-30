@@ -41,7 +41,7 @@ Di luar daftar ini, v18–v23 menambah: 💡 Asah Otak, 💻 Coding Anak, 🔊 P
 - [x] Layar soal satu layar penuh (v62).
 - [x] Beranda satu tombol Play dan lima teman (v66).
 - [x] Jalur Play: 5 permainan dengan level otomatis (v66). Batas 8 dan 5 dari 10 masih perlu dicoba anak.
-- [ ] Satu sistem hadiah: pilih topi atau mainan untuk karakter, lihat di kamarnya.
+- [x] Satu sistem hadiah: pilih topi atau mainan untuk karakter, lihat di kamarnya (v68).
 - [x] Seret benda: Beri makan Mochi, mode baru di Berhitung. Masih perlu dicoba dengan jari di iPad.
 - [x] Menu bergambar untuk sub permainan, di 26 permainan. Lari Hitung belum punya sub permainan.
 - [ ] Interaksi lain: mewarnai bebas, karakter memegang jawaban, buku cerita bersuara (Cerita & Bicara sudah ada, v64).
@@ -51,5 +51,5 @@ Di luar daftar ini, v18–v23 menambah: 💡 Asah Otak, 💻 Coding Anak, 🔊 P
 Versi pertama tayang di v67 (lihat README). Sisa:
 
 - Coba di iPad asli: kelancaran, panas, dan apakah kecepatannya pas untuk anak.
-- Masukkan ke jalur Play, gambar menu sendiri (sekarang emoji), kompresi gzip untuk .js di nginx.
+- Masukkan ke jalur Play, gambar menu sendiri (sekarang emoji).
 - Ide lain dengan animasi yang sama: Lompat Kata (batu suku kata), Tangkap Huruf.
