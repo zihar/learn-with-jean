@@ -727,6 +727,7 @@ select.slang{display:block;margin:0 auto;width:min(260px,100%);min-height:48px;p
 .rbar small{font-size:11px;font-weight:700;opacity:.7;white-space:nowrap;height:14px}
 .rbars.thin{gap:2px}
 .rbars.thin i{border-radius:3px}
+.rup{display:grid;gap:10px;width:100%;padding:12px 14px;border-radius:18px;background:#fff6d8;text-align:left}.rup p{margin:0;font-weight:500;line-height:1.45}.rup .big{min-height:52px;font-size:17px;background:#ffd76a}
 .rnote{margin:0;font-size:12px;opacity:.7;text-align:left;justify-self:start}
 .rcats{display:grid;gap:8px;width:100%}
 .rcat{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;text-align:left}
@@ -5035,9 +5036,9 @@ function openReport(days){
   /* tips for grown-ups, most useful first */
   const tips=[];
   if(!T&&!R&&!B)tips.push(L(`Belum ada catatan ${days} hari terakhir. Laporan terisi sendiri saat ${name} bermain.`,`Nothing recorded in the last ${days} days. The report fills in as ${name} plays.`));
-  weak.slice(0,1).forEach(x=>tips.push(L(`${actTitle(x.k)} baru ${x.p}% benar di percobaan pertama. Main bareng 5 menit, lalu minta ${name} menjelaskan caranya dengan kata-katanya sendiri. Turunkan levelnya dulu kalau perlu.`,`${actTitle(x.k)} is at ${x.p}% right on the first try. Play it together for 5 minutes and ask ${name} to explain how in their own words. Drop a level if needed.`)));
+  weak.slice(0,1).forEach(x=>tips.push(L(`${actTitle(x.k)} baru ${x.p}% benar di percobaan pertama. Main bareng 5 menit, lalu minta ${name} menjelaskan caranya dengan kata-katanya sendiri.${isPremium()?' Turunkan levelnya dulu kalau perlu.':''}`,`${actTitle(x.k)} is at ${x.p}% right on the first try. Play it together for 5 minutes and ask ${name} to explain how in their own words.${isPremium()?' Drop a level if needed.':''}`)));
   if(T&&active<Math.ceil(days*3/7))tips.push(L('Sedikit tapi rutin lebih baik daripada lama sesekali. Coba jam tetap 10–15 menit sehari, misalnya setelah mandi sore.','Short and regular beats long and rare. Try a fixed 10–15 minutes a day, for example after the afternoon bath.'));
-  strong.slice(0,1).forEach(x=>tips.push(L(`${actTitle(x.k)} sudah ${x.p}% benar. Saatnya naik level atau lanjut ke materi berikutnya.`,`${actTitle(x.k)} is at ${x.p}% right. Time to move up a level or on to the next topic.`)));
+  strong.slice(0,1).forEach(x=>tips.push(L(`${actTitle(x.k)} sudah ${x.p}% benar. ${isPremium()?'Saatnya naik level atau lanjut ke materi berikutnya.':'Saatnya coba materi berikutnya.'}`,`${actTitle(x.k)} is at ${x.p}% right. ${isPremium()?'Time to move up a level or on to the next topic.':'Time to try the next topic.'}`)));
   if(active&&T/active>45*60)tips.push(L('Rata-rata lebih dari 45 menit di hari aktif. Selingi dengan istirahat mata dan bermain di luar.','More than 45 minutes on an average active day. Mix in eye breaks and outdoor play.'));
   if(cats.length===1&&T>=600)tips.push(L(`Hampir semua waktunya di ${tx(cats[0].t)}. Ajak coba kategori lain supaya seimbang.`,`Almost all the time went to ${tx(cats[0].t)}. Try another category for balance.`));
   if(n>=3)tips.push(L(`🔥 ${n} hari berturut-turut. Beri pujian untuk usahanya, bukan hanya hasilnya.`,`🔥 ${n} days in a row. Praise the effort, not only the results.`));
@@ -5060,6 +5061,7 @@ function openReport(days){
     ${strong.length||weak.length?`<div class="rsw">
       ${strong.length?`<div><h3>💪 ${L('Sudah kuat','Strong')}</h3><ul>${strong.map(x=>chip(x,'good')).join('')}</ul></div>`:''}
       ${weak.length?`<div><h3>🌱 ${L('Perlu latihan','Needs practice')}</h3><ul>${weak.map(x=>chip(x,'weak')).join('')}</ul></div>`:''}</div>`:''}
+    ${levelNote(name)}
     ${fav.length?`<h3>❤️ ${L('Paling sering dimainkan','Played most')}</h3><ul class="rfav">${fav.map(([k,a])=>`<li>${actTitle(k)} <b>${fm(a[3])}</b></li>`).join('')}</ul>`:''}
     <h3>💡 ${L('Tips untuk Ayah & Bunda','Tips for grown-ups')}</h3>
     <ul class="rtips">${tips.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ul>
@@ -5068,6 +5070,7 @@ function openReport(days){
   document.body.appendChild(ov);
   ov.querySelector('.px').onclick=()=>ov.remove();
   ov.querySelectorAll('.rtabs button').forEach(b=>b.onclick=()=>{sfx('tap');openReport(+b.dataset.d)});
+  if(ov.querySelector('#rprem'))ov.querySelector('#rprem').onclick=()=>{sfx('tap');openPaywall(true)};/* already past the gate */
 }
 
 /* ---------- shareable achievement certificate, drawn on a canvas on the device ---------- */
@@ -5301,10 +5304,13 @@ function pathGo(k){
 const AUTO_N=10,AUTO_UP=8,AUTO_DOWN=5,AUTO_LV4={fokus:'fokusLv',tangkas:'tangkasLv',nalar:'nalarLv'};
 function autoOf(k){
   if(!prefs.auto||typeof prefs.auto!=='object')prefs.auto={};
-  return prefs.auto[k]||(prefs.auto[k]={lv:(AUTO_LV4[k]?prefs[AUTO_LV4[k]]:prefs.lv3[k])||0,r:''});
+  const a=prefs.auto[k]||(prefs.auto[k]={lv:(AUTO_LV4[k]?prefs[AUTO_LV4[k]]:prefs.lv3[k])||0,r:''});
+  if(a.up&&isPremium()){a.lv=Math.max(a.lv,1);delete a.up;delete a.f}/* earned while the levels were still locked */
+  return a;
 }
 function autoLog(good,miss){
-  const run=pathRun;if(!run||run.k!==curAct||!isPremium())return;
+  if(!isPremium())return freeLog(good,miss);
+  const run=pathRun;if(!run||run.k!==curAct)return;
   const a=autoOf(run.k),w=AUTO_LV4[run.k]?2:1;if(a.lv!==run.lv)return;/* already decided: wait for the next visit */
   a.r+='1'.repeat(good*w)+'0'.repeat(miss*w);
   if(a.r.length>=AUTO_N){
@@ -5312,6 +5318,24 @@ function autoLog(good,miss){
     a.lv=Math.max(0,Math.min(AUTO_LV4[run.k]?3:2,a.lv+(n>=AUTO_UP?1:n<AUTO_DOWN?-1:0)));a.r='';
   }
   save();
+}
+/* Without Premium every game stays at Beginner. The same count then marks a game as ready for the next level
+   (up), wherever it was played; only the grown-ups' report shows it (levelNote), never the child's screens. */
+function freeLog(good,miss){
+  if(!ACTS[curAct]||['harian','toolkit'].includes(curAct))return;
+  const a=autoOf(curAct),w=AUTO_LV4[curAct]?2:1;
+  a.f=(a.f||'')+'1'.repeat(good*w)+'0'.repeat(miss*w);
+  if(a.f.length>=AUTO_N){const n=[...a.f.slice(-AUTO_N)].filter(x=>x==='1').length;if(n>=AUTO_UP)a.up=1;else if(n<AUTO_DOWN)delete a.up;a.f=''}
+  save();
+}
+function levelNote(name){
+  if(isPremium())return '';
+  const ks=Object.keys(prefs.auto||{}).filter(k=>ACTS[k]&&prefs.auto[k].up&&!actLocked(k)).sort((a,b)=>pathStat(a).last<pathStat(b).last?1:-1);
+  if(!ks.length)return '';
+  const nm=ks.slice(0,3).map(k=>`<b>${esc(actName(k))}</b>`),more=ks.length-nm.length,and=L(' dan ',' and ');
+  if(more)nm.push(L(`${more} permainan lain`,`${more} more game${more>1?'s':''}`));
+  const list=nm.length>1?nm.slice(0,-1).join(', ')+and+nm[nm.length-1]:nm[0];
+  return `<div class="rup" id="rup"><p>🌿 ${L(`${name} sudah siap naik ke Intermediate di ${list}. Level ini ada di Premium.`,`${name} is ready for Intermediate in ${list}. This level is part of Premium.`)}</p><button class="big" id="rprem">👑 ${L('Lihat Premium','See Premium')}</button></div>`;
 }
 /* a level picked by hand always wins, and the automatic level goes on from there */
 function lvPicked(v){if(prefs.auto)prefs.auto[curAct]={lv:v,r:''};if(pathRun&&pathRun.k===curAct)pathRun.lv=v}
