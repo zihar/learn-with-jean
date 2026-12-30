@@ -875,6 +875,25 @@ body:not(.onhome) .drawwrap{max-height:max(220px,min(50dvh,calc(100dvh - 425px))
 .fdf em{position:absolute;right:-2px;bottom:-2px;min-width:22px;height:22px;border-radius:11px;background:#fff;color:#2c2458;font:800 15px/22px var(--disp)}
 @media(max-width:699px){.fdbox{padding:10px}.fd{--f:clamp(36px,11.5vw,50px)}}
 @media(max-height:500px) and (orientation:landscape){.fd{--f:min(5.4vw,12vh);grid-template-columns:1fr 1fr;align-items:center;gap:6px 14px}.fdask{grid-column:1/-1}.fdzone{grid-row:2/span 2;padding:4px}.fdchar{width:min(100%,34vh)}}
+/* ---- the picture menu of a game's sub-games (MENU) ---- */
+.onmenu #modebtn{display:none!important}
+.mm{flex:1;display:grid;grid-template-rows:auto auto;align-content:center;justify-items:center;gap:clamp(14px,3.5vh,34px);width:100%}
+.mmtop{display:flex;align-items:flex-end;gap:22px}
+.mmtop .ch{height:clamp(96px,24vh,230px);flex:none;cursor:pointer}
+.mmtop .balon{margin:0 0 40px;font-size:clamp(20px,3vw,30px)}
+.mmtop .balon:after{left:-11px;bottom:24px;margin:0;border:12px solid transparent;border-left:0;border-right-color:#fff}
+.mmg{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,2vw,24px);width:100%}
+.mmc{flex:0 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px 12px 16px;border-radius:32px;background:#fff;box-shadow:0 8px 0 #d9c9ff;transition:transform .15s}
+.mmc:active,.mmc.on{transform:translateY(4px) scale(1.03);box-shadow:0 4px 0 #d9c9ff}
+.mmc.on{outline:6px solid #ffcf5a}
+.mmp{display:flex;align-items:center;justify-content:center;gap:10px;height:clamp(110px,23vh,190px);border-radius:22px;background:#eaf4ff;font-size:clamp(30px,4.2vw,46px);line-height:1.1;overflow:hidden}
+.mmp img{height:86%}
+.mmp u{text-decoration:none;display:grid;grid-template-columns:repeat(var(--k,2),auto);justify-content:center;align-content:center;gap:2px}
+.mmp u.o{align-self:stretch;margin:12px 0;padding:0 10px;border-radius:18px;background:#fff}
+.mmp s{text-decoration:none;font:800 1.5em/1 var(--disp);color:var(--blue)}
+.mmc b{font-family:var(--disp);font-weight:800;font-size:clamp(20px,2.4vw,28px);line-height:1.15}
+@media(max-width:599px){.mmg{flex-direction:column;align-items:stretch;padding:0 6px}.mmc{flex:none;flex-direction:row;align-items:center;gap:14px;padding:10px;text-align:left}.mmp{flex:0 0 48%;height:110px;font-size:28px}.mmp img{height:74px}.mmc b{font-size:20px}}
+@media(max-height:500px){.mmtop .ch{height:76px}.mmtop .balon{margin-bottom:12px;padding:8px 14px}.mmp{height:92px;font-size:24px}.mm{gap:10px}.mmg{flex-direction:row;flex-wrap:nowrap}.mmc{flex:1 1 0;flex-direction:column;align-items:stretch;text-align:center}.mmp{flex:none}}
 /* ---- home (v66) ---- */
 .onhome header{display:none}
 .onhome main{max-width:none;padding:0;display:block;overflow:hidden}
@@ -1649,7 +1668,7 @@ function renderShell(o){
   /* game type, level and settings live in a panel behind #modebtn, so the question gets the whole screen */
   $('screen').innerHTML=`
     <div class="panel" id="panel" role="dialog" aria-label="${L('Pilih permainan dan level','Choose game and level')}" hidden><div class="pbox">
-    ${o.tabs&&o.tabs.length?`<div class="row tabs${o.tabs.length>=6?' many':''}" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
+    ${o.tabs&&o.tabs.length&&!MENU[curAct]?`<div class="row tabs${o.tabs.length>=6?' many':''}" id="modes">${o.tabs.map(t=>`<button data-k="${t.k}" class="${t.k===o.active?'on':''}">${t.label}</button>`).join('')}</div>`:''}
     <div id="settings">${!['kode','robot','fokus','tangkas','nalar','harian','toolkit'].includes(curAct)?lv3HTML():''}${o.settings||''}</div>
     <button class="big racebtn" id="racebtn"></button>
     </div></div>
@@ -1658,9 +1677,10 @@ function renderShell(o){
   wireBuddy();if(!['kode','robot','fokus','tangkas','nalar','harian'].includes(curAct))wireLv3();
   if(o.tabs)document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>o.onPick(b.dataset.k));
   scoreRenderer=drawScore;drawScore();
-  const tab=(o.tabs||[]).find(t=>t.k===o.active),lvl=document.querySelector('#settings .lvls.pics button.on .lvic');
-  $('modebtn').innerHTML=`${lvl?`<img src="${lvl.getAttribute('src')}" alt="">`:''}<span>${tab?tab.label:'⚙️'}</span><i>▾</i>`;
-  $('modebtn').setAttribute('aria-label',L('Ganti permainan, level, atau pengaturan','Change game, level or settings'));
+  const mn=MENU[curAct],tab=(o.tabs||[]).find(t=>t.k===o.active),lvl=document.querySelector('#settings .lvls.pics button.on .lvic');
+  $('modebtn').innerHTML=`${lvl?`<img src="${lvl.getAttribute('src')}" alt="">`:''}<span>${tab&&!mn?tab.label:'⚙️'}</span>${mn?'':'<i>▾</i>'}`;
+  $('modebtn').setAttribute('aria-label',mn?L('Level dan pengaturan','Level and settings'):L('Ganti permainan, level, atau pengaturan','Change game, level or settings'));
+  if(mn&&tab)$('title').textContent=tab.label;
   $('panel').onclick=e=>{if(e.target.id==='panel')togglePanel(false)};
   $('racebtn').onclick=()=>{prefs.race=!prefs.race;save();sfx('tap');togglePanel(false);qt.key=null;qtCheck()};
 }
@@ -1672,6 +1692,44 @@ function togglePanel(open){
   b.textContent='🐢 '+(prefs.race?L('Balapan Kura-kura: nyala','Turtle race: on'):L('Balapan Kura-kura: mati','Turtle race: off'));
 }
 $('modebtn').onclick=()=>{sfx('tap');togglePanel($('panel').hidden)};
+/* ---------- games made of several small games ----------
+   A child does not find sub-games behind the corner button, so a game listed in MENU opens on big picture cards.
+   On the Play path there are no cards: the sub-games take turns, each for as many stars as its number here
+   (turn() wraps nextRound in those games). The corner button then only holds the level and settings.
+   m: [mode, name, picture, stars on the path]; pref: where the game keeps its mode. */
+const MENU={
+  hitung:{pref:'hitungMode',m:[
+    ['count',['Hitung','Count'],()=>'<u style="--k:2">🍎🍎🍎</u><s>3</s>',2],
+    ['feed',['Beri makan Mochi','Feed Mochi'],()=>`<img src="${charSrc('mochi','senang')}" alt=""><u style="--k:1">🍓🍌</u>`,2],
+    ['more',['Lebih banyak','Which is more'],()=>'<u class="o" style="--k:1">🐟</u><u class="o" style="--k:2">🐟🐟🐟🐟</u>',1]]}};
+const MENU_ASK=['Mau main yang mana?','Which one do you want to play?'];
+const onMenu=()=>document.body.classList.contains('onmenu');
+/* emoji in a row must be separate boxes to sit in the grid */
+const eachEmo=h=>h.replace(/(<u[^>]*>)([^<]+)/g,(m,a,b)=>a+[...b].map(x=>`<span>${x}</span>`).join(''));
+function modeMenu(k){
+  const mn=MENU[k],c=hostOf(k);
+  stopMic();homeOff();nextRound=null;togglePanel(false);document.body.classList.add('onmenu');
+  $('title').textContent=actTitle(k);$('score').style.display='';scoreRenderer=drawScore;ok=bad=seenOk=seenBad=0;drawScore();$('main').scrollTop=0;
+  $('screen').innerHTML=`<div class="mm"><div class="mmtop"><div class="ch" id="mmch"></div><p class="balon">${tx(MENU_ASK)}</p></div>
+    <div class="mmg">${mn.m.map(x=>`<button class="mmc" data-m="${x[0]}"><span class="mmp" aria-hidden="true">${eachEmo(x[2]())}</span><b>${tx(x[1])}</b></button>`).join('')}</div></div>`;
+  const ask=()=>say(tx(MENU_ASK),null,c),box=$('mmch');
+  homeChar(box,c,true);box.onclick=ask;if(!relang)setTimeout(()=>{if(box.isConnected&&!pick)ask()},350);
+  /* the card says its name first, for children who cannot read yet; a second tap skips the wait */
+  let pick='';const open=()=>{if(!box.isConnected)return;homeOff();document.body.classList.remove('onmenu');ACTS[k].run(pick)};
+  document.querySelectorAll('.mmc').forEach(b=>b.onclick=()=>{
+    if(pick===b.dataset.m)return open();
+    pick=b.dataset.m;document.querySelectorAll('.mmc').forEach(x=>x.classList.toggle('on',x===b));
+    const mine=pick;sfx('tap');say(b.querySelector('b').textContent,null,c);
+    setTimeout(()=>{if(pick===mine)open()},1200)});
+}
+/* on the path: once a sub-game has given its stars, the next round is the next sub-game */
+const turn=f=>()=>{
+  const r=pathRun,mn=MENU[curAct];if(!r||r.k!==curAct||!mn)return f();
+  const i=Math.max(0,mn.m.findIndex(x=>x[0]===prefs[mn.pref]));
+  if(r.m0==null)r.m0=starsOf(curAct);
+  if(starsOf(curAct)-r.m0<mn.m[i][3])return f();
+  r.m0=null;ACTS[curAct].run(mn.m[(i+1)%mn.m.length][0]);
+};
 /* A round is drawn large, then shrunk just enough to fit without scrolling. Quiz rounds and Memory start at
    FIT_MAX on a tablet and always shrink to fit (down to FIT_MIN); long reading screens stay full size and scroll when they would get too small to read.
    Drawing pads and the globe read pointer positions, so they keep their real size. */
@@ -1900,19 +1958,19 @@ function runHitung(mode){
   if(mode==='feed')return runFeed();
   const [min,max]=byLv([[1,10],[11,30],[31,100]]);
   if(mode==='count'){
-    nextRound=()=>{const obj=OBJS[rnd(OBJS.length)];const target=min+rnd(max-min+1);
-      quizRound({hearLabel:T('count'),hearFn:()=>say(T('count')),micValue:target,
+    nextRound=turn(()=>{const obj=OBJS[rnd(OBJS.length)];const target=min+rnd(max-min+1);
+      quizRound({hearLabel:T('count'),hearFn:()=>say(T('count')),autoHear:true,micValue:target,
         promptHTML:objsHTML(target,obj),
         options:nearNums(target,min,max,4).map(v=>({val:v,html:v})),correct:target,rightText:()=>word(target),
         hint:max>10?L('Satu kotak penuh isinya 10. Hitung kotaknya dulu, baru sisanya.','A full box holds 10. Count the boxes first, then the rest.'):L('Hitung bendanya, lalu ketuk/ucapkan jumlahnya.','Count the things, then tap or say how many.')});
-    };
+    });
   }else{
-    nextRound=()=>{const obj=OBJS[rnd(OBJS.length)];let a,b;
+    nextRound=turn(()=>{const obj=OBJS[rnd(OBJS.length)];let a,b;
       do{a=min+rnd(max-min+1);b=min+rnd(max-min+1)}while(a===b);
       quizRound({hearLabel:T('more'),hearFn:()=>say(T('more')),autoHear:true,pickClass:'two',
         options:[{val:0,html:objsHTML(a,obj)},{val:1,html:objsHTML(b,obj)}],correct:a>b?0:1,rightText:()=>`${Math.max(a,b)} > ${Math.min(a,b)}`,
         hint:L('Ketuk kelompok yang jumlahnya lebih banyak.','Tap the group that has more.')});
-    };
+    });
   }
   nextRound();
 }
@@ -1969,7 +2027,7 @@ function runFeed(){
   }
   const hear=()=>say(ask,null,'mochi');
   $('hear').onclick=hear;face.onclick=()=>{hear();if(k)k.lambai()};
-  nextRound=()=>{
+  nextRound=turn(()=>{
     if(gen!==bcGen||!face.isConnected)return;
     done=tried=numbers=false;let a=shuffle(FEED),n,pre=0,items;
     do{n=lv===0?1+rnd(10):lv===1?5+rnd(6):2+rnd(4)}while(n+a[0]===last);last=n+a[0];
@@ -1982,7 +2040,7 @@ function runFeed(){
     for(let i=0;i<pre;i++)plate.append(fruit(a[0]));
     items.forEach(o=>{const s=document.createElement('i');box.append(s);fruit(o,s)});
     count();$('fdok').disabled=false;if(k)k.ekspresi('senang');qtCheck(true);setTimeout(()=>{if(gen===bcGen&&!done)hear()},300);
-  };
+  });
   $('fdok').onclick=()=>{
     if(done)return;
     const off=[...want].find(([o,m])=>on(o).length!==m);
@@ -2851,7 +2909,7 @@ window.LWJ_voices=async function(lg){
     A(H.robot,ROB.flat().map(r=>r.steps.map(tx)));
     PH.id.huruf.forEach(x=>A(H.lafal,x[1],x[3]));PH.id.khusus.forEach(x=>A(H.lafal,x[1],x[2].map(w=>w[1])));
     PH.id.gabung.concat(PRON.id).forEach(x=>A(H.lafal,x[1],x[1].join('')));
-    A(H.cepat,'Nyawanya habis. Ayo coba lagi!');A('mochi',feedLines());
+    A(H.cepat,'Nyawanya habis. Ayo coba lagi!');A('mochi',feedLines());A(CAST,tx(MENU_ASK));Object.keys(MENU).forEach(k=>A(H[k],MENU[k].m.map(x=>tx(x[1]))));
     A(CAST,'Hmm… bukan yang itu. Pilih yang mana ya?');
     A('kiko','Hore! Semua stiker sudah terkumpul!','Stiker baru!','Siapa yang main hari ini?','Ini untuk anggota Premium. Panggil Ayah atau Bunda, ya!');
     F('kiko','kumpulkan','bintang lagi untuk membuka','koin lagi ya');
@@ -2910,7 +2968,7 @@ function voicesEN(){
     A(H.robot,ROB.flat().map(r=>r.steps.map(tx)));
     PH.en.huruf.forEach(x=>A(H.lafal,x[1],x[3]));PH.en.khusus.forEach(x=>A(H.lafal,x[1],x[2].map(w=>w[1])));
     PH.en.gabung.concat(PRON.en).forEach(x=>A(H.lafal,x[1].join('')));
-    A(H.cepat,'Out of lives. Let’s try again!');A('mochi',feedLines());
+    A(H.cepat,'Out of lives. Let’s try again!');A('mochi',feedLines());A(CAST,tx(MENU_ASK));Object.keys(MENU).forEach(k=>A(H[k],MENU[k].m.map(x=>tx(x[1]))));
     A(CAST,'Hmm… not those ones. Which one is it?');
     A('kiko','Hooray! You collected every sticker!','A new sticker!','Who’s playing today?','This part is for Premium members. Ask a grown-up!');
     F('kiko','collect','more stars to unlock','more coins');
@@ -5332,7 +5390,7 @@ async function homeChar(el,c,wave){
   el.querySelector('img').remove();box.style.visibility='';k.ekspresi('senang');if(wave)k.lambai();
 }
 function renderHome(){
-  homeOff();document.body.classList.add('onhome');togglePanel(false);stopMic();nextRound=null;curAct=null;
+  homeOff();document.body.classList.remove('onmenu');document.body.classList.add('onhome');togglePanel(false);stopMic();nextRound=null;curAct=null;
   $('back').hidden=true;$('title').textContent='Learn With Sora';
   if(FRIENDS[homeView])return friendView(homeView);
   if(homeView==='path')return pathView();
@@ -5506,9 +5564,12 @@ function go(view,run){
   document.body.classList.remove('onhome');location.hash=view;stopMic();nextRound=null;curAct=view;sfx('tap');
   $('back').hidden=false;$('title').textContent=actTitle(view);
   preloadChar(hostOf(view));
+  const mn=MENU[view];
+  if(mn&&!pathRun&&(!relang||onMenu()))return modeMenu(view);
+  document.body.classList.remove('onmenu');if(mn&&run)prefs[mn.pref]=mn.m[0][0];
   ACTS[view].run();
 }
-$('back').onclick=()=>go('home');
+$('back').onclick=()=>{if(MENU[curAct]&&!pathRun&&!onMenu()){sfx('tap');modeMenu(curAct)}else go('home')};
 function setSoundIcon(){const b=$('sound');if(b)b.textContent=muted?'🔇':'🔊'}
 $('sound').onclick=()=>{muted=!muted;prefs.muted=muted;save();setSoundIcon();if(!muted){AC();sfx('tap')}};
 setSoundIcon();
@@ -5516,7 +5577,7 @@ function setChrome(){document.documentElement.lang=lang;$('back').setAttribute('
 setChrome();
 $('lang').value=lang;
 $('lang').onchange=e=>{lang=e.target.value;prefs.lang=lang;save();setChrome();const h=(location.hash||'').replace('#','');relang=true;try{go(ACTS[h]?h:'home')}finally{relang=false}};
-window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(h&&ACTS[h]){if($('title').textContent!==actTitle(h))go(h)}else if(h==='home'||!h){if(!$('back').hidden)renderHome()}});
+window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(h&&ACTS[h]){if(curAct!==h)go(h)}else if(h==='home'||!h){if(!$('back').hidden)renderHome()}});
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 /* iPad/iPhone audio:
    - audioSession 'playback' (iOS 17+) keeps Web Audio (sound effects, recorded voice) audible when the iPad is on silent;

@@ -11,6 +11,8 @@ Aplikasi belajar sambil bermain untuk anak **TK sampai SD**, dibuat untuk layar 
 - 🔢 **Angka** — Kartu angka (sebut, cek suara opsional), Dengar & pilih, Gambar angka. Rentang 1–120.
 - 🔤 **Huruf** — Kartu huruf A–Z dengan contoh kata & gambar (kata bisa ditampilkan dalam bahasa Indonesia, Inggris, atau Mandarin), Dengar & pilih, Telusuri huruf.
 - 🍎 **Berhitung** — hitung benda lalu pilih jumlahnya; mode "lebih banyak" untuk membandingkan; mode **Beri makan Mochi** (`runFeed`): anak menyeret atau mengetuk buah ke piring sampai jumlahnya pas, lalu menekan "Sudah!". Beginner 1–10 dan dihitung bersuara, Intermediate melanjutkan dari buah yang sudah ada di piring, Advanced dua jenis buah sekaligus. Setelah salah, buah di piring diberi nomor.
+
+  **Menu bergambar (`MENU`, contoh pertama di Berhitung):** permainan yang terdaftar di `MENU` dibuka dengan kartu bergambar besar untuk tiap sub permainan, dan tombol kembali membawa anak ke kartu itu lagi. Di jalur Play tidak ada kartu: sub permainan bergantian sendiri setelah sejumlah bintang (angka terakhir di `MENU`), lewat pembungkus `turn()` di `nextRound`. Tombol pojok tinggal berisi level dan pengaturan.
 - 🔺 **Bentuk & Warna** — kenali bentuk, kenali warna, dan "lanjutkan pola".
 - ➕ **Tambah** — penjumlahan bergambar untuk anak SD awal (sampai 20).
 - 🍒 **Pasangan 10** — *number bond* (memecah angka, kotak sepuluh) dan **Buat 10** langkah demi langkah (cara ceri: 8 + 5 → 8 + 2 + 3).
