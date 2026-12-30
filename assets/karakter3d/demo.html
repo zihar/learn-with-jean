@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo karakter 3D</title>
+<style>
+body{font:16px system-ui,sans-serif;margin:0;padding:20px;background:#eaf4ff;color:#23324a}
+#panggung{display:flex;flex-wrap:wrap;gap:60px 80px;justify-content:center;align-items:flex-end;padding:80px 20px 50px}
+#tombol{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;padding:10px 16px;border:0;border-radius:12px;background:#2f6fed;color:#fff;cursor:pointer}
+p{text-align:center}
+</style>
+<div id="panggung"></div><div id="tombol"></div><p>Seret karakter untuk memutarnya.</p>
+<script type="module">
+const panggung = document.getElementById('panggung'), tombol = document.getElementById('tombol');
+const { default: Karakter3D } = await import('./karakter3d.js');
+const semua = window.semua = [], q = new URLSearchParams(location.search), LEBAR = { taro: 168, sora: 166, kiko: 145, mochi: 160, leo: 163 };
+for (const n of (q.get('nama') ?? Karakter3D.daftar.join()).split(',')) {
+  const el = document.createElement('div'); el.id = n; el.style.width = `${LEBAR[n]}px`; panggung.append(el);
+  semua.push(await Karakter3D.pasang(el, n, { label: n, cadangan: '../char/', putar: true, jagaKecepatan: !q.has('uji') }));
+}
+let bicara = false, jalan = false;
+const aksi = { ...Object.fromEntries(Karakter3D.ekspresi.map((e) => [e, (k) => k.ekspresi(e)])), 'bicara nyala/mati': (k) => k.bicara(bicara), lambai: (k) => k.lambai(), rayakan: (k) => k.rayakan(), angguk: (k) => k.angguk(), geleng: (k) => k.geleng(),
+  'jalan nyala/mati': (k) => k.jalan(jalan), 'hadap kiri': (k) => k.hadap(-50), 'hadap depan': (k) => k.hadap(0), 'hadap kanan': (k) => k.hadap(50), 'lihat belakang': (k) => k.hadap(180) };
+for (const [n, f] of Object.entries(aksi)) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { if (n.startsWith('bicara')) bicara = !bicara; if (n.startsWith('jalan')) jalan = !jalan; semua.forEach(f); }; tombol.append(b); }
+window.siap = true;
+</script></html>

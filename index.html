@@ -5206,14 +5206,19 @@ const hmBack=()=>`<button class="hmback" id="hmback" aria-label="${L('Beranda','
 const gameTile=k=>`<button class="gm" data-k="${k}"><span class="ar">${actPic(k)}${actLocked(k)?'<em>👑</em>':starsOf(k)?`<em>${STAR}${starsOf(k)}</em>`:''}</span><b>${esc(actName(k))}</b></button>`;
 const wireGames=root=>root.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>go(b.dataset.k));
 function homeOff(){homeGen++;homeCast.forEach(k=>k.lepas());homeCast=[];const n=$('pnext');if(n)n.remove()}
+/* 3D characters (assets/karakter3d, exported from sekolain-content; see its PANDUAN.md). Only Kiko on the home, for now.
+   Change ?v= after every new export: the server lets browsers keep the file for a week. */
+let c3Lib=null;
+const c3Load=()=>c3Lib||(c3Lib=import('./assets/karakter3d/karakter3d.js?v=02bf1d72').then(m=>m.default,()=>c3Lib=null));
 /* the still picture shows at once; the moving character takes its place when it has loaded */
-async function homeChar(el,c,wave){
+async function homeChar(el,c,wave,d3){
   const g=homeGen;el.innerHTML=`<img src="${charSrc(c,'senang')}" alt="">`;
-  const lib=await bcLoad();if(!lib||g!==homeGen||!await lib.muat(c)||g!==homeGen)return;
+  const two=await bcLoad(),three=d3&&g===homeGen?await c3Load():null,lib=three||two;/* 3D falls back to the 2D player by itself, so that is loaded first */
+  if(!lib||g!==homeGen||!three&&!await lib.muat(c)||g!==homeGen)return;
   const box=document.createElement('div');box.className='an';box.style.visibility='hidden';el.append(box);
-  let k=null;try{k=await lib.pasang(box,c)}catch(e){}
+  let k=null;try{k=await lib.pasang(box,c,three?{putar:true}:{})}catch(e){}
   if(!k||g!==homeGen){if(k)k.lepas();box.remove();return}
-  homeCast.push(k);const cv=box.querySelector('canvas'),b=cv&&cv.getBoundingClientRect();
+  homeCast.push(k);const cv=box.firstElementChild,b=cv&&cv.getBoundingClientRect();
   if(b&&b.height)box.style.setProperty('--ar',b.width/b.height);
   el.querySelector('img').remove();box.style.visibility='';k.ekspresi('senang');if(wave)k.lambai();
 }
@@ -5233,7 +5238,9 @@ function renderHome(){
     <div class="hmmid"><img class="hmlogo" src="assets/logo.png" alt="Learn With Sora">
       <button class="hmplay" id="hplay" aria-label="${L('Main','Play')}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 14v72a6 6 0 0 0 9 5l60-36a6 6 0 0 0 0-10L31 9a6 6 0 0 0-9 5z" fill="#fff"/></svg></button></div>
     <div class="hmf" id="hmf">${CAST.map(c=>`<button class="tm" data-c="${c}" style="--c:${FRIENDS[c].c};--d:${FRIENDS[c].d}"><span class="ch"></span><b>${esc(tx(FRIENDS[c].k))}</b></button>`).join('')}</div></div>`;
-  document.querySelectorAll('.hmf .tm').forEach(b=>{homeChar(b.firstElementChild,b.dataset.c);b.onclick=()=>{homeView=b.dataset.c;sfx('tap');renderHome();say(tx(FRIENDS[homeView].s),null,homeView)}});
+  document.querySelectorAll('.hmf .tm').forEach(b=>{const c=b.dataset.c,d3=c==='kiko';homeChar(b.firstElementChild,c,d3,d3);
+    let x=0,turned=false;b.onpointerdown=e=>{x=e.clientX;turned=false};b.onpointermove=e=>{if(e.buttons&&Math.abs(e.clientX-x)>10)turned=true};/* turning Kiko is not a tap */
+    b.onclick=()=>{if(d3&&turned){turned=false;return}homeView=c;sfx('tap');renderHome();say(tx(FRIENDS[homeView].s),null,homeView)}});
   document.querySelectorAll('.again [data-k]').forEach(b=>b.onclick=()=>go(b.dataset.k));
   $('mypill').onclick=()=>{sfx('tap');openMine()};
   $('ortu').onclick=()=>{sfx('tap');parentGate(openParents)};
