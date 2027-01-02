@@ -1127,7 +1127,7 @@ let acct=null,apiCfg=null,gisP=null;
    describes exactly this: change both together. Off while STAT_ID is empty, before STAT_FROM (the change is
    announced in the app first), when a grown-up turned it off, when the browser asks not to be tracked, and in
    automated browsers (our tests). Links we share carry ?utm_source=..., see README. */
-const STAT_ID='',STAT_FROM='2027-01-06';
+const STAT_ID='e9d4b41f-a22b-463a-a3b3-9b9cb0d0d9c3',STAT_FROM='2027-01-09';
 let statCache='',statAt='',statQ=Promise.resolve();
 const statNo=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
 const statOn=()=>!!(STAT_ID&&API)&&!prefs.statOff&&!statNo()&&!navigator.webdriver&&dayKey()>=STAT_FROM;
